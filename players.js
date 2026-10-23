@@ -1,7 +1,3 @@
-// src/routes/players.js
-const router = require('express').Router();
-const db     = require('../config/db');
-const auth   = require('../middleware/auth');
 
 /* ── GET /api/players  – full master list ──── */
 router.get('/', auth, async (_req, res) => {
