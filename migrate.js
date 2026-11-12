@@ -4,41 +4,9 @@ const pool = require('../src/config/db');
 
 const SCHEMA = `
 
-/* ─────────────────────────────────────────
-   TEAMS
-───────────────────────────────────────── */
-CREATE TABLE IF NOT EXISTS teams (
-  id          INT          AUTO_INCREMENT PRIMARY KEY,
-  room_id     VARCHAR(36)  NOT NULL,
-  name        VARCHAR(80)  NOT NULL,
-  short_name  VARCHAR(10)  NOT NULL,
-  color       VARCHAR(20)  DEFAULT '#FFFFFF',
-  emoji       VARCHAR(10)  DEFAULT '🏏',
-  budget      DECIMAL(8,2) NOT NULL DEFAULT 100.00,
-  is_ai       TINYINT(1)   NOT NULL DEFAULT 1,
-  user_id     INT          DEFAULT NULL,
-  created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
-  INDEX idx_room (room_id)
-);
 
-/* ─────────────────────────────────────────
-   PLAYERS  (master list – shared across rooms)
-───────────────────────────────────────── */
-CREATE TABLE IF NOT EXISTS players (
-  id          INT          AUTO_INCREMENT PRIMARY KEY,
-  name        VARCHAR(120) NOT NULL,
-  country     VARCHAR(65)  NOT NULL,
-  role        ENUM('Batsman','Bowler','All-Rounder','Wicket-Keeper') NOT NULL,
-  base_price  DECIMAL(7,2) NOT NULL,
-  rating      TINYINT      NOT NULL DEFAULT 70,
-  matches     SMALLINT     DEFAULT 0,
-  batting_avg DECIMAL(5,2) DEFAULT NULL,
-  strike_rate DECIMAL(6,2) DEFAULT NULL,
-  economy     DECIMAL(5,2) DEFAULT NULL,
-  wickets     SMALLINT     DEFAULT NULL,
-  created_at  TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
-);
+
+
 
 
 
