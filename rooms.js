@@ -10,7 +10,7 @@ const IPL_TEAMS = [
   { name:'Royal Cool Banglore',     short_name:'RCB',  color:'#EC1C24', emoji:'❤️' },
   { name:'Kolkata Knocking Riders', short_name:'KKR',  color:'#3A225D', emoji:'💜' },
   { name:'Delhi Bulls',        short_name:'DB',   color:'#4169E1', emoji:'🔵' },
-  { name:'Punjab Kings XI',          short_name:'PBKS', color:'#ED1F27', emoji:'🔴' },
+  { name:'Punjab Kings XI',          short_name:'PBK-XI', color:'#ED1F27', emoji:'🔴' },
 ];
 
 /* ── POST /api/rooms  – create a new room ────── */
