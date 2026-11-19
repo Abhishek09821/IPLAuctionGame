@@ -31,8 +31,8 @@ body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);mi
 #sw::before{
   content:'';position:absolute;inset:0;
   background:
-    radial-gradient(ellipse 60% 40% at 50% 0%,rgba(245,166,35,.18) 0%,transparent 60%),
-    radial-gradient(ellipse 80% 60% at 50% 100%,rgba(0,212,255,.08) 0%,transparent 60%);
+    radial-gradient(ellipse 70% 30% at 40% 0%,rgba(245,166,35,.18) 0%,transparent 70%),
+    radial-gradient(ellipse 80% 60% at 40% 100%,rgba(0,212,255,.08) 0%,transparent 70%);
 }
 .wc{text-align:center;z-index:1;max-width:920px;padding:2rem;}
 .badge{
