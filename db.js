@@ -378,21 +378,21 @@ body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);mi
     <!-- Bid Center -->
     <div class="bc">
       <div class="tr">
-        <svg viewBox="0 0 120 120" width="130" height="130">
-          <circle cx="60" cy="60" r="55"/>
+        <svg viewBox="0 0 100 120" width="130" height="130">
+          <circle cx="60" cy="70" r="55"/>
           <circle class="prog" id="tcirc" cx="60" cy="60" r="55"/>
         </svg>
         <div class="tt" id="ttxt">15</div>
       </div>
       <div><div class="cbl">Current Bid</div><div class="cbv" id="cbv">₹—</div></div>
       <div class="cbd" id="cbd" style="background:rgba(255,255,255,.05);color:var(--muted)">No bids yet</div>
-      <button class="bidbtn" id="bidbtn" onclick="humanBid()">BID ↑</button>
+      <button class="bidbtn" id="bidbtn" onclick="humanBid()">BIDDING ↑</button>
       <div class="nbl" id="nbl">Next: —</div>
       <button class="pbtn" onclick="humanPass()">↓ Pass this player</button>
     </div>
     <!-- Teams Panel -->
     <div class="tp">
-      <h3>TEAMS & BUDGETS</h3>
+      <h3>TEAMS & THEIR BUDGETS</h3>
       <div id="tlist"></div>
       <div class="blog">
         <h4>Bid Log</h4>
