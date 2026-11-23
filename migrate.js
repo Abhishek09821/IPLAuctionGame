@@ -45,27 +45,6 @@ CREATE TABLE IF NOT EXISTS matches (
   INDEX idx_room_match (room_id)
 );
 
-/* ─────────────────────────────────────────
-   POINTS TABLE
-───────────────────────────────────────── */
-CREATE TABLE IF NOT EXISTS points (
-  id          INT          AUTO_INCREMENT PRIMARY KEY,
-  room_id     VARCHAR(36)  NOT NULL,
-  team_id     INT          NOT NULL UNIQUE,
-  matches     SMALLINT     NOT NULL DEFAULT 0,
-  wins        SMALLINT     NOT NULL DEFAULT 0,
-  losses      SMALLINT     NOT NULL DEFAULT 0,
-  points      SMALLINT     NOT NULL DEFAULT 0,
-  runs_for    INT          NOT NULL DEFAULT 0,
-  runs_ag     INT          NOT NULL DEFAULT 0,
-  overs_for   DECIMAL(6,1) NOT NULL DEFAULT 0.0,
-  overs_ag    DECIMAL(6,1) NOT NULL DEFAULT 0.0,
-  nrr         DECIMAL(7,3) NOT NULL DEFAULT 0.000,
-  FOREIGN KEY (team_id) REFERENCES teams(id),
-  INDEX idx_room_pts (room_id)
-);
-`;
-
 (async () => {
   const conn = await pool.getConnection();
   try {
