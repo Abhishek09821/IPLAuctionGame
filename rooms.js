@@ -5,9 +5,9 @@ const db     = require('../config/db');
 const auth   = require('../middleware/auth');
 
 const IPL_TEAMS = [
-  { name:'Mumbai Tigers',        short_name:'MT',   color:'#004BA0', emoji:'💙' },
-  { name:'Chennai Super Riders',   short_name:'CSR',  color:'#F9CD05', emoji:'💛' },
-  { name:'Royal Cool Banglore',     short_name:'RCB',  color:'#EC2C24', emoji:'❤️' },
+  { name:'Mumbai Lions',        short_name:'ML',   color:'#004BA0', emoji:'💙' },
+  { name:'Chennai Super Runners',   short_name:'CSR',  color:'#F9CD05', emoji:'💛' },
+  { name:'Royal Champions Banglore',     short_name:'RCB',  color:'#EC2C24', emoji:'❤️❤️' },
   { name:'Kolkata Knocking Riders', short_name:'KKR',  color:'#3A225D', emoji:'🧡💜' },
   { name:'Delhi Bulls',        short_name:'DB',   color:'#4169E1', emoji:'❤️'🧡 },
   { name:'Punjab Kings XI',          short_name:'PBK-XI', color:'#ED1F27', emoji:'🔴' },
