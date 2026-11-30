@@ -17,17 +17,13 @@ const PLAYERS = [
   { name:'Ruturaj Gaikwad',   country:'India',       role:'Batsman',       base_price:0.50, rating:81, matches:60,  batting_avg:41.0, strike_rate:137.0 },
   { name:'Devon Conway',      country:'New Zealand', role:'Batsman',       base_price:0.50, rating:78, matches:45,  batting_avg:38.0, strike_rate:129.0 },
   { name:'Glenn Maxwell',     country:'Australia',   role:'Batsman',       base_price:1.50, rating:82, matches:120, batting_avg:33.0, strike_rate:153.0 },
-  { name:'Liam Livingstone',  country:'England',     role:'Batsman',       base_price:0.75, rating:80, matches:55,  batting_avg:30.0, strike_rate:155.0 },
-  { name:'Tim David',         country:'Singapore',   role:'Batsman',       base_price:0.50, rating:77, matches:40,  batting_avg:29.0, strike_rate:162.0 },
-  { name:'Tilak Varma',       country:'India',       role:'Batsman',       base_price:0.20, rating:72, matches:35,  batting_avg:32.0, strike_rate:138.0 },
-  { name:'Rinku Singh',       country:'India',       role:'Batsman',       base_price:0.20, rating:70, matches:28,  batting_avg:29.0, strike_rate:148.0 },
-  { name:'Abhishek Sharma',   country:'India',       role:'Batsman',       base_price:0.20, rating:68, matches:25,  batting_avg:26.0, strike_rate:155.0 },
+  { name:'Abhishek Sharma',   country:'India',       role:'Batsman',       base_price:0.20, rating:78, matches:25,  batting_avg:26.0, strike_rate:155.0 },
   // Wicket-Keepers
   { name:'MS Dhoni',          country:'India',       role:'Wicket-Keeper', base_price:2.00, rating:90, matches:250, batting_avg:38.0, strike_rate:140.0 },
   { name:'Rishabh Pant',      country:'India',       role:'Wicket-Keeper', base_price:2.00, rating:87, matches:98,  batting_avg:40.0, strike_rate:149.0 },
-  { name:'Sanju Samson',      country:'India',       role:'Wicket-Keeper', base_price:1.00, rating:84, matches:120, batting_avg:38.0, strike_rate:142.0 },
+  { name:'Sanju Samson',      country:'India',       role:'Wicket-Keeper', base_price:1.50, rating:84, matches:120, batting_avg:38.0, strike_rate:142.0 },
   { name:'Ishan Kishan',      country:'India',       role:'Wicket-Keeper', base_price:1.00, rating:82, matches:85,  batting_avg:36.0, strike_rate:138.0 },
-  { name:'Heinrich Klaasen',  country:'South Africa',role:'Wicket-Keeper', base_price:0.50, rating:80, matches:55,  batting_avg:35.0, strike_rate:148.0 },
+  { name:'Heinrich Klaasen',  country:'South Africa',role:'Wicket-Keeper', base_price:1.00, rating:80, matches:55,  batting_avg:35.0, strike_rate:148.0 },
   { name:'Phil Salt',         country:'England',     role:'Wicket-Keeper', base_price:0.50, rating:76, matches:35,  batting_avg:33.0, strike_rate:152.0 },
   // All-Rounders
   { name:'Hardik Pandya',     country:'India',       role:'All-Rounder',   base_price:2.00, rating:89, matches:120, batting_avg:27.0, strike_rate:148.0 },
@@ -57,14 +53,9 @@ const PLAYERS = [
   { name:'Wanindu Hasaranga', country:'Sri Lanka',   role:'Bowler',        base_price:1.50, rating:83, matches:58,  economy:7.80, wickets:85  },
   { name:'Harshal Patel',     country:'India',       role:'Bowler',        base_price:0.50, rating:78, matches:80,  economy:8.50, wickets:95  },
   { name:'Avesh Khan',        country:'India',       role:'Bowler',        base_price:0.50, rating:76, matches:55,  economy:9.00, wickets:65  },
-  { name:'Alzarri Joseph',    country:'West Indies', role:'Bowler',        base_price:0.50, rating:77, matches:40,  economy:8.80, wickets:50  },
+  { name:'Alzarri Joseph',    country:'West Indies', role:'Bowler',        base_price:0.50, rating:87, matches:60,  economy:8.60, wickets:50  },
   { name:'Anrich Nortje',     country:'South Africa',role:'Bowler',        base_price:0.75, rating:79, matches:45,  economy:8.80, wickets:60  },
-  { name:'Noor Ahmad',        country:'Afghanistan', role:'Bowler',        base_price:0.40, rating:72, matches:25,  economy:8.50, wickets:30  },
-  { name:'Deepak Chahar',     country:'India',       role:'Bowler',        base_price:0.50, rating:75, matches:70,  economy:8.20, wickets:80  },
-  { name:'Umran Malik',       country:'India',       role:'Bowler',        base_price:0.40, rating:73, matches:35,  economy:9.50, wickets:35  },
-  { name:'Matt Henry',        country:'New Zealand', role:'Bowler',        base_price:0.50, rating:75, matches:30,  economy:9.10, wickets:45  },
-];
-
+  
 (async () => {
   const conn = await pool.getConnection();
   try {
