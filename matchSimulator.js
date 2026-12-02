@@ -353,16 +353,7 @@ function simulate({
  * =========================================================
  */
 
-async function updatePoints({
-  conn,
-  roomId,
-  teamId,
-  win,
-  runsFor,
-  runsAgainst,
-  oversFor,
-  oversAgainst
-}) {
+{
   await conn.query(
     `
     UPDATE points
@@ -462,7 +453,7 @@ async function simulateLeague(roomId) {
           `
           INSERT INTO matches (
             room_id,
-            stage,
+            stage_name,
             team1_id,
             team2_id,
             winner_id,
