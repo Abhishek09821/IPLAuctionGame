@@ -214,7 +214,7 @@ export default function PlayingXIBuilder() {
           <button
             onClick={handleHostLockAndCalculate}
             disabled={busy || !allSubmitted}
-            className="comic-btn px-5 py-2.5 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] disabled:opacity-40 text-[#111216] font-bold text-sm uppercase flex items-center gap-2 cursor-pointer"
+            className="console-arcade-bid px-5 py-2.5 bg-[#FFE600] text-[#111216] text-sm flex items-center gap-2 cursor-pointer"
           >
             <Lock className="w-4 h-4" /> Lock All XIs & Crown Champion
           </button>
@@ -421,7 +421,7 @@ export default function PlayingXIBuilder() {
               <button
                 onClick={handleSubmitXI}
                 disabled={busy || !validation.valid || teamData.team.xi_locked}
-                className="comic-btn w-full py-2.5 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] disabled:opacity-40 text-[#111216] font-bold text-sm uppercase cursor-pointer"
+                className="console-arcade-bid w-full py-2.5 bg-[#FFE600] text-[#111216] text-sm cursor-pointer"
               >
                 {teamData.team.xi_locked
                   ? 'Playing XI Locked'

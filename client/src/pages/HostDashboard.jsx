@@ -327,7 +327,7 @@ export default function HostDashboard() {
                       {r.is_host && r.status === 'lobby' && (
                         <button
                           onClick={() => loadRoomDetail(r.id)}
-                          className="comic-btn px-3 py-1.5 rounded-md bg-[#991B1B] hover:bg-[#B91C1C] text-xs text-[#F4F4F5] font-bold cursor-pointer"
+                          className="console-btn-red px-3 py-1.5 text-xs cursor-pointer"
                         >
                           Manage Pool
                         </button>
@@ -339,7 +339,7 @@ export default function HostDashboard() {
                           else if (r.status === 'finished' || r.status === 'xi_locked') navigate(`/room/${r.id}/results`);
                           else navigate(`/room/${r.id}/lobby`);
                         }}
-                        className="comic-btn px-3 py-1.5 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] text-[#111216] font-bold text-xs flex items-center gap-1 cursor-pointer"
+                        className="console-btn-yellow px-3 py-1.5 bg-[#FFE600] text-[#111216] text-xs flex items-center gap-1 cursor-pointer"
                       >
                         Open <ArrowRight className="w-3.5 h-3.5" />
                       </button>
@@ -365,21 +365,21 @@ export default function HostDashboard() {
                   <button
                     onClick={() => handleAutoCurate(150)}
                     disabled={savingPool}
-                    className="comic-btn px-3 py-1.5 rounded-md bg-[#991B1B] hover:bg-[#B91C1C] text-xs text-[#F4F4F5] font-bold cursor-pointer"
+                    className="console-btn-red px-3 py-1.5 text-xs cursor-pointer"
                   >
                     Curate 150
                   </button>
                   <button
                     onClick={() => handleAutoCurate(160)}
                     disabled={savingPool}
-                    className="comic-btn px-3 py-1.5 rounded-md bg-[#991B1B] hover:bg-[#B91C1C] text-xs text-[#F4F4F5] font-bold cursor-pointer"
+                    className="console-btn-red px-3 py-1.5 text-xs cursor-pointer"
                   >
                     Curate 160
                   </button>
                   <button
                     onClick={handleSaveManualPool}
                     disabled={savingPool}
-                    className="comic-btn px-3.5 py-1.5 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] text-[#111216] font-bold text-xs cursor-pointer"
+                    className="console-btn-yellow px-3.5 py-1.5 bg-[#FFE600] text-[#111216] text-xs cursor-pointer"
                   >
                     Save Pool ({poolMap.size})
                   </button>

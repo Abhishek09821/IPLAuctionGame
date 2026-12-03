@@ -47,7 +47,7 @@ export default function TeamDashboard() {
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate(-1)}
-            className="comic-btn p-2 rounded-md bg-[#212329] hover:bg-[#991B1B] text-[#F4F4F5] cursor-pointer"
+            className="console-btn-grey p-2 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>

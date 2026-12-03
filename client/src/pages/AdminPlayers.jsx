@@ -203,26 +203,26 @@ export default function AdminPlayers() {
                   image_url: '',
                 })
               }
-              className="comic-btn px-3.5 py-2 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] text-[#111216] font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+              className="console-btn-yellow px-3.5 py-2 bg-[#FFE600] text-[#111216] text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" /> Add Player
             </button>
             <button
               onClick={() => setCsvModal(true)}
-              className="comic-btn px-3.5 py-2 rounded-md bg-[#991B1B] hover:bg-[#B91C1C] text-[#F4F4F5] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className="console-btn-red px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" /> CSV Import
             </button>
             <button
               onClick={openDuplicates}
-              className="comic-btn px-3.5 py-2 rounded-md bg-[#212329] hover:bg-[#2E313A] text-[#F4F4F5] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              className="console-btn-grey px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <AlertTriangle className="w-3.5 h-3.5 text-[#FFE600]" /> Duplicates
             </button>
             {user.role === 'admin' && (
               <button
                 onClick={openWeights}
-                className="comic-btn px-3.5 py-2 rounded-md bg-[#212329] hover:bg-[#2E313A] text-[#F4F4F5] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                className="console-btn-grey px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <Sliders className="w-3.5 h-3.5 text-[#FFE600]" /> Rating Weights
               </button>
@@ -380,14 +380,14 @@ export default function AdminPlayers() {
           <button
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="comic-btn px-3 py-1.5 rounded-md bg-[#212329] hover:bg-[#991B1B] disabled:opacity-40 text-xs text-[#F4F4F5] flex items-center gap-1 cursor-pointer"
+            className="console-btn-grey px-3 py-1.5 text-xs flex items-center gap-1 cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" /> Prev
           </button>
           <button
             disabled={page >= pagination.totalPages}
             onClick={() => setPage((p) => p + 1)}
-            className="comic-btn px-3 py-1.5 rounded-md bg-[#212329] hover:bg-[#991B1B] disabled:opacity-40 text-xs text-[#F4F4F5] flex items-center gap-1 cursor-pointer"
+            className="console-btn-grey px-3 py-1.5 text-xs flex items-center gap-1 cursor-pointer"
           >
             Next <ChevronRight className="w-4 h-4" />
           </button>
@@ -513,7 +513,7 @@ export default function AdminPlayers() {
 
             {user && (
               <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t-2 border-[#3F3F46]">
-                <label className="comic-btn px-3 py-1.5 rounded-md bg-[#991B1B] hover:bg-[#B91C1C] text-xs text-[#F4F4F5] font-bold flex items-center gap-1.5 cursor-pointer">
+                <label className="console-btn-red px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer">
                   <ImageIcon className="w-3.5 h-3.5" /> Import Player Photo
                   <input
                     type="file"
@@ -527,7 +527,7 @@ export default function AdminPlayers() {
                     setEditModal({ ...selectedPlayer });
                     setSelectedPlayer(null);
                   }}
-                  className="comic-btn px-4 py-1.5 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] text-[#111216] font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                  className="console-btn-yellow px-4 py-1.5 bg-[#FFE600] text-[#111216] text-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <Edit3 className="w-3.5 h-3.5" /> Edit Player Record
                 </button>

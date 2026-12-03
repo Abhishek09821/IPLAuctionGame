@@ -71,7 +71,7 @@ export default function Navbar() {
           ) : (
             <Link
               to="/auth"
-              className="comic-btn px-4 py-1.5 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] text-[#111216] font-bold text-xs uppercase tracking-wide"
+              className="console-btn-yellow px-4 py-1.5 bg-[#FFE600] text-[#111216] text-xs"
             >
               Sign In
             </Link>

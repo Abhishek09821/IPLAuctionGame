@@ -38,15 +38,116 @@
   box-shadow: 4px 4px 0px #090A0C;
 }
 
-.comic-btn {
+/* Gaming Console / Arcade Pushbutton System */
+.comic-btn,
+.console-btn-yellow,
+.console-btn-red,
+.console-btn-grey,
+.console-arcade-bid {
+  position: relative;
   border: 2px solid #090A0C;
-  box-shadow: 3px 3px 0px #090A0C;
-  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  border-radius: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.1s ease;
+  user-select: none;
 }
 
-.comic-btn:active:not(:disabled) {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px #090A0C;
+/* Default / Primary Electric Yellow Console Trigger (A Button) */
+.comic-btn,
+.console-btn-yellow {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    0 5px 0 #947E00,
+    0 7px 0 #090A0C;
+}
+
+/* Crimson Red Console Trigger (B Button) */
+.console-btn-red {
+  background-color: #B91C1C;
+  color: #F4F4F5;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.28),
+    0 5px 0 #5C0B12,
+    0 7px 0 #090A0C;
+}
+
+/* Graphite Grey Console Shoulder / D-Pad Trigger (L / R / X Button) */
+.console-btn-grey {
+  background-color: #2B2D35;
+  color: #F4F4F5;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 5px 0 #111216,
+    0 7px 0 #090A0C;
+}
+
+/* Big Arcade Plunger Pill Button (Main Bid / Hammer) */
+.console-arcade-bid {
+  border-radius: 9999px;
+  border: 3px solid #090A0C;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.22),
+    0 6px 0 #947E00,
+    0 9px 0 #090A0C,
+    0 0 0 3px #27272A;
+}
+
+.comic-btn:hover:not(:disabled),
+.console-btn-yellow:hover:not(:disabled),
+.console-btn-red:hover:not(:disabled),
+.console-btn-grey:hover:not(:disabled),
+.console-arcade-bid:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.comic-btn:active:not(:disabled),
+.console-btn-yellow:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 #947E00,
+    0 3px 0 #090A0C;
+}
+
+.console-btn-red:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 0 #5C0B12,
+    0 3px 0 #090A0C;
+}
+
+.console-btn-grey:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 0 #111216,
+    0 3px 0 #090A0C;
+}
+
+.console-arcade-bid:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 #947E00,
+    0 3px 0 #090A0C,
+    0 0 0 3px #27272A;
+}
+
+.comic-btn:disabled,
+.console-btn-yellow:disabled,
+.console-btn-red:disabled,
+.console-btn-grey:disabled,
+.console-arcade-bid:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 ::-webkit-scrollbar {

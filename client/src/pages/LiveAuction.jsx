@@ -235,7 +235,7 @@ export default function LiveAuction() {
           {myTeam && (
             <Link
               to={`/room/${roomId}/team/${myTeam.id}`}
-              className="comic-btn px-3 py-1.5 rounded-md bg-[#991B1B] hover:bg-[#B91C1C] text-[#F4F4F5] font-bold"
+              className="console-btn-red px-3 py-1.5 text-xs"
             >
               My Squad ({myTeam.purchased_count}/{room.squad_size})
             </Link>
@@ -402,23 +402,26 @@ export default function LiveAuction() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-3">
                     <button
                       onClick={() => placeBid(minNextBid)}
                       disabled={busy || !canBid}
-                      className="comic-btn px-5 py-2.5 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] disabled:opacity-40 text-[#111216] font-bold text-sm uppercase flex items-center gap-2 cursor-pointer"
+                      className="console-arcade-bid px-6 py-2.5 bg-[#FFE600] text-[#111216] text-sm flex items-center gap-2 cursor-pointer"
                     >
+                      <span className="w-5 h-5 rounded-full bg-[#111216] text-[#FFE600] text-[10px] font-mono flex items-center justify-center">
+                        A
+                      </span>
                       <Gavel className="w-4 h-4" />
                       {isHighestBidder ? 'Highest Bidder' : `Bid ${formatCr(minNextBid)}`}
                     </button>
                     <button
                       onClick={() => placeBid(minNextBid + Number(room.bid_increment))}
                       disabled={busy || !canBid || minNextBid + Number(room.bid_increment) > myTeam.max_bid_allowed}
-                      className="comic-btn px-3 py-2.5 rounded-md bg-[#991B1B] hover:bg-[#B91C1C] disabled:opacity-40 text-xs font-mono font-bold text-[#F4F4F5] cursor-pointer"
+                      className="console-btn-red px-3.5 py-2.5 text-xs font-mono cursor-pointer"
                     >
-                      +{formatCr(Number(room.bid_increment) * 2)}
+                      B +{formatCr(Number(room.bid_increment) * 2)}
                     </button>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       <input
                         type="number"
                         step={room.bid_increment}
@@ -432,7 +435,7 @@ export default function LiveAuction() {
                       <button
                         onClick={() => customBid && placeBid(Number(customBid))}
                         disabled={busy || !canBid || !customBid}
-                        className="comic-btn px-3 py-2 rounded-md bg-[#991B1B] hover:bg-[#B91C1C] disabled:opacity-40 text-[#FFE600] font-bold text-xs cursor-pointer"
+                        className="console-btn-grey px-3 py-2 text-[#FFE600] text-xs cursor-pointer"
                       >
                         Bid
                       </button>
@@ -470,12 +473,12 @@ export default function LiveAuction() {
             <div className="comic-panel rounded-lg bg-[#212329] p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h3 className="font-display text-2xl text-[#FFE600]">HOST AUCTION CONTROLS</h3>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2.5">
                   {!currentLot && state.checklist.pendingCount > 0 && (
                     <button
                       onClick={() => hostAction('next-lot')}
                       disabled={busy}
-                      className="comic-btn px-3.5 py-2 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] text-[#111216] font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                      className="console-arcade-bid px-4 py-2 bg-[#FFE600] text-[#111216] text-xs flex items-center gap-1.5 cursor-pointer"
                     >
                       <SkipForward className="w-3.5 h-3.5" /> Next Player
                     </button>
@@ -484,7 +487,7 @@ export default function LiveAuction() {
                     <button
                       onClick={() => hostAction('resolve-lot')}
                       disabled={busy}
-                      className="comic-btn px-3.5 py-2 rounded-md bg-[#991B1B] hover:bg-[#B91C1C] text-[#FFE600] font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                      className="console-btn-red px-3.5 py-2 text-[#FFE600] text-xs flex items-center gap-1.5 cursor-pointer"
                     >
                       <Gavel className="w-3.5 h-3.5" /> Hammer Now
                     </button>
@@ -493,7 +496,7 @@ export default function LiveAuction() {
                     <button
                       onClick={() => hostAction('pause')}
                       disabled={busy}
-                      className="comic-btn px-3.5 py-2 rounded-md bg-[#111216] hover:bg-[#3F3F46] text-xs text-[#F4F4F5] font-bold flex items-center gap-1.5 cursor-pointer"
+                      className="console-btn-grey px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
                     >
                       <Pause className="w-3.5 h-3.5" /> Pause
                     </button>
@@ -501,7 +504,7 @@ export default function LiveAuction() {
                     <button
                       onClick={() => hostAction('resume')}
                       disabled={busy}
-                      className="comic-btn px-3.5 py-2 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] text-xs text-[#111216] font-bold flex items-center gap-1.5 cursor-pointer"
+                      className="console-btn-yellow px-3.5 py-2 bg-[#FFE600] text-xs text-[#111216] flex items-center gap-1.5 cursor-pointer"
                     >
                       <Play className="w-3.5 h-3.5" /> Resume
                     </button>
@@ -510,7 +513,7 @@ export default function LiveAuction() {
                     <button
                       onClick={() => hostAction('round2')}
                       disabled={busy}
-                      className="comic-btn px-3.5 py-2 rounded-md bg-[#111216] hover:bg-[#991B1B] text-[#F4F4F5] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                      className="console-btn-grey px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
                     >
                       <RefreshCw className="w-3.5 h-3.5" /> Re-Auction Unsold ({state.checklist.unsoldCount})
                     </button>
@@ -518,7 +521,7 @@ export default function LiveAuction() {
                   {!currentLot && !state.checklist.allSlotsFilled && (
                     <button
                       onClick={() => setNominateModal(true)}
-                      className="comic-btn px-3.5 py-2 rounded-md bg-[#111216] hover:bg-[#991B1B] text-xs text-[#F4F4F5] font-bold flex items-center gap-1.5 cursor-pointer"
+                      className="console-btn-grey px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" /> Nominate Extra Players
                     </button>
@@ -526,7 +529,7 @@ export default function LiveAuction() {
                   <button
                     onClick={() => hostAction('finalize')}
                     disabled={busy || !state.checklist.canFinalize}
-                    className="comic-btn px-4 py-2 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] disabled:opacity-40 text-[#111216] font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                    className="console-btn-yellow px-4 py-2 bg-[#FFE600] text-[#111216] text-xs flex items-center gap-1.5 cursor-pointer"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" /> Finalize → Playing XI
                   </button>

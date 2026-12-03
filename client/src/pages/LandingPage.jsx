@@ -64,14 +64,14 @@ export default function LandingPage() {
           <div className="flex flex-wrap gap-3 pt-2">
             <button
               onClick={() => navigate(user ? '/host' : '/auth')}
-              className="comic-btn px-5 py-2.5 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] text-[#111216] font-bold text-sm uppercase tracking-wide flex items-center gap-2 cursor-pointer"
+              className="console-btn-yellow px-5 py-2.5 bg-[#FFE600] text-[#111216] text-sm flex items-center gap-2 cursor-pointer"
             >
               <span>Create Auction Room</span>
               <ArrowRight className="w-4 h-4" />
             </button>
             <button
               onClick={() => navigate('/players')}
-              className="comic-btn px-5 py-2.5 rounded-md bg-[#991B1B] hover:bg-[#B91C1C] text-[#F4F4F5] font-bold text-sm uppercase tracking-wide cursor-pointer"
+              className="console-btn-red px-5 py-2.5 text-sm cursor-pointer"
             >
               Browse Player Almanac
             </button>
@@ -99,7 +99,7 @@ export default function LandingPage() {
             <button
               type="submit"
               disabled={joining || !roomCode.trim()}
-              className="comic-btn w-full py-2.5 rounded-md bg-[#991B1B] hover:bg-[#B91C1C] disabled:opacity-40 text-[#FFE600] font-bold text-sm uppercase tracking-wider cursor-pointer"
+              className="console-btn-red w-full py-2.5 text-[#FFE600] text-sm cursor-pointer"
             >
               {joining ? 'Locating Room...' : 'Join Room →'}
             </button>

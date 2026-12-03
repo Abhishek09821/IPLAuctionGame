@@ -235,10 +235,10 @@ export default function RoomLobby() {
                   <button
                     onClick={handleToggleReady}
                     disabled={busy}
-                    className={`comic-btn w-full py-2 rounded-md font-bold text-xs uppercase cursor-pointer ${
+                    className={`w-full py-2 text-xs cursor-pointer ${
                       t.is_ready
-                        ? 'bg-[#111216] text-[#FFE600] hover:bg-[#991B1B]'
-                        : 'bg-[#FFE600] hover:bg-[#FEF08A] text-[#111216]'
+                        ? 'console-btn-grey text-[#FFE600]'
+                        : 'console-btn-yellow bg-[#FFE600] text-[#111216]'
                     }`}
                   >
                     {t.is_ready ? 'Ready ✓ (Click to Unready)' : 'Mark Ready'}
@@ -247,7 +247,7 @@ export default function RoomLobby() {
                   <button
                     onClick={() => handleJoinSlot(t.id)}
                     disabled={busy}
-                    className="comic-btn w-full py-2 rounded-md bg-[#991B1B] hover:bg-[#B91C1C] text-[#F4F4F5] font-bold text-xs uppercase cursor-pointer"
+                    className="console-btn-red w-full py-2 text-xs cursor-pointer"
                   >
                     {user ? 'Claim Franchise' : 'Sign In to Join'}
                   </button>
@@ -281,14 +281,14 @@ export default function RoomLobby() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate('/host')}
-              className="comic-btn px-4 py-2 rounded-md bg-[#991B1B] hover:bg-[#B91C1C] text-xs text-[#F4F4F5] font-bold flex items-center gap-1.5 cursor-pointer"
+              className="console-btn-red px-4 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <Settings className="w-4 h-4" /> Edit Pool / Settings
             </button>
             <button
               onClick={handleStartAuction}
               disabled={busy || !checklist.allTeamsReady || checklist.poolCount < 1}
-              className="comic-btn px-5 py-2.5 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] disabled:opacity-40 text-[#111216] font-bold text-sm uppercase flex items-center gap-2 cursor-pointer"
+              className="console-arcade-bid px-6 py-2.5 bg-[#FFE600] text-[#111216] text-sm flex items-center gap-2 cursor-pointer"
             >
               <Play className="w-4 h-4" /> Start Live Auction
             </button>
