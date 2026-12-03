@@ -153,11 +153,11 @@ export default function HostDashboard() {
   if (!user) {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="font-display text-3xl font-bold text-[#14213D]">Host Console</h1>
-        <p className="text-[#526071] text-sm">Sign in to create and manage All-Time IPL Auction rooms.</p>
+        <h1 className="font-display text-3xl font-bold text-[#F1F5F9]">Host Console</h1>
+        <p className="text-[#94A3B8] text-sm">Sign in to create and manage All-Time IPL Auction rooms.</p>
         <button
           onClick={() => navigate('/auth')}
-          className="px-5 py-2.5 rounded-md bg-[#166534] text-white font-medium text-sm cursor-pointer"
+          className="px-5 py-2.5 rounded-md bg-[#A3E635] text-[#0B0E11] font-semibold text-sm cursor-pointer"
         >
           Sign In to Continue
         </button>
@@ -167,21 +167,21 @@ export default function HostDashboard() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div className="border-b border-[#DCDFD8] pb-4">
-        <div className="text-xs font-mono uppercase tracking-wider text-[#166534]">Auction Administration</div>
-        <h1 className="font-display text-3xl font-bold text-[#14213D]">Host Command Console</h1>
-        <p className="text-sm text-[#526071]">
+      <div className="border-b border-[#243044] pb-4">
+        <div className="text-xs font-mono uppercase tracking-wider text-[#A3E635]">Auction Administration</div>
+        <h1 className="font-display text-3xl font-bold text-[#F1F5F9]">Host Command Console</h1>
+        <p className="text-sm text-[#94A3B8]">
           Configure auction parameters, select 150–160 players, set base prices, and open rooms.
         </p>
       </div>
 
       {error && (
-        <div className="px-4 py-2.5 rounded-md bg-[#991B1B]/10 border border-[#991B1B]/30 text-[#991B1B] text-sm">
+        <div className="px-4 py-2.5 rounded-md bg-[#EF4444]/10 border border-[#EF4444]/30 text-[#EF4444] text-sm">
           {error}
         </div>
       )}
       {notice && (
-        <div className="px-4 py-2.5 rounded-md bg-[#166534]/10 border border-[#166534]/30 text-[#14532D] text-sm">
+        <div className="px-4 py-2.5 rounded-md bg-[#A3E635]/10 border border-[#A3E635]/30 text-[#A3E635] text-sm">
           {notice}
         </div>
       )}
@@ -189,97 +189,97 @@ export default function HostDashboard() {
       <div className="grid lg:grid-cols-12 gap-6">
         <form
           onSubmit={handleCreateRoom}
-          className="lg:col-span-5 rounded-lg border border-[#DCDFD8] bg-white p-5 space-y-4 h-fit"
+          className="lg:col-span-5 rounded-lg border border-[#243044] bg-[#141B26] p-5 space-y-4 h-fit"
         >
-          <h2 className="font-display text-xl font-semibold text-[#14213D] flex items-center gap-2">
-            <Plus className="w-4 h-4 text-[#166534]" /> Create New Auction Room
+          <h2 className="font-display text-xl font-semibold text-[#F1F5F9] flex items-center gap-2">
+            <Plus className="w-4 h-4 text-[#A3E635]" /> Create New Auction Room
           </h2>
           <div className="space-y-3 text-sm">
             <div>
-              <label className="text-xs text-[#526071]">Room Name</label>
+              <label className="text-xs text-[#94A3B8]">Room Name</label>
               <input
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full mt-1 px-3 py-2 rounded-md bg-white border border-[#CFD4CB] text-[#14213D]"
+                className="w-full mt-1 px-3 py-2 rounded-md bg-[#0B0E11] border border-[#243044] text-[#F1F5F9]"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-[#526071]">Team Purse (₹ Cr)</label>
+                <label className="text-xs text-[#94A3B8]">Team Purse (₹ Cr)</label>
                 <input
                   type="number"
                   value={form.purse}
                   onChange={(e) => setForm({ ...form, purse: Number(e.target.value) })}
-                  className="w-full mt-1 px-3 py-2 rounded-md bg-white border border-[#CFD4CB] text-[#14213D] font-mono"
+                  className="w-full mt-1 px-3 py-2 rounded-md bg-[#0B0E11] border border-[#243044] text-[#F1F5F9] font-mono"
                 />
               </div>
               <div>
-                <label className="text-xs text-[#526071]">Squad Size</label>
+                <label className="text-xs text-[#94A3B8]">Squad Size</label>
                 <input
                   type="number"
                   min="11"
                   max="25"
                   value={form.squad_size}
                   onChange={(e) => setForm({ ...form, squad_size: Number(e.target.value) })}
-                  className="w-full mt-1 px-3 py-2 rounded-md bg-white border border-[#CFD4CB] text-[#14213D] font-mono"
+                  className="w-full mt-1 px-3 py-2 rounded-md bg-[#0B0E11] border border-[#243044] text-[#F1F5F9] font-mono"
                 />
               </div>
               <div>
-                <label className="text-xs text-[#526071]">Auction Pool Limit</label>
+                <label className="text-xs text-[#94A3B8]">Auction Pool Limit</label>
                 <select
                   value={form.auction_player_limit}
                   onChange={(e) => setForm({ ...form, auction_player_limit: Number(e.target.value) })}
-                  className="w-full mt-1 px-3 py-2 rounded-md bg-white border border-[#CFD4CB] text-[#14213D] font-mono"
+                  className="w-full mt-1 px-3 py-2 rounded-md bg-[#0B0E11] border border-[#243044] text-[#F1F5F9] font-mono"
                 >
                   <option value={150}>150 Players</option>
                   <option value={160}>160 Players</option>
                 </select>
               </div>
               <div>
-                <label className="text-xs text-[#526071]">Min Base Price (₹ Cr)</label>
+                <label className="text-xs text-[#94A3B8]">Min Base Price (₹ Cr)</label>
                 <input
                   type="number"
                   step="0.05"
                   value={form.min_base_price}
                   onChange={(e) => setForm({ ...form, min_base_price: Number(e.target.value) })}
-                  className="w-full mt-1 px-3 py-2 rounded-md bg-white border border-[#CFD4CB] text-[#14213D] font-mono"
+                  className="w-full mt-1 px-3 py-2 rounded-md bg-[#0B0E11] border border-[#243044] text-[#F1F5F9] font-mono"
                 />
               </div>
               <div>
-                <label className="text-xs text-[#526071]">Bid Timer (sec)</label>
+                <label className="text-xs text-[#94A3B8]">Bid Timer (sec)</label>
                 <input
                   type="number"
                   min="5"
                   max="90"
                   value={form.bid_timer_seconds}
                   onChange={(e) => setForm({ ...form, bid_timer_seconds: Number(e.target.value) })}
-                  className="w-full mt-1 px-3 py-2 rounded-md bg-white border border-[#CFD4CB] text-[#14213D] font-mono"
+                  className="w-full mt-1 px-3 py-2 rounded-md bg-[#0B0E11] border border-[#243044] text-[#F1F5F9] font-mono"
                 />
               </div>
               <div>
-                <label className="text-xs text-[#526071]">Anti-Snipe Ext (sec)</label>
+                <label className="text-xs text-[#94A3B8]">Anti-Snipe Ext (sec)</label>
                 <input
                   type="number"
                   min="0"
                   max="30"
                   value={form.anti_snipe_seconds}
                   onChange={(e) => setForm({ ...form, anti_snipe_seconds: Number(e.target.value) })}
-                  className="w-full mt-1 px-3 py-2 rounded-md bg-white border border-[#CFD4CB] text-[#14213D] font-mono"
+                  className="w-full mt-1 px-3 py-2 rounded-md bg-[#0B0E11] border border-[#243044] text-[#F1F5F9] font-mono"
                 />
               </div>
               <div>
-                <label className="text-xs text-[#526071]">Bid Increment (₹ Cr)</label>
+                <label className="text-xs text-[#94A3B8]">Bid Increment (₹ Cr)</label>
                 <input
                   type="number"
                   step="0.05"
                   value={form.bid_increment}
                   onChange={(e) => setForm({ ...form, bid_increment: Number(e.target.value) })}
-                  className="w-full mt-1 px-3 py-2 rounded-md bg-white border border-[#CFD4CB] text-[#14213D] font-mono"
+                  className="w-full mt-1 px-3 py-2 rounded-md bg-[#0B0E11] border border-[#243044] text-[#F1F5F9] font-mono"
                 />
               </div>
               <div className="flex items-end pb-1">
-                <label className="flex items-center gap-2 text-xs text-[#14213D] cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-[#F1F5F9] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={form.enforce_overseas_limit}
@@ -293,17 +293,17 @@ export default function HostDashboard() {
           <button
             type="submit"
             disabled={creating}
-            className="w-full py-2.5 rounded-md bg-[#166534] hover:bg-[#14532D] text-white font-medium text-sm cursor-pointer"
+            className="w-full py-2.5 rounded-md bg-[#A3E635] hover:bg-[#BEF264] text-[#0B0E11] font-semibold text-sm cursor-pointer"
           >
             {creating ? 'Creating Room...' : 'Create Room & Curate Pool'}
           </button>
         </form>
 
         <div className="lg:col-span-7 space-y-5">
-          <div className="rounded-lg border border-[#DCDFD8] bg-white p-5 space-y-3">
-            <h2 className="font-display text-xl font-semibold text-[#14213D]">Your Rooms & History</h2>
+          <div className="rounded-lg border border-[#243044] bg-[#141B26] p-5 space-y-3">
+            <h2 className="font-display text-xl font-semibold text-[#F1F5F9]">Your Rooms & History</h2>
             {myRooms.length === 0 ? (
-              <p className="text-sm text-[#526071]">No rooms created or joined yet.</p>
+              <p className="text-sm text-[#94A3B8]">No rooms created or joined yet.</p>
             ) : (
               <div className="space-y-2">
                 {myRooms.map((r) => (
@@ -311,14 +311,14 @@ export default function HostDashboard() {
                     key={r.id}
                     className={`rounded-md border p-3.5 flex flex-wrap items-center justify-between gap-3 ${
                       selectedRoom?.room?.id === r.id
-                        ? 'border-[#166534] bg-[#166534]/5'
-                        : 'border-[#DCDFD8] bg-[#FAFBF9]'
+                        ? 'border-[#A3E635] bg-[#A3E635]/5'
+                        : 'border-[#243044] bg-[#0B0E11]'
                     }`}
                   >
                     <div>
-                      <div className="font-semibold text-[#14213D] text-sm">{r.name}</div>
-                      <div className="text-xs text-[#526071]">
-                        Code: <span className="font-mono text-[#14213D] font-semibold">{r.room_code}</span> ·{' '}
+                      <div className="font-semibold text-[#F1F5F9] text-sm">{r.name}</div>
+                      <div className="text-xs text-[#94A3B8]">
+                        Code: <span className="font-mono text-[#A3E635] font-semibold">{r.room_code}</span> ·{' '}
                         {r.joined_teams}/8 Teams · {formatCr(r.purse)} ·{' '}
                         <span className="uppercase">{r.status.replace('_', ' ')}</span>
                       </div>
@@ -327,7 +327,7 @@ export default function HostDashboard() {
                       {r.is_host && r.status === 'lobby' && (
                         <button
                           onClick={() => loadRoomDetail(r.id)}
-                          className="px-3 py-1.5 rounded-md bg-white hover:bg-[#EFEFE9] border border-[#CFD4CB] text-xs text-[#14213D] cursor-pointer"
+                          className="px-3 py-1.5 rounded-md bg-[#1B2433] hover:bg-[#243044] border border-[#2D3B52] text-xs text-[#F1F5F9] cursor-pointer"
                         >
                           Manage Pool
                         </button>
@@ -339,7 +339,7 @@ export default function HostDashboard() {
                           else if (r.status === 'finished' || r.status === 'xi_locked') navigate(`/room/${r.id}/results`);
                           else navigate(`/room/${r.id}/lobby`);
                         }}
-                        className="px-3 py-1.5 rounded-md bg-[#14213D] hover:bg-[#1D2D4F] text-white font-medium text-xs flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-md bg-[#A3E635] hover:bg-[#BEF264] text-[#0B0E11] font-semibold text-xs flex items-center gap-1 cursor-pointer"
                       >
                         Open <ArrowRight className="w-3.5 h-3.5" />
                       </button>
@@ -351,13 +351,13 @@ export default function HostDashboard() {
           </div>
 
           {selectedRoom && (
-            <div className="rounded-lg border border-[#DCDFD8] bg-white p-5 space-y-4">
+            <div className="rounded-lg border border-[#243044] bg-[#141B26] p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-display text-xl font-semibold text-[#14213D]">
+                  <h3 className="font-display text-xl font-semibold text-[#F1F5F9]">
                     Auction Pool: {selectedRoom.room.name} ({poolMap.size} Selected)
                   </h3>
-                  <p className="text-xs text-[#526071]">
+                  <p className="text-xs text-[#94A3B8]">
                     Select 150 or 160 players and customize individual base auction prices.
                   </p>
                 </div>
@@ -365,21 +365,21 @@ export default function HostDashboard() {
                   <button
                     onClick={() => handleAutoCurate(150)}
                     disabled={savingPool}
-                    className="px-3 py-1.5 rounded-md bg-[#FAFBF9] hover:bg-[#EFEFE9] text-xs text-[#14213D] border border-[#CFD4CB] cursor-pointer"
+                    className="px-3 py-1.5 rounded-md bg-[#0B0E11] hover:bg-[#1B2433] text-xs text-[#F1F5F9] border border-[#243044] cursor-pointer"
                   >
                     Curate 150
                   </button>
                   <button
                     onClick={() => handleAutoCurate(160)}
                     disabled={savingPool}
-                    className="px-3 py-1.5 rounded-md bg-[#FAFBF9] hover:bg-[#EFEFE9] text-xs text-[#14213D] border border-[#CFD4CB] cursor-pointer"
+                    className="px-3 py-1.5 rounded-md bg-[#0B0E11] hover:bg-[#1B2433] text-xs text-[#F1F5F9] border border-[#243044] cursor-pointer"
                   >
                     Curate 160
                   </button>
                   <button
                     onClick={handleSaveManualPool}
                     disabled={savingPool}
-                    className="px-3.5 py-1.5 rounded-md bg-[#166534] hover:bg-[#14532D] text-white font-medium text-xs cursor-pointer"
+                    className="px-3.5 py-1.5 rounded-md bg-[#A3E635] hover:bg-[#BEF264] text-[#0B0E11] font-semibold text-xs cursor-pointer"
                   >
                     Save Pool ({poolMap.size})
                   </button>
@@ -389,32 +389,32 @@ export default function HostDashboard() {
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <div className="relative">
-                    <Search className="w-4 h-4 text-[#64707D] absolute left-3 top-2.5" />
+                    <Search className="w-4 h-4 text-[#94A3B8] absolute left-3 top-2.5" />
                     <input
                       value={poolSearch}
                       onChange={(e) => setPoolSearch(e.target.value)}
                       placeholder="Add/remove players from almanac..."
-                      className="w-full pl-9 pr-3 py-2 rounded-md bg-[#FAFBF9] border border-[#CFD4CB] text-xs text-[#14213D]"
+                      className="w-full pl-9 pr-3 py-2 rounded-md bg-[#0B0E11] border border-[#243044] text-xs text-[#F1F5F9]"
                     />
                   </div>
-                  <div className="max-h-72 overflow-y-auto divide-y divide-[#ECEEE8] rounded-md border border-[#DCDFD8] bg-white">
+                  <div className="max-h-72 overflow-y-auto divide-y divide-[#243044] rounded-md border border-[#243044] bg-[#0B0E11]">
                     {catalogPlayers.map((p) => {
                       const inPool = poolMap.has(p.id);
                       return (
                         <div
                           key={p.id}
                           onClick={() => togglePlayerInPool(p)}
-                          className="px-3 py-2 flex items-center justify-between text-xs hover:bg-[#FAFBF9] cursor-pointer"
+                          className="px-3 py-2 flex items-center justify-between text-xs hover:bg-[#141B26] cursor-pointer"
                         >
                           <div>
-                            <div className="font-medium text-[#14213D]">{p.name}</div>
-                            <div className="text-[11px] text-[#64707D]">
+                            <div className="font-medium text-[#F1F5F9]">{p.name}</div>
+                            <div className="text-[11px] text-[#94A3B8]">
                               {p.country} · {p.primary_role} · Rtg {p.calculated_rating ?? 'N/A'}
                             </div>
                           </div>
                           <span
                             className={`w-5 h-5 rounded flex items-center justify-center ${
-                              inPool ? 'bg-[#166534] text-white' : 'border border-[#CFD4CB]'
+                              inPool ? 'bg-[#A3E635] text-[#0B0E11]' : 'border border-[#243044]'
                             }`}
                           >
                             {inPool && <Check className="w-3.5 h-3.5" />}
@@ -426,15 +426,15 @@ export default function HostDashboard() {
                 </div>
 
                 <div className="space-y-2">
-                  <div className="text-xs font-medium text-[#526071] py-1">
+                  <div className="text-xs font-medium text-[#94A3B8] py-1">
                     Selected Players & Custom Base Price (₹ Cr)
                   </div>
-                  <div className="max-h-72 overflow-y-auto divide-y divide-[#ECEEE8] rounded-md border border-[#DCDFD8] bg-white">
+                  <div className="max-h-72 overflow-y-auto divide-y divide-[#243044] rounded-md border border-[#243044] bg-[#0B0E11]">
                     {Array.from(poolMap.values()).map((p) => (
                       <div key={p.id} className="px-3 py-2 flex items-center justify-between gap-2 text-xs">
                         <div className="min-w-0">
-                          <div className="text-[#14213D] font-medium truncate">{p.name}</div>
-                          <div className="text-[11px] text-[#64707D]">{p.primary_role}</div>
+                          <div className="text-[#F1F5F9] font-medium truncate">{p.name}</div>
+                          <div className="text-[11px] text-[#94A3B8]">{p.primary_role}</div>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <input
@@ -447,12 +447,12 @@ export default function HostDashboard() {
                               next.set(p.id, { ...p, base_price: Number(e.target.value) });
                               setPoolMap(next);
                             }}
-                            className="w-16 px-2 py-1 rounded bg-[#FAFBF9] border border-[#CFD4CB] text-right font-mono text-[#166534]"
+                            className="w-16 px-2 py-1 rounded bg-[#141B26] border border-[#243044] text-right font-mono text-[#A3E635]"
                           />
                           <button
                             type="button"
                             onClick={() => togglePlayerInPool(p)}
-                            className="text-[#64707D] hover:text-[#991B1B] cursor-pointer"
+                            className="text-[#94A3B8] hover:text-[#EF4444] cursor-pointer"
                           >
                             ✕
                           </button>

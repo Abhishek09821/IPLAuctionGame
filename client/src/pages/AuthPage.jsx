@@ -43,7 +43,7 @@ export default function AuthPage() {
     setBusy(true);
     try {
       await updateProfile({ username, profile_image: profileImage || null });
-      setSuccess('Profile updated.');
+      setSuccess('Profile updated!');
     } catch (err) {
       setError(err.message);
     } finally {
@@ -54,39 +54,39 @@ export default function AuthPage() {
   if (user) {
     return (
       <div className="max-w-lg mx-auto px-4 py-12">
-        <div className="rounded-lg border border-[#DCDFD8] bg-white p-6 space-y-5">
+        <div className="comic-panel rounded-lg bg-[#231042] p-6 space-y-5">
           <div>
-            <h1 className="font-display text-2xl font-bold text-[#14213D]">Account Profile</h1>
-            <p className="text-xs text-[#64707D] mt-0.5">{user.email} · Role: {user.role}</p>
+            <h1 className="font-display text-3xl text-[#FFE600]">ACCOUNT PROFILE</h1>
+            <p className="text-xs text-[#C4B5FD] mt-0.5">{user.email} · Role: {user.role}</p>
           </div>
 
           <form onSubmit={handleProfileSave} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-[#526071] mb-1">Display Username</label>
+              <label className="block text-xs font-semibold text-[#DDD6FE] mb-1">Display Username</label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
-                className="w-full px-3 py-2 rounded-md bg-white border border-[#CFD4CB] text-[#14213D] text-sm focus:outline-none focus:border-[#166534]"
+                className="w-full px-3 py-2 rounded-md bg-[#0E071B] border-2 border-[#5B21B6] text-[#FAF5FF] text-sm focus:outline-none focus:border-[#FFE600]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#526071] mb-1">Profile Image URL (optional)</label>
+              <label className="block text-xs font-semibold text-[#DDD6FE] mb-1">Profile Image URL (optional)</label>
               <input
                 type="url"
                 value={profileImage}
                 onChange={(e) => setProfileImage(e.target.value)}
                 placeholder="https://..."
-                className="w-full px-3 py-2 rounded-md bg-white border border-[#CFD4CB] text-[#14213D] text-sm focus:outline-none focus:border-[#166534]"
+                className="w-full px-3 py-2 rounded-md bg-[#0E071B] border-2 border-[#5B21B6] text-[#FAF5FF] text-sm focus:outline-none focus:border-[#FFE600]"
               />
             </div>
-            {error && <p className="text-xs text-[#991B1B]">{error}</p>}
-            {success && <p className="text-xs text-[#166534]">{success}</p>}
+            {error && <p className="text-xs text-[#FF3B5C] font-semibold">{error}</p>}
+            {success && <p className="text-xs text-[#FFE600] font-semibold">{success}</p>}
             <button
               type="submit"
               disabled={busy}
-              className="px-5 py-2 rounded-md bg-[#166534] hover:bg-[#14532D] text-white font-medium text-sm cursor-pointer"
+              className="comic-btn px-5 py-2 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] text-[#0E071B] font-bold text-sm uppercase cursor-pointer"
             >
               {busy ? 'Saving...' : 'Save Profile'}
             </button>
@@ -98,16 +98,16 @@ export default function AuthPage() {
 
   return (
     <div className="max-w-md mx-auto px-4 py-12">
-      <div className="rounded-lg border border-[#DCDFD8] bg-white p-6 space-y-6">
-        <div className="flex border-b border-[#DCDFD8]">
+      <div className="comic-panel rounded-lg bg-[#231042] p-6 space-y-6">
+        <div className="flex border-b-2 border-[#3B1A72]">
           <button
             type="button"
             onClick={() => {
               setMode('login');
               setError('');
             }}
-            className={`flex-1 pb-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
-              mode === 'login' ? 'border-[#166534] text-[#14532D]' : 'border-transparent text-[#64707D]'
+            className={`flex-1 pb-2.5 text-sm font-bold uppercase tracking-wide border-b-3 transition-colors cursor-pointer ${
+              mode === 'login' ? 'border-[#FFE600] text-[#FFE600]' : 'border-transparent text-[#C4B5FD]'
             }`}
           >
             Sign In
@@ -118,8 +118,8 @@ export default function AuthPage() {
               setMode('register');
               setError('');
             }}
-            className={`flex-1 pb-2.5 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
-              mode === 'register' ? 'border-[#166534] text-[#14532D]' : 'border-transparent text-[#64707D]'
+            className={`flex-1 pb-2.5 text-sm font-bold uppercase tracking-wide border-b-3 transition-colors cursor-pointer ${
+              mode === 'register' ? 'border-[#FFE600] text-[#FFE600]' : 'border-transparent text-[#C4B5FD]'
             }`}
           >
             Create Account
@@ -129,45 +129,45 @@ export default function AuthPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'login' ? (
             <div>
-              <label className="block text-xs font-medium text-[#526071] mb-1">Email or Username</label>
+              <label className="block text-xs font-semibold text-[#DDD6FE] mb-1">Email or Username</label>
               <input
                 type="text"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 required
                 placeholder="host@iplauction.local"
-                className="w-full px-3 py-2 rounded-md bg-white border border-[#CFD4CB] text-[#14213D] text-sm focus:outline-none focus:border-[#166534]"
+                className="w-full px-3 py-2 rounded-md bg-[#0E071B] border-2 border-[#5B21B6] text-[#FAF5FF] text-sm focus:outline-none focus:border-[#FFE600]"
               />
             </div>
           ) : (
             <>
               <div>
-                <label className="block text-xs font-medium text-[#526071] mb-1">Username</label>
+                <label className="block text-xs font-semibold text-[#DDD6FE] mb-1">Username</label>
                 <input
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
                   placeholder="franchise_owner"
-                  className="w-full px-3 py-2 rounded-md bg-white border border-[#CFD4CB] text-[#14213D] text-sm focus:outline-none focus:border-[#166534]"
+                  className="w-full px-3 py-2 rounded-md bg-[#0E071B] border-2 border-[#5B21B6] text-[#FAF5FF] text-sm focus:outline-none focus:border-[#FFE600]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#526071] mb-1">Email</label>
+                <label className="block text-xs font-semibold text-[#DDD6FE] mb-1">Email</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   placeholder="owner@example.com"
-                  className="w-full px-3 py-2 rounded-md bg-white border border-[#CFD4CB] text-[#14213D] text-sm focus:outline-none focus:border-[#166534]"
+                  className="w-full px-3 py-2 rounded-md bg-[#0E071B] border-2 border-[#5B21B6] text-[#FAF5FF] text-sm focus:outline-none focus:border-[#FFE600]"
                 />
               </div>
             </>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-[#526071] mb-1">Password</label>
+            <label className="block text-xs font-semibold text-[#DDD6FE] mb-1">Password</label>
             <input
               type="password"
               value={password}
@@ -175,23 +175,23 @@ export default function AuthPage() {
               required
               minLength={6}
               placeholder="••••••"
-              className="w-full px-3 py-2 rounded-md bg-white border border-[#CFD4CB] text-[#14213D] text-sm focus:outline-none focus:border-[#166534]"
+              className="w-full px-3 py-2 rounded-md bg-[#0E071B] border-2 border-[#5B21B6] text-[#FAF5FF] text-sm focus:outline-none focus:border-[#FFE600]"
             />
           </div>
 
-          {error && <p className="text-xs text-[#991B1B]">{error}</p>}
+          {error && <p className="text-xs text-[#FF3B5C] font-semibold">{error}</p>}
 
           <button
             type="submit"
             disabled={busy}
-            className="w-full py-2.5 rounded-md bg-[#166534] hover:bg-[#14532D] text-white font-medium text-sm transition-colors cursor-pointer"
+            className="comic-btn w-full py-2.5 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] text-[#0E071B] font-bold text-sm uppercase tracking-wider cursor-pointer"
           >
             {busy ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Register'}
           </button>
         </form>
 
-        <div className="pt-4 border-t border-[#ECEEE8] space-y-2">
-          <div className="text-[11px] uppercase tracking-wider text-[#64707D] font-semibold">
+        <div className="pt-4 border-t-2 border-[#3B1A72] space-y-2">
+          <div className="text-[11px] uppercase tracking-wider text-[#C4B5FD] font-bold">
             Demo Accounts
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -208,10 +208,10 @@ export default function AuthPage() {
                   setBusy(false);
                 }
               }}
-              className="px-3 py-2 rounded-md bg-[#F7F8F5] hover:bg-[#EFEFE9] border border-[#DCDFD8] text-xs text-left cursor-pointer"
+              className="px-3 py-2 rounded-md bg-[#0E071B] hover:bg-[#3B1A72] border-2 border-[#5B21B6] text-xs text-left cursor-pointer"
             >
-              <div className="font-semibold text-[#166534]">Demo Host</div>
-              <div className="text-[#64707D] truncate">auctioneer</div>
+              <div className="font-bold text-[#FFE600]">Demo Host</div>
+              <div className="text-[#C4B5FD] truncate">auctioneer</div>
             </button>
             <button
               type="button"
@@ -226,10 +226,10 @@ export default function AuthPage() {
                   setBusy(false);
                 }
               }}
-              className="px-3 py-2 rounded-md bg-[#F7F8F5] hover:bg-[#EFEFE9] border border-[#DCDFD8] text-xs text-left cursor-pointer"
+              className="px-3 py-2 rounded-md bg-[#0E071B] hover:bg-[#3B1A72] border-2 border-[#5B21B6] text-xs text-left cursor-pointer"
             >
-              <div className="font-semibold text-[#14213D]">Demo Admin</div>
-              <div className="text-[#64707D] truncate">admin</div>
+              <div className="font-bold text-[#FAF5FF]">Demo Admin</div>
+              <div className="text-[#C4B5FD] truncate">admin</div>
             </button>
           </div>
         </div>

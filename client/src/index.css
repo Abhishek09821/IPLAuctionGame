@@ -2,14 +2,16 @@
 
 @layer base {
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #F7F8F5;
-    color: #14213D;
+    font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #0E071B;
+    background-image: radial-gradient(rgba(124, 58, 237, 0.14) 1px, transparent 1px);
+    background-size: 16px 16px;
+    color: #FAF5FF;
   }
 
   .font-display {
-    font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
-    letter-spacing: -0.01em;
+    font-family: 'Bangers', 'Space Grotesk', sans-serif;
+    letter-spacing: 0.04em;
   }
 
   .font-mono {
@@ -21,20 +23,41 @@
   }
 }
 
+.comic-panel {
+  border: 2px solid #5B21B6;
+  box-shadow: 4px 4px 0px #05020A;
+}
+
+.comic-panel-accent {
+  border: 2px solid #FFE600;
+  box-shadow: 4px 4px 0px #05020A;
+}
+
+.comic-btn {
+  border: 2px solid #05020A;
+  box-shadow: 3px 3px 0px #05020A;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.comic-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #05020A;
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #EFEFE9;
+  background: #0E071B;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C7CBC2;
+  background: #4C1D95;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9EA498;
+  background: #6D28D9;
 }
