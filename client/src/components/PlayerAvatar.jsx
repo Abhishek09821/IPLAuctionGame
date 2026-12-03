@@ -19,14 +19,14 @@ export default function PlayerAvatar({ player, size = 'md' }) {
       <img
         src={player.image_url}
         alt={player.name}
-        className={`${sizeClasses} rounded-md object-cover border-2 border-[#05020A] shadow-[2px_2px_0px_#05020A] bg-[#2E1459] shrink-0`}
+        className={`${sizeClasses} rounded-md object-cover border-2 border-[#090A0C] shadow-[2px_2px_0px_#090A0C] bg-[#27272A] shrink-0`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizeClasses} rounded-md bg-[#3B1A72] border-2 border-[#05020A] shadow-[2px_2px_0px_#05020A] text-[#FFE600] flex items-center justify-center font-display tracking-wider shrink-0 select-none`}
+      className={`${sizeClasses} rounded-md bg-[#991B1B] border-2 border-[#090A0C] shadow-[2px_2px_0px_#090A0C] text-[#FFE600] flex items-center justify-center font-display tracking-wider shrink-0 select-none`}
     >
       <span>{getInitials(player?.name)}</span>
     </div>

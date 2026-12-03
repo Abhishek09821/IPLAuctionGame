@@ -16,7 +16,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="min-h-screen flex flex-col text-[#FAF5FF]">
+        <div className="min-h-screen flex flex-col text-[#F4F4F5]">
           <Navbar />
           <main className="flex-1">
             <Routes>

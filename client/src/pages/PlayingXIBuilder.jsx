@@ -193,7 +193,7 @@ export default function PlayingXIBuilder() {
   };
 
   if (!roomState) {
-    return <div className="max-w-7xl mx-auto px-4 py-12 text-[#C4B5FD] text-sm">Loading Playing XI builder...</div>;
+    return <div className="max-w-7xl mx-auto px-4 py-12 text-[#A1A1AA] text-sm">Loading Playing XI builder...</div>;
   }
 
   const isHost = Boolean(user && roomState.room.host_id === user.id);
@@ -201,12 +201,12 @@ export default function PlayingXIBuilder() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#3B1A72] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-[#B91C1C] pb-4">
         <div>
           <div className="text-xs font-mono uppercase tracking-wider text-[#FFE600] font-bold">
             Team Selection · Playing XI
           </div>
-          <h1 className="font-display text-4xl text-[#FAF5FF]">
+          <h1 className="font-display text-4xl text-[#F4F4F5]">
             {teamData ? `${teamData.team.team_name} — Playing XI` : `${roomState.room.name} — Submissions`}
           </h1>
         </div>
@@ -214,7 +214,7 @@ export default function PlayingXIBuilder() {
           <button
             onClick={handleHostLockAndCalculate}
             disabled={busy || !allSubmitted}
-            className="comic-btn px-5 py-2.5 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] disabled:opacity-40 text-[#0E071B] font-bold text-sm uppercase flex items-center gap-2 cursor-pointer"
+            className="comic-btn px-5 py-2.5 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] disabled:opacity-40 text-[#111216] font-bold text-sm uppercase flex items-center gap-2 cursor-pointer"
           >
             <Lock className="w-4 h-4" /> Lock All XIs & Crown Champion
           </button>
@@ -222,7 +222,7 @@ export default function PlayingXIBuilder() {
       </div>
 
       {error && (
-        <div className="px-4 py-2.5 rounded-md bg-[#FF3B5C]/15 border-2 border-[#FF3B5C] text-[#FF3B5C] text-sm font-semibold">
+        <div className="px-4 py-2.5 rounded-md bg-[#111216] border-2 border-[#EF4444] text-[#FCA5A5] text-sm font-semibold">
           {error}
         </div>
       )}
@@ -237,11 +237,11 @@ export default function PlayingXIBuilder() {
           <div
             key={t.id}
             className={`rounded-md border-2 p-2.5 text-xs ${
-              t.xi_submitted ? 'border-[#FFE600] bg-[#3B1A72]' : 'border-[#5B21B6] bg-[#231042]'
+              t.xi_submitted ? 'border-[#FFE600] bg-[#991B1B]' : 'border-[#3F3F46] bg-[#212329]'
             }`}
           >
-            <div className="font-bold text-[#FAF5FF] truncate">{t.short_name}</div>
-            <div className={t.xi_submitted ? 'text-[#FFE600] text-[11px] font-bold' : 'text-[#C4B5FD] text-[11px]'}>
+            <div className="font-bold text-[#F4F4F5] truncate">{t.short_name}</div>
+            <div className={t.xi_submitted ? 'text-[#FFE600] text-[11px] font-bold' : 'text-[#A1A1AA] text-[11px]'}>
               {t.xi_submitted ? 'Submitted ✓' : 'Pending'}
             </div>
           </div>
@@ -250,15 +250,15 @@ export default function PlayingXIBuilder() {
 
       {teamData ? (
         <div className="grid lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-5 comic-panel rounded-lg bg-[#231042] p-4 space-y-3">
+          <div className="lg:col-span-5 comic-panel rounded-lg bg-[#212329] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="font-display text-2xl text-[#FAF5FF]">
+              <h2 className="font-display text-2xl text-[#F4F4F5]">
                 SQUAD / BENCH ({bench.length})
               </h2>
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value)}
-                className="px-2.5 py-1 rounded-md bg-[#0E071B] border-2 border-[#5B21B6] text-xs text-[#FAF5FF]"
+                className="px-2.5 py-1 rounded-md bg-[#111216] border-2 border-[#3F3F46] text-xs text-[#F4F4F5]"
               >
                 <option value="All">All Roles</option>
                 <option value="Batter">Batter</option>
@@ -267,7 +267,7 @@ export default function PlayingXIBuilder() {
                 <option value="Bowler">Bowler</option>
               </select>
             </div>
-            <p className="text-[11px] text-[#C4B5FD]">
+            <p className="text-[11px] text-[#A1A1AA]">
               Drag players into the Playing XI or click to add. Remaining 5 players form your Bench.
             </p>
             <div className="space-y-2 max-h-[540px] overflow-y-auto">
@@ -277,14 +277,14 @@ export default function PlayingXIBuilder() {
                   draggable={!teamData.team.xi_locked}
                   onDragStart={() => setDragPlayerId(p.id)}
                   onClick={() => addPlayerToXI(p)}
-                  className="rounded-md border-2 border-[#5B21B6] bg-[#0E071B] hover:border-[#FFE600] p-2.5 flex items-center justify-between gap-2 cursor-pointer"
+                  className="rounded-md border-2 border-[#3F3F46] bg-[#111216] hover:border-[#FFE600] p-2.5 flex items-center justify-between gap-2 cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <GripVertical className="w-4 h-4 text-[#A78BFA] shrink-0" />
+                    <GripVertical className="w-4 h-4 text-[#71717A] shrink-0" />
                     <PlayerAvatar player={p} size="sm" />
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-[#FAF5FF] truncate">{p.name}</div>
-                      <div className="text-[11px] text-[#C4B5FD]">
+                      <div className="text-xs font-bold text-[#F4F4F5] truncate">{p.name}</div>
+                      <div className="text-[11px] text-[#A1A1AA]">
                         {p.country} · {p.primary_role}
                       </div>
                     </div>
@@ -293,7 +293,7 @@ export default function PlayingXIBuilder() {
                     <div className="text-xs font-mono text-[#FFE600] font-bold">
                       Rtg {p.calculated_rating ?? 'N/A'}
                     </div>
-                    <div className="text-[10px] text-[#C4B5FD]">{formatCr(p.purchase_price)}</div>
+                    <div className="text-[10px] text-[#A1A1AA]">{formatCr(p.purchase_price)}</div>
                   </div>
                 </div>
               ))}
@@ -304,17 +304,17 @@ export default function PlayingXIBuilder() {
             <div
               onDragOver={(e) => e.preventDefault()}
               onDrop={() => handleDropOnSlot(selectedXI.length)}
-              className="comic-panel rounded-lg bg-[#231042] p-5 space-y-3"
+              className="comic-panel rounded-lg bg-[#212329] p-5 space-y-3"
             >
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-2xl text-[#FFE600]">
                   PLAYING XI BATTING ORDER ({selectedXI.length}/11)
                 </h2>
-                <span className="text-xs text-[#C4B5FD]">Drag to reorder positions</span>
+                <span className="text-xs text-[#A1A1AA]">Drag to reorder positions</span>
               </div>
 
               {selectedXI.length === 0 ? (
-                <div className="py-12 border-2 border-dashed border-[#5B21B6] rounded-md text-center text-sm text-[#C4B5FD]">
+                <div className="py-12 border-2 border-dashed border-[#3F3F46] rounded-md text-center text-sm text-[#A1A1AA]">
                   Drag or click 11 players from your squad to build your Playing XI.
                 </div>
               ) : (
@@ -329,21 +329,21 @@ export default function PlayingXIBuilder() {
                         e.stopPropagation();
                         handleDropOnSlot(idx);
                       }}
-                      className="rounded-md border-2 border-[#5B21B6] bg-[#0E071B] p-2.5 flex flex-wrap items-center justify-between gap-2"
+                      className="rounded-md border-2 border-[#3F3F46] bg-[#111216] p-2.5 flex flex-wrap items-center justify-between gap-2"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-6 h-6 rounded bg-[#3B1A72] text-xs font-mono font-bold text-[#FFE600] flex items-center justify-center shrink-0">
+                        <span className="w-6 h-6 rounded bg-[#991B1B] text-xs font-mono font-bold text-[#FFE600] flex items-center justify-center shrink-0">
                           {idx + 1}
                         </span>
                         <PlayerAvatar player={p} size="sm" />
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-[#FAF5FF] truncate">
+                          <div className="text-xs font-bold text-[#F4F4F5] truncate">
                             {p.name}{' '}
                             {isOverseasCountry(p.country) && (
-                              <span className="ml-1 text-[10px] text-[#C4B5FD] font-mono">(OS)</span>
+                              <span className="ml-1 text-[10px] text-[#A1A1AA] font-mono">(OS)</span>
                             )}
                           </div>
-                          <div className="text-[11px] text-[#C4B5FD]">
+                          <div className="text-[11px] text-[#A1A1AA]">
                             {p.primary_role} · Rtg {p.calculated_rating ?? 'N/A'}
                           </div>
                         </div>
@@ -355,8 +355,8 @@ export default function PlayingXIBuilder() {
                           onClick={() => setCaptainId(p.id)}
                           className={`px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1 cursor-pointer ${
                             captainId === p.id
-                              ? 'bg-[#FFE600] text-[#0E071B]'
-                              : 'bg-[#231042] border border-[#5B21B6] text-[#C4B5FD] hover:text-[#FAF5FF]'
+                              ? 'bg-[#FFE600] text-[#111216]'
+                              : 'bg-[#212329] border border-[#3F3F46] text-[#A1A1AA] hover:text-[#F4F4F5]'
                           }`}
                         >
                           <Crown className="w-3 h-3" /> C
@@ -366,8 +366,8 @@ export default function PlayingXIBuilder() {
                           onClick={() => setKeeperId(p.id)}
                           className={`px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1 cursor-pointer ${
                             keeperId === p.id
-                              ? 'bg-[#FFE600] text-[#0E071B]'
-                              : 'bg-[#231042] border border-[#5B21B6] text-[#C4B5FD] hover:text-[#FAF5FF]'
+                              ? 'bg-[#FFE600] text-[#111216]'
+                              : 'bg-[#212329] border border-[#3F3F46] text-[#A1A1AA] hover:text-[#F4F4F5]'
                           }`}
                         >
                           <Shield className="w-3 h-3" /> WK
@@ -376,7 +376,7 @@ export default function PlayingXIBuilder() {
                           type="button"
                           onClick={() => movePlayer(idx, -1)}
                           disabled={idx === 0}
-                          className="p-1 rounded bg-[#231042] border border-[#5B21B6] text-[#C4B5FD] hover:text-[#FAF5FF] disabled:opacity-30 cursor-pointer"
+                          className="p-1 rounded bg-[#212329] border border-[#3F3F46] text-[#A1A1AA] hover:text-[#F4F4F5] disabled:opacity-30 cursor-pointer"
                         >
                           <ArrowUp className="w-3.5 h-3.5" />
                         </button>
@@ -384,14 +384,14 @@ export default function PlayingXIBuilder() {
                           type="button"
                           onClick={() => movePlayer(idx, 1)}
                           disabled={idx === selectedXI.length - 1}
-                          className="p-1 rounded bg-[#231042] border border-[#5B21B6] text-[#C4B5FD] hover:text-[#FAF5FF] disabled:opacity-30 cursor-pointer"
+                          className="p-1 rounded bg-[#212329] border border-[#3F3F46] text-[#A1A1AA] hover:text-[#F4F4F5] disabled:opacity-30 cursor-pointer"
                         >
                           <ArrowDown className="w-3.5 h-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => removePlayerFromXI(p.id)}
-                          className="px-2 py-1 rounded bg-[#231042] border border-[#5B21B6] text-[#FF3B5C] text-xs font-bold cursor-pointer"
+                          className="px-2 py-1 rounded bg-[#212329] border border-[#3F3F46] text-[#FCA5A5] text-xs font-bold cursor-pointer"
                         >
                           ✕
                         </button>
@@ -402,8 +402,8 @@ export default function PlayingXIBuilder() {
               )}
             </div>
 
-            <div className="comic-panel rounded-lg bg-[#231042] p-5 space-y-4">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#C4B5FD]">
+            <div className="comic-panel rounded-lg bg-[#212329] p-5 space-y-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">
                 Playing XI Validation Rules
               </h3>
               <div className="grid sm:grid-cols-2 gap-2 text-xs">
@@ -412,16 +412,16 @@ export default function PlayingXIBuilder() {
                     {c.ok ? (
                       <CheckCircle2 className="w-4 h-4 text-[#FFE600] shrink-0" />
                     ) : (
-                      <AlertTriangle className="w-4 h-4 text-[#C4B5FD] shrink-0" />
+                      <AlertTriangle className="w-4 h-4 text-[#A1A1AA] shrink-0" />
                     )}
-                    <span className={c.ok ? 'text-[#FAF5FF] font-bold' : 'text-[#C4B5FD]'}>{c.label}</span>
+                    <span className={c.ok ? 'text-[#F4F4F5] font-bold' : 'text-[#A1A1AA]'}>{c.label}</span>
                   </div>
                 ))}
               </div>
               <button
                 onClick={handleSubmitXI}
                 disabled={busy || !validation.valid || teamData.team.xi_locked}
-                className="comic-btn w-full py-2.5 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] disabled:opacity-40 text-[#0E071B] font-bold text-sm uppercase cursor-pointer"
+                className="comic-btn w-full py-2.5 rounded-md bg-[#FFE600] hover:bg-[#FEF08A] disabled:opacity-40 text-[#111216] font-bold text-sm uppercase cursor-pointer"
               >
                 {teamData.team.xi_locked
                   ? 'Playing XI Locked'
@@ -433,7 +433,7 @@ export default function PlayingXIBuilder() {
           </div>
         </div>
       ) : (
-        <div className="comic-panel rounded-lg bg-[#231042] p-6 text-sm text-[#C4B5FD]">
+        <div className="comic-panel rounded-lg bg-[#212329] p-6 text-sm text-[#A1A1AA]">
           {isHost
             ? 'As Host, monitor all 8 teams above. Once all 8 franchises submit their Playing XI, click "Lock All XIs & Crown Champion" to run the Rating Engine.'
             : 'Sign in as a team owner in this room to submit your Playing XI.'}

@@ -3,10 +3,10 @@
 @layer base {
   body {
     font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #0E071B;
-    background-image: radial-gradient(rgba(124, 58, 237, 0.14) 1px, transparent 1px);
+    background-color: #16171B;
+    background-image: radial-gradient(rgba(161, 161, 170, 0.14) 1px, transparent 1px);
     background-size: 16px 16px;
-    color: #FAF5FF;
+    color: #F4F4F5;
   }
 
   .font-display {
@@ -24,24 +24,29 @@
 }
 
 .comic-panel {
-  border: 2px solid #5B21B6;
-  box-shadow: 4px 4px 0px #05020A;
+  border: 2px solid #B91C1C;
+  box-shadow: 4px 4px 0px #090A0C;
+}
+
+.comic-panel-grey {
+  border: 2px solid #3F3F46;
+  box-shadow: 4px 4px 0px #090A0C;
 }
 
 .comic-panel-accent {
   border: 2px solid #FFE600;
-  box-shadow: 4px 4px 0px #05020A;
+  box-shadow: 4px 4px 0px #090A0C;
 }
 
 .comic-btn {
-  border: 2px solid #05020A;
-  box-shadow: 3px 3px 0px #05020A;
+  border: 2px solid #090A0C;
+  box-shadow: 3px 3px 0px #090A0C;
   transition: transform 0.08s ease, box-shadow 0.08s ease;
 }
 
 .comic-btn:active:not(:disabled) {
   transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px #05020A;
+  box-shadow: 1px 1px 0px #090A0C;
 }
 
 ::-webkit-scrollbar {
@@ -50,14 +55,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #0E071B;
+  background: #16171B;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #4C1D95;
+  background: #3F3F46;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #6D28D9;
+  background: #B91C1C;
 }
