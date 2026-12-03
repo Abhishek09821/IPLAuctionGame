@@ -16,7 +16,7 @@ export default function Navbar() {
         className={`px-3 py-1.5 text-sm font-bold uppercase tracking-wide transition-colors border-b-3 ${
           active
             ? 'border-[#FFE600] text-[#FFE600]'
-            : 'border-transparent text-[#F4F4F5] hover:text-[#FFE600]'
+            : 'border-transparent text-[#F8FAFC] hover:text-[#FFE600]'
         }`}
       >
         {label}
@@ -25,13 +25,13 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-[#090A0C] bg-[#8B1520]">
+    <header className="sticky top-0 z-40 border-b-2 border-[#111216] bg-[#991B1B]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-2.5 group">
-          <span className="px-2 py-0.5 rounded bg-[#FFE600] text-[#111216] font-display text-lg border-2 border-[#090A0C] shadow-[2px_2px_0px_#090A0C]">
+          <span className="px-2 py-0.5 rounded bg-[#FFE600] text-[#111216] font-display text-lg border-2 border-[#111216] shadow-[2px_2px_0px_#111216]">
             IPL
           </span>
-          <span className="font-display text-2xl text-[#F4F4F5] group-hover:text-[#FFE600] transition-colors">
+          <span className="font-display text-2xl text-[#F8FAFC] group-hover:text-[#FFE600] transition-colors">
             ALL-TIME AUCTION
           </span>
         </Link>
@@ -47,12 +47,12 @@ export default function Navbar() {
             <>
               <Link
                 to="/auth"
-                className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#16171B] border-2 border-[#090A0C] hover:border-[#FFE600] text-xs font-semibold text-[#F4F4F5]"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#EEF0F4] border-2 border-[#111216] hover:border-[#FFE600] text-xs font-bold text-[#111216]"
               >
-                <User className="w-3.5 h-3.5 text-[#FFE600]" />
+                <User className="w-3.5 h-3.5 text-[#991B1B]" />
                 <span>{user.username}</span>
                 {user.role === 'admin' && (
-                  <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#FFE600] text-[#111216] font-bold">
+                  <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#FFE600] text-[#111216] border border-[#111216] font-bold">
                     Admin
                   </span>
                 )}
@@ -62,7 +62,7 @@ export default function Navbar() {
                   logout();
                   navigate('/');
                 }}
-                className="p-1.5 rounded-md text-[#F4F4F5] hover:text-[#FFE600] hover:bg-[#16171B] transition-colors cursor-pointer"
+                className="p-1.5 rounded-md text-[#F8FAFC] hover:text-[#FFE600] hover:bg-[#7F1D1D] transition-colors cursor-pointer"
                 title="Sign out"
               >
                 <LogOut className="w-4 h-4" />
@@ -71,7 +71,7 @@ export default function Navbar() {
           ) : (
             <Link
               to="/auth"
-              className="console-btn-yellow px-4 py-1.5 bg-[#FFE600] text-[#111216] text-xs"
+              className="console-arcade-yellow px-4 py-1.5 text-xs"
             >
               Sign In
             </Link>
@@ -79,7 +79,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      <div className="md:hidden border-t-2 border-[#090A0C] px-4 py-1.5 flex justify-around bg-[#212329]">
+      <div className="md:hidden border-t-2 border-[#111216] px-4 py-1.5 flex justify-around bg-[#7F1D1D]">
         {navLink('/', 'Arena')}
         {navLink('/host', 'Host')}
         {navLink('/players', 'Almanac')}

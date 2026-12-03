@@ -3,10 +3,10 @@
 @layer base {
   body {
     font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #16171B;
-    background-image: radial-gradient(rgba(161, 161, 170, 0.14) 1px, transparent 1px);
+    background-color: #D5D9E0;
+    background-image: radial-gradient(rgba(17, 18, 22, 0.09) 1px, transparent 1px);
     background-size: 16px 16px;
-    color: #F4F4F5;
+    color: #111216;
   }
 
   .font-display {
@@ -24,18 +24,89 @@
 }
 
 .comic-panel {
-  border: 2px solid #B91C1C;
-  box-shadow: 4px 4px 0px #090A0C;
+  border: 2px solid #991B1B;
+  box-shadow: 4px 4px 0px #111216;
 }
 
 .comic-panel-grey {
-  border: 2px solid #3F3F46;
-  box-shadow: 4px 4px 0px #090A0C;
+  border: 2px solid #94A3B8;
+  box-shadow: 4px 4px 0px #111216;
 }
 
 .comic-panel-accent {
-  border: 2px solid #FFE600;
-  box-shadow: 4px 4px 0px #090A0C;
+  border: 2px solid #111216;
+  box-shadow: 4px 4px 0px #991B1B;
+}
+
+/* True Circular Arcade Joystick Pushbuttons */
+.console-circle-yellow,
+.console-circle-red {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
+  border: 3px solid #111216;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: transform 0.07s ease, box-shadow 0.07s ease, filter 0.1s ease;
+  user-select: none;
+}
+
+.console-circle-yellow {
+  background-color: #FFE600;
+  color: #111216;
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.2),
+    0 7px 0 #A18A00,
+    0 10px 0 #111216,
+    0 0 0 4px #94A3B8;
+}
+
+.console-circle-red {
+  background-color: #B91C1C;
+  color: #F8FAFC;
+  box-shadow:
+    inset 0 4px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.3),
+    0 7px 0 #5C0B12,
+    0 10px 0 #111216,
+    0 0 0 4px #94A3B8;
+}
+
+.console-circle-yellow:hover:not(:disabled),
+.console-circle-red:hover:not(:disabled) {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+
+.console-circle-yellow:active:not(:disabled) {
+  transform: translateY(6px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 #A18A00,
+    0 3px 0 #111216,
+    0 0 0 4px #94A3B8;
+}
+
+.console-circle-red:active:not(:disabled) {
+  transform: translateY(6px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.2),
+    0 1px 0 #5C0B12,
+    0 3px 0 #111216,
+    0 0 0 4px #94A3B8;
+}
+
+.console-circle-yellow:disabled,
+.console-circle-red:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 /* Gaming Console / Arcade Pushbutton System */
@@ -43,9 +114,11 @@
 .console-btn-yellow,
 .console-btn-red,
 .console-btn-grey,
-.console-arcade-bid {
+.console-arcade-bid,
+.console-arcade-yellow,
+.console-arcade-red {
   position: relative;
-  border: 2px solid #090A0C;
+  border: 2px solid #111216;
   border-radius: 10px;
   font-weight: 700;
   text-transform: uppercase;
@@ -54,56 +127,70 @@
   user-select: none;
 }
 
-/* Default / Primary Electric Yellow Console Trigger (A Button) */
 .comic-btn,
 .console-btn-yellow {
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.18),
-    0 5px 0 #947E00,
-    0 7px 0 #090A0C;
+    inset 0 2px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.16),
+    0 5px 0 #A18A00,
+    0 7px 0 #111216;
 }
 
-/* Crimson Red Console Trigger (B Button) */
 .console-btn-red {
   background-color: #B91C1C;
-  color: #F4F4F5;
+  color: #F8FAFC;
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.25),
     inset 0 -2px 0 rgba(0, 0, 0, 0.28),
     0 5px 0 #5C0B12,
-    0 7px 0 #090A0C;
+    0 7px 0 #111216;
 }
 
-/* Graphite Grey Console Shoulder / D-Pad Trigger (L / R / X Button) */
 .console-btn-grey {
-  background-color: #2B2D35;
-  color: #F4F4F5;
+  background-color: #CBD2DC;
+  color: #111216;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.18),
-    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
-    0 5px 0 #111216,
-    0 7px 0 #090A0C;
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.15),
+    0 5px 0 #64748B,
+    0 7px 0 #111216;
 }
 
-/* Big Arcade Plunger Pill Button (Main Bid / Hammer) */
-.console-arcade-bid {
+.console-arcade-bid,
+.console-arcade-yellow {
   border-radius: 9999px;
-  border: 3px solid #090A0C;
+  border: 3px solid #111216;
+  background-color: #FFE600;
+  color: #111216;
   box-shadow:
-    inset 0 3px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.22),
-    0 6px 0 #947E00,
-    0 9px 0 #090A0C,
-    0 0 0 3px #27272A;
+    inset 0 3px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.2),
+    0 6px 0 #A18A00,
+    0 9px 0 #111216,
+    0 0 0 3px #94A3B8;
+}
+
+.console-arcade-red {
+  border-radius: 9999px;
+  border: 3px solid #111216;
+  background-color: #B91C1C;
+  color: #F8FAFC;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.3),
+    0 6px 0 #5C0B12,
+    0 9px 0 #111216,
+    0 0 0 3px #94A3B8;
 }
 
 .comic-btn:hover:not(:disabled),
 .console-btn-yellow:hover:not(:disabled),
 .console-btn-red:hover:not(:disabled),
 .console-btn-grey:hover:not(:disabled),
-.console-arcade-bid:hover:not(:disabled) {
-  filter: brightness(1.06);
+.console-arcade-bid:hover:not(:disabled),
+.console-arcade-yellow:hover:not(:disabled),
+.console-arcade-red:hover:not(:disabled) {
+  filter: brightness(1.04);
   transform: translateY(-1px);
 }
 
@@ -112,8 +199,8 @@
   transform: translateY(4px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 1px 0 #947E00,
-    0 3px 0 #090A0C;
+    0 1px 0 #A18A00,
+    0 3px 0 #111216;
 }
 
 .console-btn-red:active:not(:disabled) {
@@ -121,31 +208,43 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
     0 1px 0 #5C0B12,
-    0 3px 0 #090A0C;
+    0 3px 0 #111216;
 }
 
 .console-btn-grey:active:not(:disabled) {
   transform: translateY(4px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 1px 0 #111216,
-    0 3px 0 #090A0C;
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    0 1px 0 #64748B,
+    0 3px 0 #111216;
 }
 
-.console-arcade-bid:active:not(:disabled) {
+.console-arcade-bid:active:not(:disabled),
+.console-arcade-yellow:active:not(:disabled) {
   transform: translateY(5px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 1px 0 #947E00,
-    0 3px 0 #090A0C,
-    0 0 0 3px #27272A;
+    0 1px 0 #A18A00,
+    0 3px 0 #111216,
+    0 0 0 3px #94A3B8;
+}
+
+.console-arcade-red:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 1px 0 #5C0B12,
+    0 3px 0 #111216,
+    0 0 0 3px #94A3B8;
 }
 
 .comic-btn:disabled,
 .console-btn-yellow:disabled,
 .console-btn-red:disabled,
 .console-btn-grey:disabled,
-.console-arcade-bid:disabled {
+.console-arcade-bid:disabled,
+.console-arcade-yellow:disabled,
+.console-arcade-red:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -156,14 +255,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #16171B;
+  background: #D5D9E0;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #3F3F46;
+  background: #94A3B8;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #B91C1C;
+  background: #991B1B;
 }

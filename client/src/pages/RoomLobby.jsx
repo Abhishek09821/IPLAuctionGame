@@ -114,7 +114,7 @@ export default function RoomLobby() {
   };
 
   if (!state) {
-    return <div className="max-w-5xl mx-auto px-4 py-12 text-[#A1A1AA] text-sm">Loading room lobby...</div>;
+    return <div className="max-w-5xl mx-auto px-4 py-12 text-[#4B5563] text-sm">Loading room lobby...</div>;
   }
 
   const { room, teams, checklist } = state;
@@ -124,25 +124,25 @@ export default function RoomLobby() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div className="comic-panel rounded-lg bg-[#212329] p-6 flex flex-wrap items-center justify-between gap-4 border-t-4 border-t-[#B91C1C]">
+      <div className="comic-panel rounded-lg bg-[#EEF0F4] p-6 flex flex-wrap items-center justify-between gap-4 border-t-4 border-t-[#B91C1C]">
         <div className="space-y-1">
-          <div className="text-xs font-mono uppercase tracking-wider text-[#FFE600] font-bold">
+          <div className="text-xs font-mono uppercase tracking-wider text-[#991B1B] font-bold">
             Auction Lobby · Host: {room.host_username}
           </div>
-          <h1 className="font-display text-4xl text-[#F4F4F5]">{room.name}</h1>
-          <div className="flex flex-wrap gap-4 text-xs text-[#A1A1AA] pt-1">
-            <span>Purse: <strong className="text-[#F4F4F5]">{formatCr(room.purse)}</strong></span>
-            <span>Squad: <strong className="text-[#F4F4F5]">{room.squad_size} players</strong></span>
-            <span>Pool: <strong className="text-[#F4F4F5]">{checklist.poolCount} players</strong></span>
-            <span>Timer: <strong className="text-[#F4F4F5]">{room.bid_timer_seconds}s (+{room.anti_snipe_seconds}s)</strong></span>
-            <span>Increment: <strong className="text-[#F4F4F5]">{formatCr(room.bid_increment)}</strong></span>
+          <h1 className="font-display text-4xl text-[#111216]">{room.name}</h1>
+          <div className="flex flex-wrap gap-4 text-xs text-[#4B5563] pt-1">
+            <span>Purse: <strong className="text-[#111216]">{formatCr(room.purse)}</strong></span>
+            <span>Squad: <strong className="text-[#111216]">{room.squad_size} players</strong></span>
+            <span>Pool: <strong className="text-[#111216]">{checklist.poolCount} players</strong></span>
+            <span>Timer: <strong className="text-[#111216]">{room.bid_timer_seconds}s (+{room.anti_snipe_seconds}s)</strong></span>
+            <span>Increment: <strong className="text-[#111216]">{formatCr(room.bid_increment)}</strong></span>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="px-4 py-2 rounded-md bg-[#111216] border-2 border-[#B91C1C] flex items-center gap-3">
+          <div className="px-4 py-2 rounded-md bg-[#111216] border-2 border-[#991B1B] flex items-center gap-3">
             <div>
-              <div className="text-[10px] uppercase text-[#A1A1AA]">Room Code</div>
+              <div className="text-[10px] uppercase text-[#CBD2DC]">Room Code</div>
               <div className="font-mono text-xl font-bold tracking-widest text-[#FFE600]">{room.room_code}</div>
             </div>
             <button
@@ -151,43 +151,43 @@ export default function RoomLobby() {
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1500);
               }}
-              className="p-2 rounded-md bg-[#212329] border-2 border-[#3F3F46] hover:border-[#FFE600] text-[#F4F4F5] cursor-pointer"
+              className="p-2 rounded-md bg-[#2B2D35] border border-[#64748B] hover:border-[#FFE600] text-[#F8FAFC] cursor-pointer"
               title="Copy Room Code"
             >
               <Copy className="w-4 h-4" />
             </button>
           </div>
-          {copied && <span className="text-xs text-[#FFE600] font-bold">Copied!</span>}
+          {copied && <span className="text-xs text-[#991B1B] font-bold">Copied!</span>}
         </div>
       </div>
 
       {error && (
-        <div className="px-4 py-2.5 rounded-md bg-[#111216] border-2 border-[#EF4444] text-[#FCA5A5] text-sm font-semibold">
+        <div className="px-4 py-2.5 rounded-md bg-[#991B1B] border-2 border-[#111216] text-[#F8FAFC] text-sm font-bold">
           {error}
         </div>
       )}
 
       {!myTeam && !isHost && (
-        <div className="comic-panel-grey rounded-lg bg-[#212329] p-4 flex flex-wrap items-end gap-3">
+        <div className="comic-panel-grey rounded-lg bg-[#EEF0F4] p-4 flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-[180px]">
-            <label className="text-xs text-[#D4D4D8]">Your Owner Display Name</label>
+            <label className="text-xs text-[#374151] font-semibold">Your Owner Display Name</label>
             <input
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder="Enter display name"
-              className="w-full mt-1 px-3 py-2 rounded-md bg-[#111216] border-2 border-[#3F3F46] text-sm text-[#F4F4F5]"
+              className="w-full mt-1 px-3 py-2 rounded-md bg-white border-2 border-[#94A3B8] text-sm text-[#111216]"
             />
           </div>
           <div className="flex-1 min-w-[180px]">
-            <label className="text-xs text-[#D4D4D8]">Custom Team Name (optional)</label>
+            <label className="text-xs text-[#374151] font-semibold">Custom Team Name (optional)</label>
             <input
               value={customTeamName}
               onChange={(e) => setCustomTeamName(e.target.value)}
               placeholder="Keep default franchise or rename"
-              className="w-full mt-1 px-3 py-2 rounded-md bg-[#111216] border-2 border-[#3F3F46] text-sm text-[#F4F4F5]"
+              className="w-full mt-1 px-3 py-2 rounded-md bg-white border-2 border-[#94A3B8] text-sm text-[#111216]"
             />
           </div>
-          <div className="text-xs text-[#A1A1AA] pb-2">
+          <div className="text-xs text-[#4B5563] pb-2">
             {user ? 'Select an open franchise slot below.' : 'Sign in first to claim a franchise.'}
           </div>
         </div>
@@ -200,8 +200,8 @@ export default function RoomLobby() {
             <div
               key={t.id}
               style={{ borderTopColor: t.color, borderTopWidth: '4px' }}
-              className={`rounded-lg bg-[#212329] border-2 shadow-[4px_4px_0px_#090A0C] p-4 flex flex-col justify-between gap-4 ${
-                mine ? 'border-[#FFE600]' : 'border-[#3F3F46]'
+              className={`rounded-lg bg-[#EEF0F4] border-2 shadow-[4px_4px_0px_#111216] p-4 flex flex-col justify-between gap-4 ${
+                mine ? 'border-[#111216]' : 'border-[#94A3B8]'
               }`}
             >
               <div className="space-y-1.5">
@@ -210,23 +210,23 @@ export default function RoomLobby() {
                     {t.short_name}
                   </span>
                   {t.is_ready ? (
-                    <span className="inline-flex items-center gap-1 text-xs text-[#FFE600] font-bold">
+                    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-[#111216] text-[#FFE600] font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5" /> Ready
                     </span>
                   ) : t.owner_id ? (
-                    <span className="inline-flex items-center gap-1 text-xs text-[#D4D4D8]">
+                    <span className="inline-flex items-center gap-1 text-xs text-[#374151] font-medium">
                       <Clock className="w-3.5 h-3.5" /> Waiting
                     </span>
                   ) : (
-                    <span className="text-xs text-[#71717A]">Open</span>
+                    <span className="text-xs text-[#6B7280]">Open</span>
                   )}
                 </div>
-                <div className="font-display text-2xl text-[#F4F4F5]">{t.team_name}</div>
-                <div className="text-xs text-[#A1A1AA]">
-                  Owner: <strong className="text-[#F4F4F5]">{t.owner_display_name || 'Unclaimed'}</strong>
+                <div className="font-display text-2xl text-[#111216]">{t.team_name}</div>
+                <div className="text-xs text-[#4B5563]">
+                  Owner: <strong className="text-[#111216]">{t.owner_display_name || 'Unclaimed'}</strong>
                 </div>
-                <div className="text-xs text-[#A1A1AA]">
-                  Budget: <span className="font-mono font-bold text-[#FFE600]">{formatCr(t.initial_purse)}</span>
+                <div className="text-xs text-[#4B5563]">
+                  Budget: <span className="font-mono font-bold text-[#991B1B]">{formatCr(t.initial_purse)}</span>
                 </div>
               </div>
 
@@ -237,7 +237,7 @@ export default function RoomLobby() {
                     disabled={busy}
                     className={`w-full py-2 text-xs cursor-pointer ${
                       t.is_ready
-                        ? 'console-btn-grey text-[#FFE600]'
+                        ? 'console-btn-grey text-[#111216]'
                         : 'console-btn-yellow bg-[#FFE600] text-[#111216]'
                     }`}
                   >
@@ -252,7 +252,7 @@ export default function RoomLobby() {
                     {user ? 'Claim Franchise' : 'Sign In to Join'}
                   </button>
                 ) : (
-                  <div className="text-[11px] text-[#A1A1AA] text-center py-1.5 bg-[#111216] rounded-md border border-[#3F3F46]">
+                  <div className="text-[11px] text-[#4B5563] text-center py-1.5 bg-[#E2E5EC] rounded-md border border-[#94A3B8]">
                     Slot #{t.slot_index}
                   </div>
                 )}
@@ -262,14 +262,14 @@ export default function RoomLobby() {
         })}
       </div>
 
-      <div className="comic-panel rounded-lg bg-[#212329] p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="comic-panel rounded-lg bg-[#EEF0F4] p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3 text-sm">
-          <Users className="w-5 h-5 text-[#FFE600]" />
+          <Users className="w-5 h-5 text-[#991B1B]" />
           <div>
-            <div className="font-bold text-[#F4F4F5]">
+            <div className="font-bold text-[#111216]">
               {readyCount}/8 Teams Ready · {checklist.poolCount} Players in Auction Pool
             </div>
-            <div className="text-xs text-[#A1A1AA]">
+            <div className="text-xs text-[#4B5563]">
               {checklist.allTeamsReady
                 ? 'All 8 franchises are ready! Host can launch the live auction.'
                 : 'Auction starts once all 8 team owners join and mark Ready.'}
@@ -278,7 +278,7 @@ export default function RoomLobby() {
         </div>
 
         {isHost ? (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <button
               onClick={() => navigate('/host')}
               className="console-btn-red px-4 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
@@ -294,7 +294,7 @@ export default function RoomLobby() {
             </button>
           </div>
         ) : (
-          <div className="text-xs text-[#A1A1AA]">Waiting for host ({room.host_username}) to start the auction...</div>
+          <div className="text-xs text-[#4B5563]">Waiting for host ({room.host_username}) to start the auction...</div>
         )}
       </div>
     </div>
