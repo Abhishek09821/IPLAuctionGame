@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Gavel, ArrowRight, Trophy, ShieldCheck, BarChart3, Users } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { apiFetch, formatCr } from '../api';
 import { useAuth } from '../context/AuthContext';
 
@@ -45,48 +45,47 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8 space-y-10">
-      {/* Hero */}
-      <section className="rounded-2xl border border-slate-800 bg-[#0d1422] p-6 md:p-10 grid lg:grid-cols-12 gap-8 items-center">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-12">
+      {/* Editorial Hero */}
+      <section className="rounded-lg border border-[#DCDFD8] bg-white p-6 md:p-10 grid lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 space-y-5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold uppercase tracking-wider">
-            <Gavel className="w-3.5 h-3.5" />
-            2000–Present Era · 8 Franchises · ₹100 Cr Purse
+          <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[#166534]">
+            Multiplayer Cricket Auction · 2000–Present Era
           </div>
-          <h1 className="font-display text-4xl md:text-5xl font-extrabold tracking-tight text-white uppercase leading-[1.05]">
-            All-Time IPL Auction
+          <h1 className="font-display text-4xl md:text-5xl font-bold text-[#14213D] leading-[1.1]">
+            Assemble the strongest Playing XI across cricket eras.
           </h1>
-          <p className="text-slate-300 text-base md:text-lg max-w-2xl leading-relaxed">
-            Bid in real time against seven rival owners across 1,150+ cricketers from every era since 2000.
-            Assemble a 16-player squad, submit your optimal Playing XI, and let the transparent statistical
-            rating engine crown the champion.
+          <p className="text-[#526071] text-base max-w-2xl leading-relaxed">
+            Compete against seven franchise owners in a live, server-authoritative auction. Draft a 16-player
+            squad from 1,150+ verified cricketers within a ₹100 Crore purse, finalize your Playing XI, and
+            let the transparent statistics engine crown the champion.
           </p>
 
-          <div className="flex flex-wrap gap-3 pt-1">
+          <div className="flex flex-wrap gap-3 pt-2">
             <button
               onClick={() => navigate(user ? '/host' : '/auth')}
-              className="px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm flex items-center gap-2 transition-colors cursor-pointer"
+              className="px-5 py-2.5 rounded-md bg-[#166534] hover:bg-[#14532D] text-white font-medium text-sm flex items-center gap-2 transition-colors cursor-pointer"
             >
               <span>Create Auction Room</span>
               <ArrowRight className="w-4 h-4" />
             </button>
             <button
               onClick={() => navigate('/players')}
-              className="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-sm border border-slate-700 transition-colors cursor-pointer"
+              className="px-5 py-2.5 rounded-md bg-[#F7F8F5] hover:bg-[#EFEFE9] text-[#14213D] font-medium text-sm border border-[#D4D8CF] transition-colors cursor-pointer"
             >
-              Explore 1,150+ Players
+              Browse Player Almanac
             </button>
           </div>
         </div>
 
         {/* Join Room Card */}
-        <div className="lg:col-span-5 rounded-xl border border-slate-800 bg-[#080c14] p-6 space-y-4">
-          <h2 className="font-display text-xl font-bold uppercase tracking-wide text-white">
-            Join an Auction Room
-          </h2>
-          <p className="text-xs text-slate-400">
-            Enter the 6-character room code shared by your host to enter the franchise lobby or rejoin an active auction.
-          </p>
+        <div className="lg:col-span-5 rounded-lg border border-[#DCDFD8] bg-[#FAFBF9] p-6 space-y-4">
+          <div>
+            <h2 className="font-display text-2xl font-semibold text-[#14213D]">Enter Auction Room</h2>
+            <p className="text-xs text-[#526071] mt-1">
+              Provide the 6-character room code from your host to join the lobby or resume play.
+            </p>
+          </div>
           <form onSubmit={handleJoinByCode} className="space-y-3">
             <input
               type="text"
@@ -94,83 +93,83 @@ export default function LandingPage() {
               onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
               placeholder="ROOM CODE (E.G. A1B2C3)"
               maxLength={10}
-              className="w-full px-4 py-3 rounded-lg bg-slate-900 border border-slate-700 text-white font-mono tracking-widest uppercase focus:outline-none focus:border-amber-500"
+              className="w-full px-3.5 py-2.5 rounded-md bg-white border border-[#CFD4CB] text-[#14213D] font-mono text-sm tracking-widest uppercase focus:outline-none focus:border-[#166534]"
             />
-            {error && <p className="text-xs text-rose-400">{error}</p>}
+            {error && <p className="text-xs text-[#991B1B]">{error}</p>}
             <button
               type="submit"
               disabled={joining || !roomCode.trim()}
-              className="w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-semibold text-sm transition-colors cursor-pointer"
+              className="w-full py-2.5 rounded-md bg-[#14213D] hover:bg-[#1D2D4F] disabled:opacity-40 text-white font-medium text-sm transition-colors cursor-pointer"
             >
-              {joining ? 'Locating Room...' : 'Enter Room'}
+              {joining ? 'Locating Room...' : 'Join Room'}
             </button>
           </form>
 
-          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-center">
-            <div className="p-2 rounded bg-slate-900/60">
-              <div className="text-xs text-slate-400">Teams</div>
-              <div className="font-display text-lg font-bold text-white">8</div>
+          <div className="grid grid-cols-3 gap-3 pt-3 border-t border-[#DCDFD8] text-center">
+            <div>
+              <div className="text-[11px] uppercase tracking-wider text-[#64707D]">Teams</div>
+              <div className="font-display text-2xl font-bold text-[#14213D]">8</div>
             </div>
-            <div className="p-2 rounded bg-slate-900/60">
-              <div className="text-xs text-slate-400">Squad</div>
-              <div className="font-display text-lg font-bold text-white">16</div>
+            <div>
+              <div className="text-[11px] uppercase tracking-wider text-[#64707D]">Squad</div>
+              <div className="font-display text-2xl font-bold text-[#14213D]">16</div>
             </div>
-            <div className="p-2 rounded bg-slate-900/60">
-              <div className="text-xs text-slate-400">Playing XI</div>
-              <div className="font-display text-lg font-bold text-white">11</div>
+            <div>
+              <div className="text-[11px] uppercase tracking-wider text-[#64707D]">Purse</div>
+              <div className="font-display text-2xl font-bold text-[#14213D]">₹100 Cr</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Core Pillars */}
-      <section className="grid md:grid-cols-3 gap-4">
-        <div className="rounded-xl border border-slate-800 bg-[#0d1422] p-5 space-y-2">
-          <ShieldCheck className="w-5 h-5 text-emerald-400" />
-          <h3 className="font-semibold text-white">Server-Authoritative Bidding</h3>
-          <p className="text-sm text-slate-400">
-            Atomic PostgreSQL transactions enforce purse reserves, 16-player caps, anti-sniping timer extensions, and safe reconnection.
+      {/* Architectural Spec Strip */}
+      <section className="grid md:grid-cols-3 gap-6 border-y border-[#DCDFD8] py-7">
+        <div className="space-y-1.5">
+          <div className="text-xs font-mono uppercase tracking-wider text-[#166534]">01 / Live Bidding</div>
+          <h3 className="font-display text-xl font-semibold text-[#14213D]">Server-Authoritative Floor</h3>
+          <p className="text-sm text-[#526071] leading-relaxed">
+            Atomic transactions enforce purse reserves, 16-player limits, anti-sniping extensions, and instant state recovery.
           </p>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-[#0d1422] p-5 space-y-2">
-          <Users className="w-5 h-5 text-sky-400" />
-          <h3 className="font-semibold text-white">1,150+ Verified Players</h3>
-          <p className="text-sm text-slate-400">
-            Real IPL, T20I, Domestic T20, and 2000+ ODI statistics computed from Cricsheet match records. Missing stats stay marked unavailable.
+        <div className="space-y-1.5">
+          <div className="text-xs font-mono uppercase tracking-wider text-[#166534]">02 / Almanac Data</div>
+          <h3 className="font-display text-xl font-semibold text-[#14213D]">1,150+ Verified Profiles</h3>
+          <p className="text-sm text-[#526071] leading-relaxed">
+            IPL, T20I, Domestic T20, and 2000+ ODI records computed from Cricsheet data. Missing fields stay marked unavailable.
           </p>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-[#0d1422] p-5 space-y-2">
-          <BarChart3 className="w-5 h-5 text-amber-400" />
-          <h3 className="font-semibold text-white">Explainable Rating Engine</h3>
-          <p className="text-sm text-slate-400">
-            Evaluates Batting (30%), Bowling (30%), All-Rounder Depth (15%), Wicketkeeping (10%), and Team Balance (15%) with zero double-counting.
+        <div className="space-y-1.5">
+          <div className="text-xs font-mono uppercase tracking-wider text-[#166534]">03 / Rating Engine</div>
+          <h3 className="font-display text-xl font-semibold text-[#14213D]">Transparent Evaluation</h3>
+          <p className="text-sm text-[#526071] leading-relaxed">
+            Scores Batting (30%), Bowling (30%), All-Round Depth (15%), Keeping (10%), and Balance (15%) with full audit notes.
           </p>
         </div>
       </section>
 
-      {/* My Active & Recent Rooms */}
+      {/* User Rooms */}
       {user && data.myRooms?.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="font-display text-2xl font-bold uppercase text-white">Your Auction Rooms</h2>
+        <section className="space-y-4">
+          <h2 className="font-display text-2xl font-semibold text-[#14213D]">Your Auction Rooms</h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {data.myRooms.map((r) => (
               <div
                 key={r.id}
                 onClick={() => navigate(getRoomLink(r))}
-                className="rounded-xl border border-slate-800 bg-[#0d1422] hover:border-amber-500/40 p-4 cursor-pointer transition-colors space-y-3"
+                className="rounded-lg border border-[#DCDFD8] bg-white hover:border-[#166534] p-4 cursor-pointer transition-colors space-y-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="font-semibold text-white">{r.name}</div>
-                    <div className="text-xs text-slate-400 font-mono">Code: {r.room_code}</div>
+                    <div className="font-semibold text-[#14213D] text-sm">{r.name}</div>
+                    <div className="text-xs text-[#64707D] font-mono">Code: {r.room_code}</div>
                   </div>
-                  <span className="text-xs px-2 py-0.5 rounded bg-slate-800 text-amber-300 uppercase font-medium">
+                  <span className="text-[11px] px-2 py-0.5 rounded bg-[#EFEFE9] text-[#14213D] uppercase font-medium">
                     {r.status.replace('_', ' ')}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs text-slate-400 pt-2 border-t border-slate-800">
+                <div className="flex items-center justify-between text-xs text-[#526071] pt-2 border-t border-[#ECEEE8]">
                   <span>{r.joined_teams}/8 Teams · {formatCr(r.purse)}</span>
-                  <span className="text-amber-400 font-medium">{r.is_host ? 'Host' : 'Owner'} →</span>
+                  <span className="text-[#166534] font-semibold">{r.is_host ? 'Host' : 'Owner'} →</span>
                 </div>
               </div>
             ))}
@@ -178,15 +177,12 @@ export default function LandingPage() {
         </section>
       )}
 
-      {/* Previous Game Results */}
-      <section className="space-y-3">
-        <div className="flex items-center gap-2">
-          <Trophy className="w-5 h-5 text-amber-400" />
-          <h2 className="font-display text-2xl font-bold uppercase text-white">Previous Championship Results</h2>
-        </div>
+      {/* Past Championship Ledger */}
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-semibold text-[#14213D]">Championship Honours Board</h2>
         {data.previousResults?.length === 0 ? (
-          <div className="rounded-xl border border-slate-800 bg-[#0d1422] p-6 text-sm text-slate-400">
-            No completed championships yet. Create a room and crown the first All-Time IPL Auction champion.
+          <div className="rounded-lg border border-[#DCDFD8] bg-white p-6 text-sm text-[#526071]">
+            No completed championships recorded yet. Create a room to crown the inaugural champion.
           </div>
         ) : (
           <div className="grid md:grid-cols-2 gap-4">
@@ -196,22 +192,22 @@ export default function LandingPage() {
                 <div
                   key={r.id}
                   onClick={() => navigate(`/room/${r.id}/results`)}
-                  className="rounded-xl border border-slate-800 bg-[#0d1422] hover:border-amber-500/40 p-5 cursor-pointer space-y-3"
+                  className="rounded-lg border border-[#DCDFD8] bg-white hover:border-[#166534] p-5 cursor-pointer space-y-3"
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <div>
-                      <div className="font-semibold text-white">{r.name}</div>
-                      <div className="text-xs text-slate-400">Host: {r.host_username} · Code: {r.room_code}</div>
+                      <div className="font-semibold text-[#14213D]">{r.name}</div>
+                      <div className="text-xs text-[#64707D]">Host: {r.host_username} · {r.room_code}</div>
                     </div>
-                    <span className="text-xs px-2.5 py-1 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">
+                    <span className="text-xs px-2.5 py-1 rounded bg-[#166534]/10 text-[#14532D] font-semibold">
                       Champion: {champs.map((c) => c.team_name).join(' & ')}
                     </span>
                   </div>
-                  <div className="grid grid-cols-4 gap-2 pt-2 border-t border-slate-800/80">
+                  <div className="grid grid-cols-4 gap-2 pt-2 border-t border-[#ECEEE8]">
                     {(r.standings || []).slice(0, 4).map((s) => (
                       <div key={s.short_name} className="text-xs">
-                        <div className="text-slate-400">#{s.rank} {s.short_name}</div>
-                        <div className="font-mono font-semibold text-slate-200">{Number(s.final_score).toFixed(1)}</div>
+                        <div className="text-[#64707D]">#{s.rank} {s.short_name}</div>
+                        <div className="font-mono font-semibold text-[#14213D]">{Number(s.final_score).toFixed(1)}</div>
                       </div>
                     ))}
                   </div>
@@ -224,4 +220,3 @@ export default function LandingPage() {
     </div>
   );
 }
-

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, GitCompare, Trophy, X } from 'lucide-react';
+import { ArrowLeft, GitCompare, X } from 'lucide-react';
 import { apiFetch, formatCr, formatNum } from '../api';
 import PlayerAvatar from '../components/PlayerAvatar';
 
@@ -21,10 +21,10 @@ export default function TeamDashboard() {
   }, [roomId, teamId]);
 
   if (error) {
-    return <div className="max-w-5xl mx-auto px-4 py-12 text-rose-400 text-sm">{error}</div>;
+    return <div className="max-w-5xl mx-auto px-4 py-12 text-[#991B1B] text-sm">{error}</div>;
   }
   if (!data) {
-    return <div className="max-w-5xl mx-auto px-4 py-12 text-slate-400 text-sm">Loading team dashboard...</div>;
+    return <div className="max-w-5xl mx-auto px-4 py-12 text-[#526071] text-sm">Loading team dashboard...</div>;
   }
 
   const { team, roster, playingXI } = data;
@@ -42,29 +42,23 @@ export default function TeamDashboard() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DCDFD8] pb-4">
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate(-1)}
-            className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+            className="p-2 rounded-md bg-white border border-[#CFD4CB] hover:bg-[#EFEFE9] text-[#14213D] cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <span
-                className="px-2 py-0.5 rounded text-xs font-mono font-bold"
-                style={{ backgroundColor: `${team.color}22`, color: team.color }}
-              >
-                {team.short_name}
-              </span>
-              <h1 className="font-display text-3xl font-extrabold uppercase text-white">
-                {team.team_name}
-              </h1>
+              <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: team.color }} />
+              <span className="text-xs font-mono font-semibold text-[#526071]">{team.short_name}</span>
+              <h1 className="font-display text-3xl font-bold text-[#14213D]">{team.team_name}</h1>
             </div>
-            <p className="text-xs text-slate-400">
-              Owner: <strong className="text-slate-200">{team.owner_display_name || 'Unclaimed'}</strong>
+            <p className="text-xs text-[#526071]">
+              Owner: <strong className="text-[#14213D]">{team.owner_display_name || 'Unclaimed'}</strong>
             </p>
           </div>
         </div>
@@ -73,15 +67,15 @@ export default function TeamDashboard() {
           {['xi_selection', 'completed'].includes(team.room_status) && (
             <Link
               to={`/room/${roomId}/xi`}
-              className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5"
+              className="px-4 py-2 rounded-md bg-[#166534] hover:bg-[#14532D] text-white font-medium text-xs"
             >
-              <Trophy className="w-4 h-4" /> Select Playing XI
+              Select Playing XI
             </Link>
           )}
           {['finished', 'xi_locked'].includes(team.room_status) && (
             <Link
               to={`/room/${roomId}/results`}
-              className="px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 font-semibold text-xs"
+              className="px-4 py-2 rounded-md bg-[#14213D] text-white font-medium text-xs"
             >
               View Championship Results
             </Link>
@@ -89,39 +83,37 @@ export default function TeamDashboard() {
         </div>
       </div>
 
-      {/* Purse & Squad Metrics */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {[
-          ['Initial Purse', formatCr(team.initial_purse), 'text-white'],
-          ['Remaining Purse', formatCr(team.remaining_purse), 'text-emerald-400'],
-          ['Total Spent', formatCr(team.total_spent), 'text-amber-400'],
-          ['Squad Size', `${roster.length} / ${team.squad_size}`, 'text-white'],
-          ['Remaining Slots', `${Math.max(0, team.squad_size - roster.length)}`, 'text-sky-400'],
-          ['XI Status', team.xi_submitted ? 'Submitted ✓' : 'Pending', team.xi_submitted ? 'text-emerald-400' : 'text-slate-400'],
+          ['Initial Purse', formatCr(team.initial_purse), 'text-[#14213D]'],
+          ['Remaining Purse', formatCr(team.remaining_purse), 'text-[#166534]'],
+          ['Total Spent', formatCr(team.total_spent), 'text-[#14213D]'],
+          ['Squad Size', `${roster.length} / ${team.squad_size}`, 'text-[#14213D]'],
+          ['Remaining Slots', `${Math.max(0, team.squad_size - roster.length)}`, 'text-[#526071]'],
+          ['XI Status', team.xi_submitted ? 'Submitted ✓' : 'Pending', team.xi_submitted ? 'text-[#166534]' : 'text-[#64707D]'],
         ].map(([label, val, cls]) => (
-          <div key={label} className="rounded-xl border border-slate-800 bg-[#0d1422] p-4">
-            <div className="text-[11px] uppercase text-slate-400">{label}</div>
-            <div className={`font-display text-2xl font-bold mt-1 ${cls}`}>{val}</div>
+          <div key={label} className="rounded-lg border border-[#DCDFD8] bg-white p-4">
+            <div className="text-[11px] uppercase tracking-wider text-[#64707D]">{label}</div>
+            <div className={`font-mono text-xl font-bold mt-1 ${cls}`}>{val}</div>
           </div>
         ))}
       </div>
 
-      {/* Player Comparison Panel */}
       {comparePlayers.length > 0 && (
-        <div className="rounded-2xl border border-sky-500/40 bg-[#0d1422] p-5 space-y-3">
+        <div className="rounded-lg border border-[#166534]/40 bg-white p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold uppercase text-sky-300 flex items-center gap-2">
-              <GitCompare className="w-4 h-4" /> Side-by-Side Player Comparison ({comparePlayers.length}/3)
+            <h2 className="font-display text-lg font-bold text-[#14213D] flex items-center gap-2">
+              <GitCompare className="w-4 h-4 text-[#166534]" /> Player Comparison ({comparePlayers.length}/3)
             </h2>
-            <button onClick={() => setCompareIds([])} className="text-xs text-slate-400 hover:text-white cursor-pointer">
+            <button onClick={() => setCompareIds([])} className="text-xs text-[#526071] hover:text-[#14213D] cursor-pointer">
               Clear
             </button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="text-slate-400 border-b border-slate-800 uppercase">
+              <thead className="bg-[#EFEFE9] text-[#526071] border-b border-[#DCDFD8] uppercase">
                 <tr>
-                  <th className="py-2 pr-4">Player</th>
+                  <th className="py-2 px-3">Player</th>
                   <th className="py-2 px-3">Role</th>
                   <th className="py-2 px-3">Price</th>
                   <th className="py-2 px-3">Rating</th>
@@ -132,16 +124,16 @@ export default function TeamDashboard() {
                   <th className="py-2 px-3">Econ</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-[#ECEEE8]">
                 {comparePlayers.map((p) => {
                   const s = p.stats?.[0];
                   return (
                     <tr key={p.id}>
-                      <td className="py-2.5 pr-4 font-semibold text-white">{p.name}</td>
-                      <td className="py-2.5 px-3 text-slate-300">{p.primary_role}</td>
-                      <td className="py-2.5 px-3 font-mono text-emerald-400">{formatCr(p.purchase_price)}</td>
-                      <td className="py-2.5 px-3 font-mono text-amber-400 font-bold">{p.calculated_rating ?? 'N/A'}</td>
-                      <td className="py-2.5 px-3 text-slate-400">{s?.format || 'N/A'}</td>
+                      <td className="py-2.5 px-3 font-semibold text-[#14213D]">{p.name}</td>
+                      <td className="py-2.5 px-3 text-[#526071]">{p.primary_role}</td>
+                      <td className="py-2.5 px-3 font-mono text-[#166534] font-semibold">{formatCr(p.purchase_price)}</td>
+                      <td className="py-2.5 px-3 font-mono text-[#14213D] font-bold">{p.calculated_rating ?? 'N/A'}</td>
+                      <td className="py-2.5 px-3 text-[#64707D]">{s?.format || 'N/A'}</td>
                       <td className="py-2.5 px-3 font-mono">{formatNum(s?.runs)}</td>
                       <td className="py-2.5 px-3 font-mono">
                         {formatNum(s?.batting_average, 1)} / {formatNum(s?.strike_rate, 1)}
@@ -157,21 +149,18 @@ export default function TeamDashboard() {
         </div>
       )}
 
-      {/* Squad Roster */}
-      <div className="rounded-2xl border border-slate-800 bg-[#0d1422] p-5 space-y-4">
+      <div className="rounded-lg border border-[#DCDFD8] bg-white p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-display text-xl font-bold uppercase text-white">
-            Squad Roster & Purchase History
-          </h2>
+          <h2 className="font-display text-xl font-bold text-[#14213D]">Squad Roster & Purchase History</h2>
           <div className="flex flex-wrap gap-1.5">
             {['All', 'Batter', 'Wicketkeeper', 'All-Rounder', 'Bowler'].map((r) => (
               <button
                 key={r}
                 onClick={() => setRoleFilter(r)}
-                className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer ${
+                className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer ${
                   roleFilter === r
-                    ? 'bg-amber-500 text-slate-950 font-semibold'
-                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    ? 'bg-[#166534] text-white'
+                    : 'bg-[#FAFBF9] text-[#526071] border border-[#DCDFD8] hover:text-[#14213D]'
                 }`}
               >
                 {r}
@@ -181,7 +170,7 @@ export default function TeamDashboard() {
         </div>
 
         {filteredRoster.length === 0 ? (
-          <p className="text-sm text-slate-500 py-6 text-center">No players purchased in this category yet.</p>
+          <p className="text-sm text-[#64707D] py-6 text-center">No players purchased in this category yet.</p>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {filteredRoster.map((p) => {
@@ -190,37 +179,37 @@ export default function TeamDashboard() {
               return (
                 <div
                   key={p.id}
-                  className="rounded-xl border border-slate-800 bg-[#080c14] p-3.5 flex flex-col justify-between gap-3"
+                  className="rounded-md border border-[#DCDFD8] bg-[#FAFBF9] p-3.5 flex flex-col justify-between gap-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <PlayerAvatar player={p} size="md" />
                       <div className="min-w-0">
-                        <div className="font-semibold text-white truncate">{p.name}</div>
-                        <div className="text-xs text-slate-400">
+                        <div className="font-semibold text-[#14213D] text-sm truncate">{p.name}</div>
+                        <div className="text-xs text-[#526071]">
                           {p.country} · {p.primary_role}
                         </div>
                         {inXI && (
-                          <span className="inline-block mt-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300">
+                          <span className="inline-block mt-1 text-[10px] px-1.5 py-0.5 rounded bg-[#166534]/10 text-[#14532D] font-medium">
                             In Playing XI
                           </span>
                         )}
                       </div>
                     </div>
                     <div className="text-right shrink-0">
-                      <div className="font-mono text-sm font-bold text-emerald-400">
+                      <div className="font-mono text-sm font-semibold text-[#166534]">
                         {formatCr(p.purchase_price)}
                       </div>
-                      <div className="text-[11px] font-mono text-amber-400">
+                      <div className="text-[11px] font-mono text-[#526071]">
                         Rtg {p.calculated_rating ?? 'N/A'}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
+                  <div className="flex items-center justify-between pt-2 border-t border-[#ECEEE8] text-xs">
                     <button
                       onClick={() => setStatModal(p)}
-                      className="text-sky-400 hover:text-sky-300 cursor-pointer"
+                      className="text-[#166534] hover:underline cursor-pointer font-medium"
                     >
                       View Stats
                     </button>
@@ -228,8 +217,8 @@ export default function TeamDashboard() {
                       onClick={() => toggleCompare(p.id)}
                       className={`px-2.5 py-1 rounded text-[11px] font-medium cursor-pointer ${
                         isComparing
-                          ? 'bg-sky-500 text-slate-950 font-semibold'
-                          : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                          ? 'bg-[#14213D] text-white'
+                          : 'bg-white border border-[#CFD4CB] text-[#14213D] hover:bg-[#EFEFE9]'
                       }`}
                     >
                       {isComparing ? 'Comparing ✓' : 'Compare'}
@@ -242,24 +231,23 @@ export default function TeamDashboard() {
         )}
       </div>
 
-      {/* Player Stats Modal */}
       {statModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl rounded-2xl border border-slate-700 bg-[#0d1422] p-5 space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#14213D]/50 flex items-center justify-center p-4">
+          <div className="w-full max-w-2xl rounded-lg border border-[#DCDFD8] bg-white p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-display text-2xl font-bold text-white uppercase">{statModal.name}</h3>
-                <p className="text-xs text-slate-400">
+                <h3 className="font-display text-2xl font-bold text-[#14213D]">{statModal.name}</h3>
+                <p className="text-xs text-[#526071]">
                   {statModal.country} · {statModal.primary_role} · Bought for {formatCr(statModal.purchase_price)}
                 </p>
               </div>
-              <button onClick={() => setStatModal(null)} className="text-slate-400 hover:text-white">
+              <button onClick={() => setStatModal(null)} className="text-[#526071]">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="overflow-x-auto rounded-lg border border-slate-800">
+            <div className="overflow-x-auto rounded-md border border-[#DCDFD8]">
               <table className="w-full text-xs text-left">
-                <thead className="bg-[#080c14] text-slate-400 uppercase">
+                <thead className="bg-[#EFEFE9] text-[#526071] uppercase border-b border-[#DCDFD8]">
                   <tr>
                     <th className="px-3 py-2">Format</th>
                     <th className="px-3 py-2">Mat</th>
@@ -270,10 +258,10 @@ export default function TeamDashboard() {
                     <th className="px-3 py-2">Econ</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800">
+                <tbody className="divide-y divide-[#ECEEE8]">
                   {(statModal.stats || []).map((s) => (
                     <tr key={s.id}>
-                      <td className="px-3 py-2 font-semibold text-white">{s.format}</td>
+                      <td className="px-3 py-2 font-semibold text-[#14213D]">{s.format}</td>
                       <td className="px-3 py-2 font-mono">{formatNum(s.matches)}</td>
                       <td className="px-3 py-2 font-mono">{formatNum(s.runs)}</td>
                       <td className="px-3 py-2 font-mono">{formatNum(s.batting_average, 2)}</td>
@@ -291,4 +279,3 @@ export default function TeamDashboard() {
     </div>
   );
 }
-
