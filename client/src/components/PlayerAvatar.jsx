@@ -8,25 +8,25 @@ function getInitials(name = '') {
 
 export default function PlayerAvatar({ player, size = 'md' }) {
   const sizeClasses = {
-    sm: 'w-9 h-9 text-sm',
-    md: 'w-12 h-12 text-base',
-    lg: 'w-20 h-20 text-2xl',
-    xl: 'w-28 h-28 text-3xl',
-  }[size] || 'w-12 h-12 text-base';
+    sm: 'w-9 h-9 text-xs',
+    md: 'w-12 h-12 text-sm',
+    lg: 'w-20 h-20 text-xl',
+    xl: 'w-28 h-28 text-2xl',
+  }[size] || 'w-12 h-12 text-sm';
 
   if (player?.image_url) {
     return (
       <img
         src={player.image_url}
         alt={player.name}
-        className={`${sizeClasses} rounded-md object-cover border-2 border-[#090A0C] shadow-[2px_2px_0px_#090A0C] bg-[#27272A] shrink-0`}
+        className={`${sizeClasses} rounded-lg object-cover border border-[#F59E0B]/50 shadow-[0_0_16px_rgba(245,158,11,0.2)] bg-[#0F172A] shrink-0`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizeClasses} rounded-md bg-[#991B1B] border-2 border-[#090A0C] shadow-[2px_2px_0px_#090A0C] text-[#22D3EE] flex items-center justify-center font-display tracking-wider shrink-0 select-none`}
+      className={`${sizeClasses} rounded-lg bg-gradient-to-br from-[#1E293B] to-[#0B101E] border border-[#22D3EE]/40 shadow-[0_0_16px_rgba(34,211,238,0.16)] text-[#FBBF24] flex items-center justify-center font-display font-bold tracking-wider shrink-0 select-none`}
     >
       <span>{getInitials(player?.name)}</span>
     </div>

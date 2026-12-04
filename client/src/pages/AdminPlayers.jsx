@@ -176,11 +176,11 @@ export default function AdminPlayers() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#991B1B] pb-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#F59E0B]/40 pb-5">
         <div>
-          <div className="text-xs font-mono uppercase tracking-wider text-[#991B1B] font-bold">Master Registry</div>
-          <h1 className="font-display text-4xl text-[#111216]">PLAYER ALMANAC</h1>
-          <p className="text-sm text-[#4B5563]">
+          <div className="text-xs font-mono uppercase tracking-wider text-[#FBBF24] font-bold">Master Registry</div>
+          <h1 className="font-display text-4xl text-white uppercase tracking-wide">Player Vault</h1>
+          <p className="text-sm text-slate-400">
             {pagination.total.toLocaleString()} cricketers (2000–present) · Cricsheet ball-by-ball statistics
           </p>
         </div>
@@ -203,7 +203,7 @@ export default function AdminPlayers() {
                   image_url: '',
                 })
               }
-              className="console-btn-yellow px-3.5 py-2 bg-[#22D3EE] text-[#111216] text-xs flex items-center gap-1.5 cursor-pointer"
+              className="console-btn-yellow px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" /> Add Player
             </button>
@@ -217,14 +217,14 @@ export default function AdminPlayers() {
               onClick={openDuplicates}
               className="console-btn-grey px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
             >
-              <AlertTriangle className="w-3.5 h-3.5 text-[#991B1B]" /> Duplicates
+              <AlertTriangle className="w-3.5 h-3.5 text-[#FBBF24]" /> Duplicates
             </button>
             {user.role === 'admin' && (
               <button
                 onClick={openWeights}
                 className="console-btn-grey px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
               >
-                <Sliders className="w-3.5 h-3.5 text-[#991B1B]" /> Rating Weights
+                <Sliders className="w-3.5 h-3.5 text-[#22D3EE]" /> Rating Weights
               </button>
             )}
           </div>
@@ -232,21 +232,21 @@ export default function AdminPlayers() {
       </div>
 
       {msg && (
-        <div className="px-4 py-2.5 rounded-md bg-[#22D3EE] border-2 border-[#111216] text-[#111216] text-sm font-bold flex justify-between">
+        <div className="px-4 py-2.5 rounded-md bg-[#F59E0B]/15 border border-[#F59E0B]/40 text-[#FBBF24] text-sm font-bold flex justify-between">
           <span>{msg}</span>
           <button onClick={() => setMsg('')} className="text-xs underline cursor-pointer">Dismiss</button>
         </div>
       )}
       {err && (
-        <div className="px-4 py-2.5 rounded-md bg-[#991B1B] border-2 border-[#111216] text-[#F8FAFC] text-sm font-bold flex justify-between">
+        <div className="px-4 py-2.5 rounded-md bg-[#E11D48]/15 border border-[#E11D48]/40 text-[#FDA4AF] text-sm font-bold flex justify-between">
           <span>{err}</span>
           <button onClick={() => setErr('')} className="text-xs underline cursor-pointer">Dismiss</button>
         </div>
       )}
 
-      <div className="comic-panel grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 rounded-lg bg-[#EEF0F4] p-4">
+      <div className="arena-panel grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 rounded-lg p-4">
         <div className="lg:col-span-2 relative">
-          <Search className="w-4 h-4 text-[#4B5563] absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
           <input
             type="text"
             value={search}
@@ -255,7 +255,7 @@ export default function AdminPlayers() {
               setPage(1);
             }}
             placeholder="Search player name or ID..."
-            className="w-full pl-9 pr-3 py-2 rounded-md bg-white border-2 border-[#94A3B8] text-sm text-[#111216] focus:outline-none focus:border-[#991B1B]"
+            className="w-full pl-9 pr-3 py-2 rounded-md bg-[#07090F] border border-slate-700 text-sm text-white focus:outline-none focus:border-[#F59E0B]"
           />
         </div>
         <select
@@ -264,7 +264,7 @@ export default function AdminPlayers() {
             setCountry(e.target.value);
             setPage(1);
           }}
-          className="px-3 py-2 rounded-md bg-white border-2 border-[#94A3B8] text-sm text-[#111216]"
+          className="px-3 py-2 rounded-md bg-[#07090F] border border-slate-700 text-sm text-white focus:outline-none focus:border-[#F59E0B]"
         >
           <option value="All">All Countries</option>
           {filters.countries.map((c) => (
@@ -277,7 +277,7 @@ export default function AdminPlayers() {
             setRole(e.target.value);
             setPage(1);
           }}
-          className="px-3 py-2 rounded-md bg-white border-2 border-[#94A3B8] text-sm text-[#111216]"
+          className="px-3 py-2 rounded-md bg-[#07090F] border border-slate-700 text-sm text-white focus:outline-none focus:border-[#F59E0B]"
         >
           <option value="All">All Roles</option>
           <option value="Batter">Batter</option>
@@ -293,7 +293,7 @@ export default function AdminPlayers() {
             setStatus(e.target.value);
             setPage(1);
           }}
-          className="px-3 py-2 rounded-md bg-white border-2 border-[#94A3B8] text-sm text-[#111216]"
+          className="px-3 py-2 rounded-md bg-[#07090F] border border-slate-700 text-sm text-white focus:outline-none focus:border-[#F59E0B]"
         >
           <option value="All">Active & Retired</option>
           <option value="Active">Active</option>
@@ -305,7 +305,7 @@ export default function AdminPlayers() {
             setSort(e.target.value);
             setPage(1);
           }}
-          className="px-3 py-2 rounded-md bg-white border-2 border-[#94A3B8] text-sm text-[#111216]"
+          className="px-3 py-2 rounded-md bg-[#07090F] border border-slate-700 text-sm text-white focus:outline-none focus:border-[#F59E0B]"
         >
           <option value="rating_desc">Rating: High → Low</option>
           <option value="rating_asc">Rating: Low → High</option>
@@ -315,7 +315,7 @@ export default function AdminPlayers() {
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-[#4B5563] text-sm">Loading players...</div>
+        <div className="py-12 text-center text-slate-400 text-sm">Loading players...</div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {players.map((p) => {
@@ -324,46 +324,46 @@ export default function AdminPlayers() {
               <div
                 key={p.id}
                 onClick={() => openDetail(p.id)}
-                className="comic-panel rounded-lg bg-[#EEF0F4] hover:border-[#111216] p-4 cursor-pointer transition-colors flex flex-col justify-between gap-3 border-t-4 border-t-[#B91C1C]"
+                className="arena-panel rounded-lg hover:border-[#F59E0B] p-4 cursor-pointer transition-colors flex flex-col justify-between gap-3 border-t-2 border-t-[#F59E0B]/70"
               >
                 <div className="flex items-start gap-3">
                   <PlayerAvatar player={p} size="md" />
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold text-[#111216] text-sm truncate">{p.name}</div>
-                    <div className="text-xs text-[#4B5563] truncate">
+                    <div className="font-bold text-white text-sm truncate">{p.name}</div>
+                    <div className="text-xs text-slate-400 truncate">
                       {p.country} · {p.primary_role}
                     </div>
                     <div className="flex items-center gap-2 mt-1 text-[11px]">
-                      <span className={p.status === 'Active' ? 'text-[#991B1B] font-bold' : 'text-[#4B5563]'}>
+                      <span className={p.status === 'Active' ? 'text-[#22D3EE] font-bold' : 'text-slate-400'}>
                         {p.status}
                       </span>
-                      <span className="text-[#6B7280] font-mono">
+                      <span className="text-slate-500 font-mono">
                         {p.career_start || '?'}–{p.career_end || '?'}
                       </span>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="inline-block px-1.5 py-0.5 rounded bg-[#111216] font-mono text-sm font-bold text-[#22D3EE] tabular-nums">
+                    <div className="inline-block px-1.5 py-0.5 rounded bg-[#07090F] border border-[#22D3EE]/40 font-mono text-sm font-bold text-[#22D3EE] tabular-nums">
                       {p.calculated_rating !== null ? Number(p.calculated_rating).toFixed(1) : 'N/A'}
                     </div>
-                    <div className="text-[10px] text-[#4B5563] uppercase tracking-wider mt-0.5">Rating</div>
+                    <div className="text-[10px] text-slate-400 uppercase tracking-wider mt-0.5">Rating</div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 pt-2.5 border-t-2 border-[#CBD2DC] text-xs">
+                <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-slate-700/70 text-xs">
                   <div>
-                    <div className="text-[10px] text-[#4B5563] uppercase">{primaryStat?.format || 'Stats'} M</div>
-                    <div className="font-mono font-semibold text-[#111216]">{formatNum(primaryStat?.matches)}</div>
+                    <div className="text-[10px] text-slate-400 uppercase">{primaryStat?.format || 'Stats'} M</div>
+                    <div className="font-mono font-semibold text-white">{formatNum(primaryStat?.matches)}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-[#4B5563] uppercase">Runs / Wkts</div>
-                    <div className="font-mono font-semibold text-[#111216]">
+                    <div className="text-[10px] text-slate-400 uppercase">Runs / Wkts</div>
+                    <div className="font-mono font-semibold text-white">
                       {primaryStat ? `${formatNum(primaryStat.runs)} / ${formatNum(primaryStat.wickets)}` : 'N/A'}
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[10px] text-[#4B5563] uppercase">Base</div>
-                    <div className="font-mono font-bold text-[#991B1B]">{formatCr(p.base_price)}</div>
+                    <div className="text-[10px] text-slate-400 uppercase">Base</div>
+                    <div className="font-mono font-bold text-[#FBBF24]">{formatCr(p.base_price)}</div>
                   </div>
                 </div>
               </div>
@@ -373,7 +373,7 @@ export default function AdminPlayers() {
       )}
 
       <div className="flex items-center justify-between pt-2">
-        <div className="text-xs text-[#374151] font-medium">
+        <div className="text-xs text-slate-300 font-medium font-mono">
           Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
         </div>
         <div className="flex items-center gap-3">
@@ -395,75 +395,75 @@ export default function AdminPlayers() {
       </div>
 
       {selectedPlayer && (
-        <div className="fixed inset-0 z-50 bg-[#111216]/75 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="comic-panel-accent w-full max-w-3xl rounded-lg bg-[#EEF0F4] p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-[#07090F]/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div className="arena-panel-gold w-full max-w-3xl rounded-lg p-6 space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-4">
                 <PlayerAvatar player={selectedPlayer} size="lg" />
                 <div>
-                  <div className="text-xs font-mono text-[#4B5563]">{selectedPlayer.external_id}</div>
-                  <h2 className="font-display text-4xl text-[#111216]">
+                  <div className="text-xs font-mono text-slate-400">{selectedPlayer.external_id}</div>
+                  <h2 className="font-display text-4xl text-white uppercase">
                     {selectedPlayer.name}
                   </h2>
-                  <div className="text-sm text-[#374151]">
-                    {selectedPlayer.country} · {selectedPlayer.primary_role}
+                  <div className="text-sm text-slate-300">
+                    {selectedPlayer.country} · <span className="text-[#22D3EE]">{selectedPlayer.primary_role}</span>
                     {selectedPlayer.secondary_role ? ` / ${selectedPlayer.secondary_role}` : ''} ·{' '}
                     {selectedPlayer.status} ({selectedPlayer.career_start || '?'}–{selectedPlayer.career_end || '?'})
                   </div>
-                  <div className="text-xs text-[#4B5563] mt-1">
+                  <div className="text-xs text-slate-400 mt-1">
                     Bat: {selectedPlayer.batting_style || 'N/A'} · Bowl: {selectedPlayer.bowling_style || 'N/A'} · Base:{' '}
-                    <span className="text-[#991B1B] font-bold font-mono">{formatCr(selectedPlayer.base_price)}</span>
+                    <span className="text-[#FBBF24] font-bold font-mono">{formatCr(selectedPlayer.base_price)}</span>
                   </div>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedPlayer(null)}
-                className="p-1.5 rounded-md text-[#374151] hover:text-[#111216] hover:bg-[#CBD2DC] cursor-pointer"
+                className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 rounded-md bg-[#E2E5EC] border-2 border-[#94A3B8] p-4">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 rounded-md bg-[#07090F]/80 border border-slate-700 p-4">
               <div>
-                <div className="text-[10px] text-[#4B5563] uppercase font-semibold">Overall Rating</div>
-                <div className="inline-block mt-0.5 px-2 py-0.5 rounded bg-[#111216] font-mono text-xl font-bold text-[#22D3EE]">
+                <div className="text-[10px] text-slate-400 uppercase font-semibold">Overall Rating</div>
+                <div className="inline-block mt-0.5 px-2 py-0.5 rounded bg-[#0F172A] border border-[#22D3EE]/40 font-mono text-xl font-bold text-[#22D3EE]">
                   {selectedPlayer.calculated_rating ?? 'N/A'}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#4B5563] uppercase font-semibold">Confidence</div>
-                <div className="text-sm font-bold text-[#111216] mt-1">
+                <div className="text-[10px] text-slate-400 uppercase font-semibold">Confidence</div>
+                <div className="text-sm font-bold text-white mt-1">
                   {selectedPlayer.rating_breakdown?.confidenceLabel || 'N/A'} ({selectedPlayer.rating_confidence ?? 0}%)
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#4B5563] uppercase font-semibold">Batting</div>
-                <div className="font-mono text-sm font-bold text-[#111216] mt-1">
+                <div className="text-[10px] text-slate-400 uppercase font-semibold">Batting</div>
+                <div className="font-mono text-sm font-bold text-[#FBBF24] mt-1">
                   {selectedPlayer.rating_breakdown?.battingScore ?? 'N/A'}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#4B5563] uppercase font-semibold">Bowling</div>
-                <div className="font-mono text-sm font-bold text-[#111216] mt-1">
+                <div className="text-[10px] text-slate-400 uppercase font-semibold">Bowling</div>
+                <div className="font-mono text-sm font-bold text-[#22D3EE] mt-1">
                   {selectedPlayer.rating_breakdown?.bowlingScore ?? 'N/A'}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#4B5563] uppercase font-semibold">All-Round</div>
-                <div className="font-mono text-sm font-bold text-[#111216] mt-1">
+                <div className="text-[10px] text-slate-400 uppercase font-semibold">All-Round</div>
+                <div className="font-mono text-sm font-bold text-white mt-1">
                   {selectedPlayer.rating_breakdown?.allrounderScore ?? 'N/A'}
                 </div>
               </div>
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#4B5563]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 Career Statistics by Format (Unavailable fields remain N/A)
               </h3>
-              <div className="overflow-x-auto rounded-md border-2 border-[#991B1B]">
+              <div className="overflow-x-auto rounded-md border border-slate-700">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#991B1B] text-[#22D3EE] uppercase border-b-2 border-[#111216]">
+                  <thead className="bg-[#0B101E] text-[#FBBF24] uppercase border-b border-slate-700">
                     <tr>
                       <th className="px-3 py-2">Format</th>
                       <th className="px-3 py-2">Mat</th>
@@ -477,17 +477,17 @@ export default function AdminPlayers() {
                       <th className="px-3 py-2">Dot%</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#CBD2DC] bg-white">
+                  <tbody className="divide-y divide-slate-800 bg-[#07090F]/70 text-slate-200">
                     {(selectedPlayer.stats || []).length === 0 ? (
                       <tr>
-                        <td colSpan={10} className="px-3 py-4 text-center text-[#4B5563]">
+                        <td colSpan={10} className="px-3 py-4 text-center text-slate-400">
                           No statistics recorded for this player.
                         </td>
                       </tr>
                     ) : (
                       selectedPlayer.stats.map((s) => (
-                        <tr key={s.id} className="hover:bg-[#EEF0F4]">
-                          <td className="px-3 py-2 font-bold text-[#111216]">{s.format}</td>
+                        <tr key={s.id} className="hover:bg-[#1E293B]/60">
+                          <td className="px-3 py-2 font-bold text-white">{s.format}</td>
                           <td className="px-3 py-2 font-mono">{formatNum(s.matches)}</td>
                           <td className="px-3 py-2 font-mono">{formatNum(s.runs)}</td>
                           <td className="px-3 py-2 font-mono">{formatNum(s.batting_average, 2)}</td>
@@ -505,14 +505,14 @@ export default function AdminPlayers() {
                   </tbody>
                 </table>
               </div>
-              <div className="text-[11px] text-[#4B5563]">
+              <div className="text-[11px] text-slate-400 font-mono">
                 Source: {selectedPlayer.data_source || 'N/A'} · Updated:{' '}
                 {new Date(selectedPlayer.last_updated).toLocaleDateString()}
               </div>
             </div>
 
             {user && (
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t-2 border-[#CBD2DC]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-700/70">
                 <label className="console-btn-red px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer">
                   <ImageIcon className="w-3.5 h-3.5" /> Import Player Photo
                   <input
@@ -527,7 +527,7 @@ export default function AdminPlayers() {
                     setEditModal({ ...selectedPlayer });
                     setSelectedPlayer(null);
                   }}
-                  className="console-btn-yellow px-4 py-1.5 bg-[#22D3EE] text-[#111216] text-xs flex items-center gap-1.5 cursor-pointer"
+                  className="console-btn-yellow px-4 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <Edit3 className="w-3.5 h-3.5" /> Edit Player Record
                 </button>
@@ -538,44 +538,44 @@ export default function AdminPlayers() {
       )}
 
       {editModal && (
-        <div className="fixed inset-0 z-50 bg-[#111216]/75 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-[#07090F]/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <form
             onSubmit={handleSavePlayer}
-            className="comic-panel-accent w-full max-w-lg rounded-lg bg-[#EEF0F4] p-6 space-y-4"
+            className="arena-panel-gold w-full max-w-lg rounded-lg p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-3xl text-[#991B1B]">
-                {editModal.id ? 'EDIT PLAYER' : 'ADD NEW PLAYER'}
+              <h2 className="font-display text-3xl text-[#FBBF24] uppercase">
+                {editModal.id ? 'Edit Player' : 'Add New Player'}
               </h2>
-              <button type="button" onClick={() => setEditModal(null)} className="text-[#4B5563] hover:text-[#111216]">
+              <button type="button" onClick={() => setEditModal(null)} className="text-slate-400 hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div className="col-span-2">
-                <label className="text-xs text-[#374151] font-semibold">Full Name</label>
+                <label className="text-xs text-slate-300 font-semibold">Full Name</label>
                 <input
                   required
                   value={editModal.name}
                   onChange={(e) => setEditModal({ ...editModal, name: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-md bg-white border-2 border-[#94A3B8] text-[#111216]"
+                  className="w-full mt-1 px-3 py-2 rounded-md bg-[#07090F] border border-slate-700 text-white focus:outline-none focus:border-[#F59E0B]"
                 />
               </div>
               <div>
-                <label className="text-xs text-[#374151] font-semibold">Country</label>
+                <label className="text-xs text-slate-300 font-semibold">Country</label>
                 <input
                   required
                   value={editModal.country}
                   onChange={(e) => setEditModal({ ...editModal, country: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-md bg-white border-2 border-[#94A3B8] text-[#111216]"
+                  className="w-full mt-1 px-3 py-2 rounded-md bg-[#07090F] border border-slate-700 text-white focus:outline-none focus:border-[#F59E0B]"
                 />
               </div>
               <div>
-                <label className="text-xs text-[#374151] font-semibold">Primary Role</label>
+                <label className="text-xs text-slate-300 font-semibold">Primary Role</label>
                 <select
                   value={editModal.primary_role}
                   onChange={(e) => setEditModal({ ...editModal, primary_role: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-md bg-white border-2 border-[#94A3B8] text-[#111216]"
+                  className="w-full mt-1 px-3 py-2 rounded-md bg-[#07090F] border border-slate-700 text-white focus:outline-none focus:border-[#F59E0B]"
                 >
                   <option>Batter</option>
                   <option>Wicketkeeper</option>
@@ -586,51 +586,51 @@ export default function AdminPlayers() {
                 </select>
               </div>
               <div>
-                <label className="text-xs text-[#374151] font-semibold">Status</label>
+                <label className="text-xs text-slate-300 font-semibold">Status</label>
                 <select
                   value={editModal.status}
                   onChange={(e) => setEditModal({ ...editModal, status: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-md bg-white border-2 border-[#94A3B8] text-[#111216]"
+                  className="w-full mt-1 px-3 py-2 rounded-md bg-[#07090F] border border-slate-700 text-white focus:outline-none focus:border-[#F59E0B]"
                 >
                   <option>Active</option>
                   <option>Retired</option>
                 </select>
               </div>
               <div>
-                <label className="text-xs text-[#374151] font-semibold">Base Price (₹ Cr)</label>
+                <label className="text-xs text-slate-300 font-semibold">Base Price (₹ Cr)</label>
                 <input
                   type="number"
                   step="0.05"
                   min="0.1"
                   value={editModal.base_price}
                   onChange={(e) => setEditModal({ ...editModal, base_price: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-md bg-white border-2 border-[#94A3B8] text-[#111216]"
+                  className="w-full mt-1 px-3 py-2 rounded-md bg-[#07090F] border border-slate-700 text-white font-mono focus:outline-none focus:border-[#F59E0B]"
                 />
               </div>
               <div>
-                <label className="text-xs text-[#374151] font-semibold">Career Start Year</label>
+                <label className="text-xs text-slate-300 font-semibold">Career Start Year</label>
                 <input
                   type="number"
                   value={editModal.career_start || ''}
                   onChange={(e) => setEditModal({ ...editModal, career_start: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-md bg-white border-2 border-[#94A3B8] text-[#111216]"
+                  className="w-full mt-1 px-3 py-2 rounded-md bg-[#07090F] border border-slate-700 text-white font-mono focus:outline-none focus:border-[#F59E0B]"
                 />
               </div>
               <div>
-                <label className="text-xs text-[#374151] font-semibold">Career End Year</label>
+                <label className="text-xs text-slate-300 font-semibold">Career End Year</label>
                 <input
                   type="number"
                   value={editModal.career_end || ''}
                   onChange={(e) => setEditModal({ ...editModal, career_end: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-md bg-white border-2 border-[#94A3B8] text-[#111216]"
+                  className="w-full mt-1 px-3 py-2 rounded-md bg-[#07090F] border border-slate-700 text-white font-mono focus:outline-none focus:border-[#F59E0B]"
                 />
               </div>
               <div className="col-span-2">
-                <label className="text-xs text-[#374151] font-semibold">Image URL (optional)</label>
+                <label className="text-xs text-slate-300 font-semibold">Image URL (optional)</label>
                 <input
                   value={editModal.image_url || ''}
                   onChange={(e) => setEditModal({ ...editModal, image_url: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-md bg-white border-2 border-[#94A3B8] text-[#111216]"
+                  className="w-full mt-1 px-3 py-2 rounded-md bg-[#07090F] border border-slate-700 text-white focus:outline-none focus:border-[#F59E0B]"
                 />
               </div>
             </div>
@@ -638,13 +638,13 @@ export default function AdminPlayers() {
               <button
                 type="button"
                 onClick={() => setEditModal(null)}
-                className="console-btn-grey px-4 py-2 text-xs"
+                className="console-btn-grey px-4 py-2 text-xs cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="console-btn-yellow px-5 py-2 bg-[#22D3EE] text-[#111216] text-xs cursor-pointer"
+                className="console-btn-yellow px-5 py-2 text-xs cursor-pointer"
               >
                 Save Player
               </button>
@@ -654,32 +654,32 @@ export default function AdminPlayers() {
       )}
 
       {csvModal && (
-        <div className="fixed inset-0 z-50 bg-[#111216]/75 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-[#07090F]/85 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleCsvUpload}
-            className="comic-panel-accent w-full max-w-md rounded-lg bg-[#EEF0F4] p-6 space-y-4"
+            className="arena-panel-gold w-full max-w-md rounded-lg p-6 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-2xl text-[#991B1B]">IMPORT PLAYERS VIA CSV</h2>
-              <button type="button" onClick={() => setCsvModal(false)} className="text-[#4B5563]">
+              <h2 className="font-display text-2xl text-[#FBBF24] uppercase">Import Players via CSV</h2>
+              <button type="button" onClick={() => setCsvModal(false)} className="text-slate-400 hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <p className="text-xs text-[#374151]">
-              Columns supported: <code className="text-[#991B1B] font-bold">name, country, primary_role, status, base_price, format, matches, runs, batting_average, strike_rate, wickets, bowling_average, economy</code>. Duplicates are automatically detected and skipped.
+            <p className="text-xs text-slate-300">
+              Columns supported: <code className="text-[#22D3EE] font-bold">name, country, primary_role, status, base_price, format, matches, runs, batting_average, strike_rate, wickets, bowling_average, economy</code>. Duplicates are automatically detected and skipped.
             </p>
             <input
               type="file"
               name="file"
               accept=".csv,text/csv"
               required
-              className="w-full text-xs text-[#374151] file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-2 file:border-[#94A3B8] file:bg-white file:text-[#111216]"
+              className="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border file:border-slate-700 file:bg-[#07090F] file:text-white"
             />
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setCsvModal(false)} className="console-btn-grey px-4 py-2 text-xs">
+              <button type="button" onClick={() => setCsvModal(false)} className="console-btn-grey px-4 py-2 text-xs cursor-pointer">
                 Cancel
               </button>
-              <button type="submit" className="console-btn-yellow px-4 py-2 bg-[#22D3EE] text-[#111216] text-xs cursor-pointer">
+              <button type="submit" className="console-btn-yellow px-4 py-2 text-xs cursor-pointer">
                 Upload & Import
               </button>
             </div>
@@ -688,22 +688,22 @@ export default function AdminPlayers() {
       )}
 
       {dupModal && (
-        <div className="fixed inset-0 z-50 bg-[#111216]/75 flex items-center justify-center p-4">
-          <div className="comic-panel-accent w-full max-w-lg rounded-lg bg-[#EEF0F4] p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-[#07090F]/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="arena-panel-gold w-full max-w-lg rounded-lg p-6 space-y-4 max-h-[80vh] overflow-y-auto">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-2xl text-[#991B1B]">DUPLICATE RECORD CHECK</h2>
-              <button onClick={() => setDupModal(null)} className="text-[#4B5563]">
+              <h2 className="font-display text-2xl text-[#FBBF24] uppercase">Duplicate Record Check</h2>
+              <button onClick={() => setDupModal(null)} className="text-slate-400 hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
             {dupModal.length === 0 ? (
-              <p className="text-sm text-[#111216] font-semibold">No duplicate player names detected in the database.</p>
+              <p className="text-sm text-[#22D3EE] font-semibold">No duplicate player names detected in the database.</p>
             ) : (
               <div className="space-y-2">
                 {dupModal.map((d) => (
-                  <div key={d.normalized_name} className="p-3 rounded-md bg-white border-2 border-[#94A3B8] text-xs">
-                    <div className="font-bold text-[#991B1B] capitalize">{d.normalized_name} ({d.count} records)</div>
-                    <div className="text-[#4B5563] mt-1 space-y-0.5">
+                  <div key={d.normalized_name} className="p-3 rounded-md bg-[#07090F]/80 border border-slate-700 text-xs">
+                    <div className="font-bold text-[#FBBF24] capitalize">{d.normalized_name} ({d.count} records)</div>
+                    <div className="text-slate-400 mt-1 space-y-0.5">
                       {d.records.map((r) => (
                         <div key={r.id}>#{r.id} · {r.external_id} · {r.country} · {r.primary_role}</div>
                       ))}
@@ -717,17 +717,17 @@ export default function AdminPlayers() {
       )}
 
       {weightsModal && (
-        <div className="fixed inset-0 z-50 bg-[#111216]/75 flex items-center justify-center p-4">
-          <form onSubmit={saveWeights} className="comic-panel-accent w-full max-w-md rounded-lg bg-[#EEF0F4] p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#07090F]/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <form onSubmit={saveWeights} className="arena-panel-gold w-full max-w-md rounded-lg p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-2xl text-[#991B1B]">DEFAULT RATING WEIGHTS</h2>
-              <button type="button" onClick={() => setWeightsModal(null)} className="text-[#4B5563]">
+              <h2 className="font-display text-2xl text-[#FBBF24] uppercase">Default Rating Weights</h2>
+              <button type="button" onClick={() => setWeightsModal(null)} className="text-slate-400 hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
             {['batting', 'bowling', 'allrounder', 'wicketkeeping', 'balance'].map((k) => (
               <div key={k} className="flex items-center justify-between gap-4 text-sm">
-                <label className="capitalize text-[#374151] font-semibold">{k}</label>
+                <label className="capitalize text-slate-300 font-semibold">{k}</label>
                 <input
                   type="number"
                   step="0.05"
@@ -735,15 +735,15 @@ export default function AdminPlayers() {
                   max="1"
                   value={weightsModal[k]}
                   onChange={(e) => setWeightsModal({ ...weightsModal, [k]: Number(e.target.value) })}
-                  className="w-24 px-2.5 py-1.5 rounded-md bg-white border-2 border-[#94A3B8] text-[#111216] font-mono text-right"
+                  className="w-24 px-2.5 py-1.5 rounded-md bg-[#07090F] border border-slate-700 text-white font-mono text-right focus:outline-none focus:border-[#F59E0B]"
                 />
               </div>
             ))}
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setWeightsModal(null)} className="console-btn-grey px-4 py-2 text-xs">
+              <button type="button" onClick={() => setWeightsModal(null)} className="console-btn-grey px-4 py-2 text-xs cursor-pointer">
                 Cancel
               </button>
-              <button type="submit" className="console-btn-yellow px-4 py-2 bg-[#22D3EE] text-[#111216] text-xs cursor-pointer">
+              <button type="submit" className="console-btn-yellow px-4 py-2 text-xs cursor-pointer">
                 Save Weights
               </button>
             </div>
