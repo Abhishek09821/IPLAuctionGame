@@ -155,7 +155,7 @@ router.get('/', optionalAuth, async (req, res) => {
         `SELECT DISTINCT r.id, r.room_code, r.name, r.status, r.purse, r.squad_size,
                 r.auction_player_limit, r.created_at, r.host_id,
                 (r.host_id = $1) AS is_host,
-                (SELECT COUNT(*)::int FROM teams t WHERE t.room_id = r.id AND t.owner_id IS NOT NULL) AS joined_teams
+                (SELECT COUNT(*)::int FROM teams t WHERE t.room_id = r.id AND (t.owner_id IS NOT NULL OR t.is_auto = TRUE)) AS joined_teams
          FROM auction_rooms r
          LEFT JOIN teams t ON t.room_id = r.id
          WHERE r.host_id = $1 OR t.owner_id = $1
@@ -610,6 +610,26 @@ router.post('/:roomId/bid', requireAuth, async (req, res) => {
   }
 });
 
+router.post('/:roomId/pass-lot', requireAuth, async (req, res) => {
+  try {
+    await auctionEngine.markTeamPassed(req.params.roomId, req.user.id);
+    const state = await auctionEngine.getFullRoomState(req.params.roomId);
+    res.json(state);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/:roomId/auto-advance', requireAuth, async (req, res) => {
+  try {
+    await auctionEngine.toggleAutoAdvance(req.params.roomId, req.user.id, req.body?.enabled);
+    const state = await auctionEngine.getFullRoomState(req.params.roomId);
+    res.json(state);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
 // Team Dashboard & Playing XI
 router.get('/:roomId/teams/:teamId', async (req, res) => {
   try {
@@ -645,9 +665,10 @@ router.get('/:roomId/teams/:teamId', async (req, res) => {
       [team.id]
     );
 
+    const { is_auto: _ia, auto_profile: _ap, ...publicTeam } = team;
     res.json({
       team: {
-        ...team,
+        ...publicTeam,
         initial_purse: Number(team.initial_purse),
         remaining_purse: Number(team.remaining_purse),
         total_spent: Number(team.total_spent),

@@ -59,6 +59,16 @@ function setupSockets(io) {
       }
     });
 
+    socket.on('auction:pass_lot', async ({ roomId }, cb) => {
+      try {
+        if (!socket.user) return cb?.({ error: 'Authentication required' });
+        await auctionEngine.markTeamPassed(roomId, socket.user.id);
+        cb?.({ ok: true });
+      } catch (err) {
+        cb?.({ error: err.message });
+      }
+    });
+
     socket.on('auction:next_lot', async ({ roomId }, cb) => {
       try {
         if (!socket.user) return cb?.({ error: 'Authentication required' });

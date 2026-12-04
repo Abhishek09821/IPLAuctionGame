@@ -10,7 +10,7 @@ const authRoutes = require('./routes/auth');
 const playerRoutes = require('./routes/players');
 const roomRoutes = require('./routes/rooms');
 const { setupSockets } = require('./socket');
-const { restoreActiveTimers } = require('./services/auctionEngine');
+const { restoreActiveTimers, ensureSchemaExtensions } = require('./services/auctionEngine');
 
 const app = express();
 const server = http.createServer(app);
@@ -50,6 +50,7 @@ const PORT = parseInt(process.env.PORT || '3001', 10);
 server.listen(PORT, async () => {
   console.log(`All-Time IPL Auction server running on http://localhost:${PORT}`);
   try {
+    await ensureSchemaExtensions();
     await restoreActiveTimers();
   } catch (err) {
     console.error('Failed to restore timers:', err);

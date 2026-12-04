@@ -156,6 +156,30 @@ export default function LiveAuction() {
     }
   };
 
+  const passLot = async () => {
+    if (!myTeam || !currentLot) return;
+    setError('');
+    setBusy(true);
+    try {
+      const socket = getSocket();
+      if (socket.connected) {
+        await new Promise((resolve, reject) => {
+          socket.emit('auction:pass_lot', { roomId }, (ack) => {
+            if (ack?.error) reject(new Error(ack.error));
+            else resolve(ack);
+          });
+        });
+      } else {
+        const next = await apiFetch(`/api/rooms/${roomId}/pass-lot`, { method: 'POST' });
+        applyServerState(next);
+      }
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const hostAction = async (endpoint, body = null) => {
     setError('');
     setBusy(true);
@@ -189,6 +213,7 @@ export default function LiveAuction() {
       : 0;
 
   const isHighestBidder = Boolean(myTeam && currentLot?.current_bidder_team_id === myTeam.id);
+  const hasPassedLot = Boolean(myTeam && (state.passedTeamIds || []).includes(myTeam.id));
   const canBid = Boolean(
     myTeam &&
       currentLot &&
@@ -448,6 +473,17 @@ export default function LiveAuction() {
                         Bid
                       </button>
                     </div>
+                    {!isHighestBidder && room.status === 'live' && (
+                      <button
+                        onClick={passLot}
+                        disabled={busy || hasPassedLot}
+                        className={`px-3.5 py-2 text-xs cursor-pointer ${
+                          hasPassedLot ? 'console-btn-grey opacity-60' : 'console-btn-grey'
+                        }`}
+                      >
+                        {hasPassedLot ? 'Passed ✓' : 'Pass'}
+                      </button>
+                    )}
                   </div>
                 </div>
               )}
@@ -535,9 +571,20 @@ export default function LiveAuction() {
                     </button>
                   )}
                   <button
+                    onClick={() => hostAction('auto-advance', { enabled: !room.auto_advance })}
+                    disabled={busy}
+                    className={`px-3.5 py-2 text-xs cursor-pointer ${
+                      room.auto_advance ? 'console-btn-yellow' : 'console-btn-grey'
+                    }`}
+                  >
+                    Auto-Next: {room.auto_advance ? 'ON' : 'OFF'}
+                  </button>
+                  <button
                     onClick={() => hostAction('finalize')}
                     disabled={busy || !state.checklist.canFinalize}
-                    className="console-btn-yellow px-4 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
+                    className={`px-4 py-2 text-xs flex items-center gap-1.5 cursor-pointer ${
+                      state.checklist.canFinalize ? 'console-arcade-bid animate-pulse' : 'console-btn-yellow'
+                    }`}
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" /> Finalize → Playing XI
                   </button>

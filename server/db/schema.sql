@@ -104,6 +104,7 @@ CREATE TABLE IF NOT EXISTS auction_rooms (
   lot_ends_at TIMESTAMPTZ,
   paused_remaining_ms INTEGER,
   round_number INTEGER NOT NULL DEFAULT 1,
+  auto_advance BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -127,6 +128,8 @@ CREATE TABLE IF NOT EXISTS teams (
   remaining_purse NUMERIC(6, 2) NOT NULL DEFAULT 100.00 CHECK (remaining_purse >= 0),
   total_spent NUMERIC(6, 2) NOT NULL DEFAULT 0.00 CHECK (total_spent >= 0),
   is_ready BOOLEAN NOT NULL DEFAULT FALSE,
+  is_auto BOOLEAN NOT NULL DEFAULT FALSE,
+  auto_profile JSONB,
   xi_submitted BOOLEAN NOT NULL DEFAULT FALSE,
   xi_locked BOOLEAN NOT NULL DEFAULT FALSE,
   UNIQUE (room_id, slot_index),

@@ -183,8 +183,16 @@ export default function HostDashboard() {
         </div>
       )}
       {notice && (
-        <div className="px-4 py-2.5 rounded-md bg-[#F59E0B]/15 border border-[#F59E0B]/40 text-[#FBBF24] text-sm font-bold">
-          {notice}
+        <div className="px-4 py-2.5 rounded-md bg-[#F59E0B]/15 border border-[#F59E0B]/40 text-[#FBBF24] text-sm font-bold flex flex-wrap items-center justify-between gap-3">
+          <span>{notice}</span>
+          {selectedRoom && (
+            <button
+              onClick={() => navigate(`/room/${selectedRoom.room.id}/lobby`)}
+              className="console-btn-yellow px-3.5 py-1.5 text-xs flex items-center gap-1 cursor-pointer"
+            >
+              Enter Lobby <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       )}
 

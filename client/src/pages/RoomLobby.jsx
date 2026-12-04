@@ -167,7 +167,7 @@ export default function RoomLobby() {
         </div>
       )}
 
-      {!myTeam && !isHost && (
+      {!myTeam && (
         <div className="arena-panel rounded-lg p-4 flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-[180px]">
             <label className="text-xs text-slate-300 font-semibold">Your Owner Display Name</label>
@@ -188,7 +188,7 @@ export default function RoomLobby() {
             />
           </div>
           <div className="text-xs text-slate-400 pb-2">
-            {user ? 'Select an open franchise slot below.' : 'Sign in first to claim a franchise.'}
+            {user ? 'Pick a franchise below to enter the auction.' : 'Sign in first to claim a franchise.'}
           </div>
         </div>
       )}
@@ -243,7 +243,7 @@ export default function RoomLobby() {
                   >
                     {t.is_ready ? 'Ready ✓ (Click to Unready)' : 'Mark Ready'}
                   </button>
-                ) : !t.owner_id && !myTeam && !isHost ? (
+                ) : !t.owner_id && !myTeam ? (
                   <button
                     onClick={() => handleJoinSlot(t.id)}
                     disabled={busy}
@@ -267,12 +267,12 @@ export default function RoomLobby() {
           <Users className="w-5 h-5 text-[#22D3EE]" />
           <div>
             <div className="font-bold text-white">
-              {readyCount}/8 Teams Ready · {checklist.poolCount} Players in Auction Pool
+              {checklist.humanJoinedCount ?? readyCount}/8 Franchises Claimed · {checklist.poolCount} Players in Auction Pool
             </div>
             <div className="text-xs text-slate-400">
-              {checklist.allTeamsReady
-                ? 'All 8 franchises are ready! Host can launch the live auction.'
-                : 'Auction starts once all 8 team owners join and mark Ready.'}
+              {checklist.allJoinedReady
+                ? 'Ready to launch — any unclaimed seats will be assigned automatically on start.'
+                : 'Waiting for joined franchise owners to mark Ready.'}
             </div>
           </div>
         </div>
@@ -287,7 +287,7 @@ export default function RoomLobby() {
             </button>
             <button
               onClick={handleStartAuction}
-              disabled={busy || !checklist.allTeamsReady || checklist.poolCount < 1}
+              disabled={busy || !checklist.allJoinedReady || checklist.poolCount < 1}
               className="console-arcade-bid px-6 py-2.5 text-sm flex items-center gap-2 cursor-pointer"
             >
               <Play className="w-4 h-4" /> Start Live Auction

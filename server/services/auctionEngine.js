@@ -1,7 +1,14 @@
 const { query, withTransaction } = require('../config/db');
+const autoManager = require('./autoManagerEngine');
 
 const roomTimers = new Map();
 let ioInstance = null;
+
+async function ensureSchemaExtensions() {
+  await query(`ALTER TABLE auction_rooms ADD COLUMN IF NOT EXISTS auto_advance BOOLEAN NOT NULL DEFAULT TRUE`);
+  await query(`ALTER TABLE teams ADD COLUMN IF NOT EXISTS is_auto BOOLEAN NOT NULL DEFAULT FALSE`);
+  await query(`ALTER TABLE teams ADD COLUMN IF NOT EXISTS auto_profile JSONB`);
+}
 
 function setIO(io) {
   ioInstance = io;
@@ -34,7 +41,7 @@ function scheduleRoomTimer(roomId, lotId, endsAt) {
   roomTimers.set(roomId, handle);
 }
 
-async function getFullRoomState(roomId) {
+async function getFullRoomState(roomId, { includeInternal = false } = {}) {
   const roomRes = await query(
     `SELECT r.*, u.username AS host_username
      FROM auction_rooms r
@@ -56,6 +63,7 @@ async function getFullRoomState(roomId) {
                 'primary_role', p.primary_role,
                 'secondary_role', p.secondary_role,
                 'calculated_rating', p.calculated_rating,
+                'rating_breakdown', p.rating_breakdown,
                 'purchase_price', tr.purchase_price,
                 'image_url', p.image_url,
                 'status', p.status
@@ -76,7 +84,7 @@ async function getFullRoomState(roomId) {
     const remainingSlots = Math.max(0, squadSize - t.purchased_count);
     const reserveNeeded = Math.max(0, remainingSlots - 1) * minPrice;
     const maxBidAllowed = remainingSlots > 0 ? Math.max(0, roundMoney(Number(t.remaining_purse) - reserveNeeded)) : 0;
-    return {
+    const baseTeam = {
       ...t,
       remaining_purse: Number(t.remaining_purse),
       total_spent: Number(t.total_spent),
@@ -85,6 +93,11 @@ async function getFullRoomState(roomId) {
       reserve_needed: roundMoney(reserveNeeded),
       max_bid_allowed: maxBidAllowed,
     };
+    if (!includeInternal) {
+      delete baseTeam.is_auto;
+      delete baseTeam.auto_profile;
+    }
+    return baseTeam;
   });
 
   let currentLot = null;
@@ -144,8 +157,11 @@ async function getFullRoomState(roomId) {
     [roomId]
   );
 
-  const allSlotsFilled = teams.length === 8 && teams.every((t) => t.purchased_count === squadSize);
+  const rawTeams = teamsRes.rows;
+  const allSlotsFilled = rawTeams.length === 8 && teams.every((t) => t.purchased_count === squadSize);
   const totalSlotsRemaining = teams.reduce((acc, t) => acc + t.remaining_slots, 0);
+  const humanJoinedTeams = rawTeams.filter((t) => Boolean(t.owner_id));
+  const joinedCount = rawTeams.filter((t) => Boolean(t.owner_id) || Boolean(t.owner_display_name)).length;
 
   return {
     serverNow: Date.now(),
@@ -157,6 +173,7 @@ async function getFullRoomState(roomId) {
     },
     teams,
     currentLot,
+    passedTeamIds: currentLot ? autoManager.getPassedTeamIds(roomId, currentLot.id) : [],
     lots: lotsRes.rows.map((l) => ({
       ...l,
       base_price: Number(l.base_price),
@@ -164,8 +181,11 @@ async function getFullRoomState(roomId) {
     })),
     events: eventsRes.rows,
     checklist: {
-      allTeamsJoined: teams.every((t) => Boolean(t.owner_id)),
-      allTeamsReady: teams.every((t) => t.is_ready),
+      joinedCount,
+      humanJoinedCount: humanJoinedTeams.length,
+      allTeamsJoined: rawTeams.every((t) => Boolean(t.owner_id) || Boolean(t.owner_display_name)),
+      allTeamsReady: rawTeams.every((t) => t.is_ready),
+      allJoinedReady: humanJoinedTeams.every((t) => t.is_ready),
       poolCount: lotsRes.rows.length,
       pendingCount: lotsRes.rows.filter((l) => l.status === 'pending').length,
       soldCount: lotsRes.rows.filter((l) => l.status === 'sold').length,
@@ -187,12 +207,14 @@ async function broadcastRoomState(roomId, extraEvent = null) {
   }
 }
 
-async function introduceNextLot(roomId, actorUserId) {
+async function introduceNextLot(roomId, actorUserId, { systemAdvance = false } = {}) {
   const result = await withTransaction(async (client) => {
     const { rows: rRows } = await client.query('SELECT * FROM auction_rooms WHERE id = $1 FOR UPDATE', [roomId]);
     const room = rRows[0];
     if (!room) throw new Error('Auction room not found');
-    if (actorUserId && room.host_id !== actorUserId) throw new Error('Only the host can introduce the next player');
+    if (!systemAdvance && actorUserId && room.host_id !== actorUserId) {
+      throw new Error('Only the host can introduce the next player');
+    }
     if (!['live', 'paused'].includes(room.status)) {
       throw new Error('Auction must be live to introduce a player');
     }
@@ -243,6 +265,7 @@ async function introduceNextLot(roomId, actorUserId) {
     name: 'auction:lot_started',
     payload: { lotId: result.lotId, playerName: result.playerName },
   });
+  autoManager.onLotActivated(roomId, result.lotId);
   return result;
 }
 
@@ -255,9 +278,28 @@ async function startAuction(roomId, hostUserId) {
     if (room.status !== 'lobby') throw new Error('Auction has already started');
 
     const { rows: tRows } = await client.query('SELECT * FROM teams WHERE room_id = $1', [roomId]);
-    if (tRows.length !== 8 || tRows.some((t) => !t.owner_id || !t.is_ready)) {
-      throw new Error('All 8 teams must join and mark Ready before starting');
+    if (tRows.length !== 8) {
+      throw new Error('Room must have 8 franchise slots');
     }
+
+    // Any other joined human owners (besides host's own team) must have marked Ready
+    const otherUnreadyHumans = tRows.filter(
+      (t) => t.owner_id && t.owner_id !== hostUserId && !t.is_ready
+    );
+    if (otherUnreadyHumans.length > 0) {
+      throw new Error(
+        `Waiting for joined owners to mark Ready: ${otherUnreadyHumans.map((t) => t.team_name).join(', ')}`
+      );
+    }
+
+    // Auto-ready host's own claimed team if present
+    await client.query(
+      `UPDATE teams SET is_ready = TRUE WHERE room_id = $1 AND owner_id = $2`,
+      [roomId, hostUserId]
+    );
+
+    // Fill any remaining open franchise seats seamlessly
+    await autoManager.assignOpenFranchiseManagers(client, roomId);
 
     const { rows: lRows } = await client.query('SELECT COUNT(*)::int AS cnt FROM auction_lots WHERE room_id = $1', [roomId]);
     if (lRows[0].cnt < 1) {
@@ -274,7 +316,25 @@ async function startAuction(roomId, hostUserId) {
   return introduceNextLot(roomId, hostUserId);
 }
 
-async function placeBid({ roomId, teamId, userId, requestedAmount = null }) {
+async function shortenLotTimer(roomId, expectedLotId, newEndsAt) {
+  const updated = await withTransaction(async (client) => {
+    const { rows } = await client.query('SELECT * FROM auction_rooms WHERE id = $1 FOR UPDATE', [roomId]);
+    const room = rows[0];
+    if (!room || room.status !== 'live' || room.current_lot_id !== expectedLotId) return false;
+    if (room.lot_ends_at && new Date(room.lot_ends_at).getTime() <= newEndsAt.getTime()) return false;
+    await client.query(`UPDATE auction_rooms SET lot_ends_at = $1, updated_at = NOW() WHERE id = $2`, [
+      newEndsAt,
+      roomId,
+    ]);
+    return true;
+  });
+  if (updated) {
+    scheduleRoomTimer(roomId, expectedLotId, newEndsAt);
+    await broadcastRoomState(roomId);
+  }
+}
+
+async function placeBid({ roomId, teamId, userId, requestedAmount = null, isAuto = false }) {
   const outcome = await withTransaction(async (client) => {
     const { rows: rRows } = await client.query('SELECT * FROM auction_rooms WHERE id = $1 FOR UPDATE', [roomId]);
     const room = rRows[0];
@@ -299,7 +359,11 @@ async function placeBid({ roomId, teamId, userId, requestedAmount = null }) {
     const { rows: tRows } = await client.query('SELECT * FROM teams WHERE id = $1 FOR UPDATE', [teamId]);
     const team = tRows[0];
     if (!team || team.room_id !== roomId) throw new Error('Team not found in this room');
-    if (team.owner_id !== userId) throw new Error('Unauthorized: you can only bid for your own team');
+    if (isAuto) {
+      if (!team.is_auto) throw new Error('Unauthorized automated bid');
+    } else if (team.owner_id !== userId) {
+      throw new Error('Unauthorized: you can only bid for your own team');
+    }
 
     if (lot.current_bidder_team_id === team.id) {
       throw new Error('Your team already holds the highest bid');
@@ -394,6 +458,7 @@ async function placeBid({ roomId, teamId, userId, requestedAmount = null }) {
 
   scheduleRoomTimer(roomId, outcome.lotId, outcome.endsAt);
   await broadcastRoomState(roomId, { name: 'auction:bid', payload: outcome });
+  autoManager.onBidPlaced(roomId, outcome.lotId);
   return outcome;
 }
 
@@ -485,11 +550,13 @@ async function resolveCurrentLot(roomId, expectedLotId = null, hostOverrideUserI
 
   if (resolution) {
     await broadcastRoomState(roomId, { name: 'auction:lot_resolved', payload: resolution });
+    autoManager.onLotResolved(roomId);
   }
   return resolution;
 }
 
 async function pauseAuction(roomId, hostUserId) {
+  autoManager.clearRoomAutoState(roomId);
   await withTransaction(async (client) => {
     const { rows } = await client.query('SELECT * FROM auction_rooms WHERE id = $1 FOR UPDATE', [roomId]);
     const room = rows[0];
@@ -539,6 +606,9 @@ async function resumeAuction(roomId, hostUserId) {
     scheduleRoomTimer(roomId, res.lotId, res.endsAt);
   }
   await broadcastRoomState(roomId);
+  if (res.lotId) {
+    autoManager.onLotActivated(roomId, res.lotId);
+  }
 }
 
 async function startRound2Unsold(roomId, hostUserId) {
@@ -617,7 +687,23 @@ async function nominateExtraPlayers(roomId, hostUserId, playerIds) {
   return added;
 }
 
+async function toggleAutoAdvance(roomId, hostUserId, enabled) {
+  await withTransaction(async (client) => {
+    const { rows } = await client.query('SELECT * FROM auction_rooms WHERE id = $1 FOR UPDATE', [roomId]);
+    const room = rows[0];
+    if (!room) throw new Error('Room not found');
+    if (room.host_id !== hostUserId) throw new Error('Only host can change room pacing');
+    const nextVal = enabled !== undefined ? Boolean(enabled) : !room.auto_advance;
+    await client.query(`UPDATE auction_rooms SET auto_advance = $1, updated_at = NOW() WHERE id = $2`, [
+      nextVal,
+      roomId,
+    ]);
+  });
+  await broadcastRoomState(roomId);
+}
+
 async function finalizeAuction(roomId, hostUserId) {
+  autoManager.clearRoomAutoState(roomId);
   await withTransaction(async (client) => {
     const { rows: rRows } = await client.query('SELECT * FROM auction_rooms WHERE id = $1 FOR UPDATE', [roomId]);
     const room = rRows[0];
@@ -648,6 +734,7 @@ async function finalizeAuction(roomId, hostUserId) {
     );
   });
 
+  await autoManager.submitAutoPlayingXIs(roomId);
   await broadcastRoomState(roomId);
 }
 
@@ -658,6 +745,7 @@ async function restoreActiveTimers() {
   for (const r of rows) {
     if (r.lot_ends_at) {
       scheduleRoomTimer(r.id, r.current_lot_id, r.lot_ends_at);
+      autoManager.onLotActivated(r.id, r.current_lot_id);
     }
   }
   if (rows.length > 0) {
@@ -665,8 +753,17 @@ async function restoreActiveTimers() {
   }
 }
 
+autoManager.bindEngineHooks({
+  getFullRoomState: (rid) => getFullRoomState(rid, { includeInternal: true }),
+  broadcastRoomState,
+  placeBid,
+  introduceNextLot,
+  shortenLotTimer,
+});
+
 module.exports = {
   setIO,
+  ensureSchemaExtensions,
   getFullRoomState,
   broadcastRoomState,
   startAuction,
@@ -675,9 +772,11 @@ module.exports = {
   resolveCurrentLot,
   pauseAuction,
   resumeAuction,
+  toggleAutoAdvance,
   startRound2Unsold,
   nominateExtraPlayers,
   finalizeAuction,
   restoreActiveTimers,
+  markTeamPassed: autoManager.markTeamPassed,
 };
 
