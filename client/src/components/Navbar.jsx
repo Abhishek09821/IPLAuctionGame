@@ -1,82 +1,77 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Gavel, LogOut, User } from 'lucide-react';
+import { Gavel, LogOut, User, Menu, X, LayoutDashboard, Database, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const navLink = (to, label) => {
-    const active = location.pathname === to || (to !== '/' && location.pathname.startsWith(to));
-    return (
-      <Link
-        to={to}
-        className={`px-3 py-1.5 text-sm font-display font-bold uppercase tracking-wider transition-colors border-b-2 ${
-          active
-            ? 'border-[#F59E0B] text-[#FBBF24]'
-            : 'border-transparent text-slate-300 hover:text-white'
-        }`}
-      >
-        {label}
-      </Link>
-    );
-  };
+  const navItems = [
+    { to: '/', label: 'Stadium', icon: Sparkles },
+    { to: '/host', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/players', label: 'Players', icon: Database },
+  ];
+
+  const isActive = (to) => location.pathname === to || (to !== '/' && location.pathname.startsWith(to));
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#07090F]/85 backdrop-blur-md">
-      {/* Top Broadcast Auction Ticker */}
-      <div className="bg-[#0B101E] border-b border-slate-800/80 py-1 overflow-hidden text-[11px] font-mono">
-        <div className="ticker-track flex items-center gap-8 text-slate-300">
-          {[1, 2].map((dup) => (
-            <div key={dup} className="flex items-center gap-8 shrink-0">
-              <span className="text-[#FBBF24] font-bold flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E11D48] animate-pulse" />
-                LIVE AUCTION ARENA
-              </span>
-              <span>8 FRANCHISE OWNERS · ₹100 CR PURSE</span>
-              <span className="text-[#22D3EE]">1,150+ PLAYERS (2000–PRESENT)</span>
-              <span>SQUAD CAP: 16 · PLAYING XI: 11</span>
-              <span className="text-[#F59E0B]">REAL-TIME GAVEL · ANTI-SNIPE +5S</span>
-              <span>AUTOMATED TEAM RATING ENGINE</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="w-8 h-8 rounded-md bg-gradient-to-br from-[#FBBF24] to-[#D97706] text-[#07090F] flex items-center justify-center shadow-[0_0_14px_rgba(245,158,11,0.45)]">
-            <Gavel className="w-4 h-4" />
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#080F1C]/85 backdrop-blur-xl">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <Link to="/" className="flex items-center gap-3 group shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#B8F36B] to-[#4DD6C8] text-[#080F1C] flex items-center justify-center shadow-[0_0_20px_rgba(184,243,107,0.3)] transition-transform duration-200 group-hover:scale-105">
+            <Gavel className="w-4.5 h-4.5" />
           </div>
-          <div className="leading-none">
-            <div className="font-display font-bold text-xl text-white group-hover:text-[#FBBF24] transition-colors">
-              ALL-TIME IPL AUCTION
+          <div className="leading-tight">
+            <div className="font-display font-extrabold text-base sm:text-lg text-[#F4F7FC] tracking-tight flex items-center gap-2">
+              MIDNIGHT STADIUM
+              <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#4DD6C8]/15 text-[#4DD6C8] border border-[#4DD6C8]/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#4DD6C8] animate-pulse" />
+                LIVE
+              </span>
             </div>
-            <div className="text-[10px] font-mono text-[#22D3EE] tracking-widest uppercase">
-              Multiplayer Bidding Arena
+            <div className="text-[11px] text-[#91A0B3] font-medium">
+              Build Your All-Time XI
             </div>
           </div>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-4 h-full">
-          {navLink('/', 'Auction Arena')}
-          {navLink('/host', 'Host Deck')}
-          {navLink('/players', 'Player Vault')}
+        <nav className="hidden md:flex items-center gap-1 h-full">
+          {navItems.map(({ to, label, icon: Icon }) => {
+            const active = isActive(to);
+            return (
+              <Link
+                key={to}
+                to={to}
+                className={`relative px-4 h-full flex items-center gap-2 text-sm font-semibold transition-colors ${
+                  active ? 'text-[#B8F36B]' : 'text-[#91A0B3] hover:text-[#F4F7FC]'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{label}</span>
+                <span
+                  className={`absolute bottom-0 left-3 right-3 h-0.5 rounded-full bg-gradient-to-r from-[#B8F36B] to-[#4DD6C8] transition-all duration-300 ${
+                    active ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'
+                  }`}
+                />
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           {user ? (
             <>
               <Link
                 to="/auth"
-                className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#0F172A] border border-slate-700 hover:border-[#F59E0B] text-xs font-semibold text-slate-100"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#101C2C] border border-white/10 hover:border-[#4DD6C8]/50 text-xs font-semibold text-[#F4F7FC] transition-colors"
               >
-                <User className="w-3.5 h-3.5 text-[#22D3EE]" />
-                <span>{user.username}</span>
+                <User className="w-3.5 h-3.5 text-[#4DD6C8]" />
+                <span className="max-w-[100px] truncate">{user.username}</span>
                 {user.role === 'admin' && (
-                  <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#F59E0B] text-[#07090F] font-bold">
+                  <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-[#E6BD70] text-[#080F1C] font-bold">
                     Admin
                   </span>
                 )}
@@ -86,28 +81,52 @@ export default function Navbar() {
                   logout();
                   navigate('/');
                 }}
-                className="p-1.5 rounded-md text-slate-400 hover:text-[#F43F5E] hover:bg-slate-800/80 transition-colors cursor-pointer"
+                className="p-2 rounded-xl text-[#91A0B3] hover:text-red-300 hover:bg-[#1B2A3D] transition-colors cursor-pointer"
                 title="Sign out"
+                aria-label="Sign out"
               >
                 <LogOut className="w-4 h-4" />
               </button>
             </>
           ) : (
-            <Link
-              to="/auth"
-              className="console-arcade-yellow px-4 py-1.5 text-xs"
-            >
+            <Link to="/auth" className="ms-btn-primary px-4 py-2 text-xs">
               Sign In
             </Link>
           )}
+
+          <button
+            onClick={() => setMobileOpen((v) => !v)}
+            className="md:hidden p-2 rounded-xl bg-[#101C2C] border border-white/10 text-[#F4F7FC] cursor-pointer"
+            aria-label="Toggle navigation"
+          >
+            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
         </div>
       </div>
 
-      <div className="md:hidden border-t border-slate-800 px-4 py-1.5 flex justify-around bg-[#0B101E]">
-        {navLink('/', 'Arena')}
-        {navLink('/host', 'Host')}
-        {navLink('/players', 'Vault')}
-      </div>
+      {/* Responsive Mobile Navigation Drawer */}
+      {mobileOpen && (
+        <div className="md:hidden border-t border-white/10 bg-[#101C2C] px-4 py-3 space-y-1 ms-animate-fade-in">
+          {navItems.map(({ to, label, icon: Icon }) => {
+            const active = isActive(to);
+            return (
+              <Link
+                key={to}
+                to={to}
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors ${
+                  active
+                    ? 'bg-[#B8F36B]/15 text-[#B8F36B] border border-[#B8F36B]/30'
+                    : 'text-[#91A0B3] hover:bg-[#1B2A3D] hover:text-[#F4F7FC]'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                {label}
+              </Link>
+            );
+          })}
+        </div>
+      )}
     </header>
   );
 }

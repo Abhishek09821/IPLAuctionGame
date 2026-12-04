@@ -12,16 +12,21 @@ import {
   Users,
   Search,
   X,
+  Crown,
 } from 'lucide-react';
 import { apiFetch, formatCr, formatNum } from '../api';
 import { getSocket } from '../socket';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import PlayerAvatar from '../components/PlayerAvatar';
+import { SkeletonBlock } from '../components/Skeleton';
+import { getCountryFlag, getRoleMeta, isLegendRating } from '../utils/playerMeta';
 
 export default function LiveAuction() {
   const { roomId } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
 
   const [state, setState] = useState(null);
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
@@ -69,7 +74,7 @@ export default function LiveAuction() {
     };
     const onResolved = (payload) => {
       setBanner(payload);
-      setTimeout(() => setBanner(null), 5000);
+      setTimeout(() => setBanner(null), 4600);
     };
 
     socket.on('connect', join);
@@ -151,6 +156,7 @@ export default function LiveAuction() {
       setCustomBid('');
     } catch (e) {
       setError(e.message);
+      toast.error(e.message);
     } finally {
       setBusy(false);
     }
@@ -191,6 +197,7 @@ export default function LiveAuction() {
       applyServerState(next);
     } catch (e) {
       setError(e.message);
+      toast.error(e.message);
     } finally {
       setBusy(false);
     }
@@ -199,18 +206,28 @@ export default function LiveAuction() {
   const handleNominateSubmit = async () => {
     if (nomSelected.length === 0) return;
     await hostAction('nominate', { playerIds: nomSelected });
+    toast.success(`Added ${nomSelected.length} player(s) to queue`);
     setNomSelected([]);
     setNominateModal(false);
   };
 
   if (!state) {
-    return <div className="max-w-7xl mx-auto px-4 py-12 text-slate-400 text-sm">Connecting to auction floor...</div>;
+    return (
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 space-y-5">
+        <SkeletonBlock className="h-16 w-full rounded-2xl" />
+        <div className="grid lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-8"><SkeletonBlock className="h-[460px] w-full rounded-2xl" /></div>
+          <div className="lg:col-span-4"><SkeletonBlock className="h-[460px] w-full rounded-2xl" /></div>
+        </div>
+      </div>
+    );
   }
 
   const timerPct =
     room.bid_timer_seconds > 0
       ? Math.min(100, Math.round((remainingSec / room.bid_timer_seconds) * 100))
       : 0;
+  const isUrgent = Boolean(currentLot && room.status === 'live' && remainingSec <= 5);
 
   const isHighestBidder = Boolean(myTeam && currentLot?.current_bidder_team_id === myTeam.id);
   const hasPassedLot = Boolean(myTeam && (state.passedTeamIds || []).includes(myTeam.id));
@@ -227,22 +244,27 @@ export default function LiveAuction() {
   const soldLots = (state.lots || []).filter((l) => l.status === 'sold');
   const unsoldLots = (state.lots || []).filter((l) => l.status === 'unsold');
 
+  const currentLegend = currentLot ? isLegendRating(currentLot.calculated_rating) : false;
+  const currentRoleMeta = currentLot ? getRoleMeta(currentLot.primary_role) : null;
+
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-5 space-y-4">
-      <div className="arena-panel rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      {/* Top Broadcast Status Strip */}
+      <div className="ms-surface rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span
-            className={`px-2.5 py-0.5 rounded text-xs font-mono font-bold uppercase tracking-wider border ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border ${
               room.status === 'live'
-                ? 'bg-[#E11D48]/20 border-[#E11D48] text-[#FDA4AF] animate-pulse'
-                : 'bg-[#F59E0B]/20 border-[#F59E0B] text-[#FBBF24]'
+                ? 'bg-[#4DD6C8]/15 border-[#4DD6C8]/45 text-[#4DD6C8]'
+                : 'bg-[#E6BD70]/15 border-[#E6BD70]/45 text-[#E6BD70]'
             }`}
           >
-            {room.status === 'live' ? '● LIVE' : room.status.toUpperCase()}
+            {room.status === 'live' && <span className="w-2 h-2 rounded-full bg-[#4DD6C8] animate-pulse" />}
+            {room.status === 'live' ? 'LIVE' : room.status.toUpperCase()}
           </span>
           <div>
-            <span className="font-display text-2xl text-white uppercase tracking-wide">{room.name}</span>
-            <span className="ml-2.5 text-xs font-mono text-slate-400">
+            <span className="font-display font-extrabold text-lg sm:text-xl text-[#F4F7FC]">{room.name}</span>
+            <span className="ml-2.5 text-xs font-num text-[#91A0B3]">
               #{room.room_code} · Round {room.round_number}
             </span>
           </div>
@@ -252,22 +274,19 @@ export default function LiveAuction() {
           <span
             className={
               connected
-                ? 'text-[#22D3EE] bg-[#22D3EE]/15 px-2.5 py-0.5 rounded border border-[#22D3EE]/40 font-mono font-bold uppercase'
-                : 'text-[#FDA4AF] bg-[#E11D48]/20 px-2.5 py-0.5 rounded border border-[#E11D48]/40 font-mono font-bold uppercase'
+                ? 'text-[#4DD6C8] bg-[#4DD6C8]/10 px-2.5 py-1 rounded-lg border border-[#4DD6C8]/30 font-semibold'
+                : 'text-red-300 bg-red-500/15 px-2.5 py-1 rounded-lg border border-red-400/40 font-semibold'
             }
           >
-            {connected ? 'Socket Live' : 'Reconnecting...'}
+            {connected ? 'Broadcast Connected' : 'Reconnecting...'}
           </span>
-          <span className="text-slate-400 font-mono">
-            Sold: <strong className="text-[#FBBF24]">{state.checklist.soldCount}</strong> · Unsold:{' '}
-            <strong className="text-white">{state.checklist.unsoldCount}</strong> · Queue:{' '}
-            <strong className="text-[#22D3EE]">{state.checklist.pendingCount}</strong>
+          <span className="text-[#91A0B3] font-num">
+            Sold: <strong className="text-[#B8F36B]">{state.checklist.soldCount}</strong> · Unsold:{' '}
+            <strong className="text-[#F4F7FC]">{state.checklist.unsoldCount}</strong> · Queue:{' '}
+            <strong className="text-[#4DD6C8]">{state.checklist.pendingCount}</strong>
           </span>
           {myTeam && (
-            <Link
-              to={`/room/${roomId}/team/${myTeam.id}`}
-              className="console-btn-red px-3 py-1.5 text-xs"
-            >
+            <Link to={`/room/${roomId}/team/${myTeam.id}`} className="ms-btn-secondary px-3.5 py-1.5 text-xs">
               My Squad ({myTeam.purchased_count}/{room.squad_size})
             </Link>
           )}
@@ -275,107 +294,159 @@ export default function LiveAuction() {
       </div>
 
       {error && (
-        <div className="px-4 py-2.5 rounded-md bg-[#E11D48]/15 border border-[#E11D48]/40 text-[#FDA4AF] text-sm font-bold flex justify-between">
+        <div className="px-4 py-2.5 rounded-xl bg-red-500/15 border border-red-400/40 text-red-200 text-sm font-semibold flex justify-between">
           <span>{error}</span>
           <button onClick={() => setError('')} className="text-xs underline cursor-pointer">Dismiss</button>
         </div>
       )}
 
+      {/* SOLD / UNSOLD Broadcast Stamp Banner */}
       {banner && (
         <div
-          className={`rounded-lg p-4 flex items-center justify-between ${
-            banner.outcome === 'sold' ? 'arena-panel-gold' : 'arena-panel border-[#E11D48]/50'
+          key={`banner-${banner.lotId}-${banner.outcome}`}
+          className={`ms-animate-stamp rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 border ${
+            banner.outcome === 'sold'
+              ? 'ms-card-gold border-[#B8F36B]/60'
+              : 'ms-surface border-red-400/40'
           }`}
         >
-          <div className="flex items-center gap-3">
-            <Gavel className={`w-6 h-6 animate-gavel ${banner.outcome === 'sold' ? 'text-[#FBBF24]' : 'text-[#F43F5E]'}`} />
+          <div className="flex items-center gap-4">
+            <div
+              className={`px-3.5 py-1.5 rounded-xl font-display font-extrabold text-sm tracking-widest uppercase border-2 ${
+                banner.outcome === 'sold'
+                  ? 'bg-[#B8F36B] text-[#080F1C] border-[#B8F36B]'
+                  : 'bg-red-500/20 text-red-300 border-red-400/60'
+              }`}
+            >
+              {banner.outcome === 'sold' ? 'SOLD' : 'UNSOLD'}
+            </div>
             <div>
-              <div className={`font-display text-2xl tracking-wide ${banner.outcome === 'sold' ? 'text-[#FBBF24]' : 'text-[#FDA4AF]'}`}>
+              <div className="font-display font-extrabold text-xl sm:text-2xl text-[#F4F7FC]">
                 {banner.outcome === 'sold'
-                  ? `SOLD! ${banner.playerName} → ${banner.winningTeamName}!`
-                  : `UNSOLD: ${banner.playerName}`}
+                  ? `${banner.playerName} → ${banner.winningTeamName}`
+                  : `${banner.playerName} Passed Unsold`}
               </div>
               {banner.outcome === 'sold' && (
-                <div className="text-xs font-mono text-white">Hammer Price: {formatCr(banner.soldPrice)}</div>
+                <div className="text-xs sm:text-sm font-num text-[#E6BD70] font-bold">
+                  Hammer Price: {formatCr(banner.soldPrice)}
+                </div>
               )}
             </div>
           </div>
-          <button onClick={() => setBanner(null)} className="text-xs text-slate-300 underline cursor-pointer">Close</button>
+          <button onClick={() => setBanner(null)} className="text-xs text-[#91A0B3] hover:text-white cursor-pointer">
+            Dismiss
+          </button>
         </div>
       )}
 
       <div className="grid lg:grid-cols-12 gap-5">
+        {/* Left 8 Cols: Active Auction Stage + Host Controls */}
         <div className="lg:col-span-8 space-y-4">
           {currentLot ? (
-            <div className="arena-panel-gold rounded-lg p-6 space-y-5">
-              <div className="space-y-1.5">
+            <div
+              key={currentLot.id}
+              className={`relative overflow-hidden rounded-2xl p-5 sm:p-6 space-y-5 ms-animate-fade-up transition-all duration-300 ${
+                currentLegend ? 'ms-card-gold' : 'ms-surface'
+              } ${isUrgent ? 'ring-2 ring-red-400/60' : ''}`}
+            >
+              {/* Subtle Cricket Pitch Texture Backdrop (static, non-distracting) */}
+              <img
+                src="/assets/stadium-pitch.webp"
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover opacity-[0.06] pointer-events-none"
+              />
+
+              {/* Lot Meta + Urgent Countdown Bar */}
+              <div className="relative z-10 space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="uppercase tracking-wider text-slate-400 font-mono font-bold">
+                  <span className="uppercase tracking-wider text-[#91A0B3] font-semibold">
                     Lot #{currentLot.auction_order} · Round {currentLot.round_number}
                   </span>
-                  <span
-                    className={`font-mono text-xl font-bold tabular-nums px-3 py-0.5 rounded border ${
-                      remainingSec <= 5
-                        ? 'bg-[#E11D48]/25 border-[#F43F5E] text-[#FDA4AF] animate-pulse'
-                        : 'bg-[#07090F] border-[#22D3EE]/50 text-[#22D3EE]'
+                  <div
+                    className={`font-num text-xl sm:text-2xl font-extrabold px-3.5 py-1 rounded-xl border transition-colors ${
+                      isUrgent
+                        ? 'bg-red-500/20 border-red-400/70 text-red-200 animate-pulse'
+                        : 'bg-[#080F1C] border-[#4DD6C8]/40 text-[#4DD6C8]'
                     }`}
                   >
-                    {room.status === 'paused' ? `PAUSED (${remainingSec}s)` : `${remainingSec}s`}
-                  </span>
+                    {room.status === 'paused' ? `PAUSED · ${remainingSec}s` : `${remainingSec}s`}
+                  </div>
                 </div>
-                <div className="h-2.5 w-full rounded-sm bg-[#07090F] border border-slate-700 overflow-hidden">
+                <div className="h-2.5 w-full rounded-full bg-[#080F1C] border border-white/10 overflow-hidden">
                   <div
                     style={{ width: `${timerPct}%` }}
-                    className={`h-full transition-all duration-200 ${
-                      remainingSec <= 5 ? 'bg-[#F43F5E]' : 'bg-[#22D3EE]'
+                    className={`h-full transition-all duration-200 rounded-full ${
+                      isUrgent
+                        ? 'bg-gradient-to-r from-red-500 to-amber-400'
+                        : 'bg-gradient-to-r from-[#4DD6C8] to-[#B8F36B]'
                     }`}
                   />
                 </div>
               </div>
 
-              <div className="grid md:grid-cols-12 gap-5 items-center">
-                <div className="md:col-span-7 flex items-start gap-4">
-                  <PlayerAvatar player={currentLot} size="xl" />
-                  <div className="space-y-1.5 min-w-0">
+              {/* Player Hero + Active Bid Pod */}
+              <div className="relative z-10 grid md:grid-cols-12 gap-5 items-center">
+                <div className="md:col-span-7 flex items-start gap-4 sm:gap-5">
+                  <PlayerAvatar player={currentLot} size="xl" eager />
+                  <div className="space-y-2 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <span className="px-2 py-0.5 rounded bg-[#07090F] border border-slate-700 font-bold text-slate-200">
-                        {currentLot.country}
+                      <span className="px-2.5 py-1 rounded-lg bg-[#080F1C]/85 border border-white/10 font-semibold text-[#F4F7FC]">
+                        {getCountryFlag(currentLot.country)} {currentLot.country}
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-[#22D3EE]/15 border border-[#22D3EE]/40 font-bold text-[#22D3EE]">
-                        {currentLot.primary_role}
-                      </span>
-                      <span className="text-slate-400">
-                        {currentLot.player_status} ({currentLot.career_start || '?'}–{currentLot.career_end || '?'})
-                      </span>
+                      {currentRoleMeta && (
+                        <span className={`px-2.5 py-1 rounded-lg border font-bold ${currentRoleMeta.badgeClass}`}>
+                          {currentLot.primary_role}
+                        </span>
+                      )}
+                      {currentLegend && (
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#E6BD70]/15 border border-[#E6BD70]/45 text-[#E6BD70] font-bold">
+                          <Crown className="w-3 h-3" /> Legend
+                        </span>
+                      )}
                     </div>
-                    <h2 className="font-display text-4xl md:text-5xl text-white uppercase leading-none pt-1">
+
+                    <h2 className="font-display font-extrabold text-3xl sm:text-4xl md:text-5xl text-[#F4F7FC] leading-tight">
                       {currentLot.name}
                     </h2>
-                    <div className="flex items-center gap-4 text-xs text-slate-400 pt-1">
+
+                    <div className="flex flex-wrap items-center gap-4 text-xs text-[#91A0B3]">
                       <span>
-                        Rating:{' '}
-                        <strong className="bg-[#07090F] border border-[#22D3EE]/40 text-[#22D3EE] px-1.5 py-0.5 rounded font-mono text-xs">
-                          {currentLot.calculated_rating ?? 'N/A'}
-                        </strong>{' '}
-                        <span>({currentLot.rating_breakdown?.confidenceLabel || 'N/A'})</span>
+                        {currentLot.player_status} ({currentLot.career_start || '?'}–{currentLot.career_end || '?'})
                       </span>
                       <span>
-                        Base Price:{' '}
-                        <strong className="text-[#FBBF24] font-mono">{formatCr(currentLot.base_price)}</strong>
+                        Rating:{' '}
+                        <strong className="px-2 py-0.5 rounded-md bg-[#080F1C] border border-[#4DD6C8]/40 text-[#4DD6C8] font-num text-sm">
+                          {currentLot.calculated_rating ?? 'N/A'}
+                        </strong>
+                      </span>
+                      <span>
+                        Base: <strong className="text-[#E6BD70] font-num">{formatCr(currentLot.base_price)}</strong>
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="md:col-span-5 rounded-md bg-[#07090F]/90 border border-[#F59E0B]/50 p-4 space-y-2 text-center shadow-[0_0_25px_rgba(245,158,11,0.12)]">
-                  <div className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+                {/* Highest Bid Showcase */}
+                <div
+                  key={`bidbox-${currentLot.current_bidder_team_id || 'open'}`}
+                  className={`md:col-span-5 rounded-2xl bg-[#080F1C]/90 p-5 space-y-2.5 text-center border ${
+                    currentLot.current_bidder_team_id
+                      ? 'border-[#4DD6C8]/50 ms-animate-leader-flash'
+                      : 'border-[#E6BD70]/35'
+                  }`}
+                >
+                  <div className="text-[11px] uppercase tracking-wider text-[#91A0B3] font-semibold">
                     {currentLot.current_bid !== null ? 'Current Highest Bid' : 'Opening Base Price'}
                   </div>
-                  <div className="font-mono text-3xl font-bold text-[#FBBF24] tabular-nums">
+                  <div
+                    key={`bidval-${currentLot.current_bid ?? currentLot.base_price}`}
+                    className="font-num text-4xl font-extrabold text-[#B8F36B] ms-animate-bid-pop"
+                  >
                     {formatCr(currentLot.current_bid ?? currentLot.base_price)}
                   </div>
                   {currentLot.current_bidder_team_id ? (
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-[#0F172A] border border-slate-700 text-xs font-bold text-white">
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#1B2A3D] border border-[#4DD6C8]/40 text-xs font-bold text-[#F4F7FC]">
                       <span
                         className="w-2.5 h-2.5 rounded-sm"
                         style={{ backgroundColor: currentLot.current_bidder_color }}
@@ -383,76 +454,75 @@ export default function LiveAuction() {
                       {currentLot.current_bidder_name} ({currentLot.current_bidder_short})
                     </div>
                   ) : (
-                    <div className="text-xs text-slate-400">No bids placed yet</div>
+                    <div className="text-xs text-[#91A0B3]">Awaiting opening bid</div>
                   )}
-                  <div className="text-[11px] text-slate-400 pt-1 font-mono">
+                  <div className="text-[11px] text-[#91A0B3] pt-1 font-num">
                     Increment: {formatCr(room.bid_increment)} · Anti-snipe: +{room.anti_snipe_seconds}s
                   </div>
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-md border border-slate-700">
+              {/* Career Statistics Table */}
+              <div className="relative z-10 overflow-x-auto rounded-xl border border-white/10">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#0B101E] text-[#FBBF24] uppercase border-b border-slate-700">
+                  <thead className="bg-[#080F1C] text-[#E6BD70] uppercase border-b border-white/10">
                     <tr>
-                      <th className="px-3 py-2">Format</th>
-                      <th className="px-3 py-2">Mat</th>
-                      <th className="px-3 py-2">Runs</th>
-                      <th className="px-3 py-2">Bat Avg</th>
-                      <th className="px-3 py-2">SR</th>
-                      <th className="px-3 py-2">Wkts</th>
-                      <th className="px-3 py-2">Bowl Avg</th>
-                      <th className="px-3 py-2">Econ</th>
+                      <th className="px-3 py-2.5">Format</th>
+                      <th className="px-3 py-2.5">Mat</th>
+                      <th className="px-3 py-2.5">Runs</th>
+                      <th className="px-3 py-2.5">Bat Avg</th>
+                      <th className="px-3 py-2.5">SR</th>
+                      <th className="px-3 py-2.5">Wkts</th>
+                      <th className="px-3 py-2.5">Bowl Avg</th>
+                      <th className="px-3 py-2.5">Econ</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800 bg-[#07090F]/70 text-slate-200">
+                  <tbody className="divide-y divide-white/5 bg-[#101C2C]/75 text-[#F4F7FC]">
                     {(currentLot.stats || []).map((s) => (
                       <tr key={s.id}>
-                        <td className="px-3 py-1.5 font-bold text-white">{s.format}</td>
-                        <td className="px-3 py-1.5 font-mono">{formatNum(s.matches)}</td>
-                        <td className="px-3 py-1.5 font-mono">{formatNum(s.runs)}</td>
-                        <td className="px-3 py-1.5 font-mono">{formatNum(s.batting_average, 2)}</td>
-                        <td className="px-3 py-1.5 font-mono">{formatNum(s.strike_rate, 1)}</td>
-                        <td className="px-3 py-1.5 font-mono">{formatNum(s.wickets)}</td>
-                        <td className="px-3 py-1.5 font-mono">{formatNum(s.bowling_average, 2)}</td>
-                        <td className="px-3 py-1.5 font-mono">{formatNum(s.economy, 2)}</td>
+                        <td className="px-3 py-2 font-bold">{s.format}</td>
+                        <td className="px-3 py-2 font-num">{formatNum(s.matches)}</td>
+                        <td className="px-3 py-2 font-num">{formatNum(s.runs)}</td>
+                        <td className="px-3 py-2 font-num">{formatNum(s.batting_average, 2)}</td>
+                        <td className="px-3 py-2 font-num">{formatNum(s.strike_rate, 1)}</td>
+                        <td className="px-3 py-2 font-num">{formatNum(s.wickets)}</td>
+                        <td className="px-3 py-2 font-num">{formatNum(s.bowling_average, 2)}</td>
+                        <td className="px-3 py-2 font-num">{formatNum(s.economy, 2)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
 
+              {/* Active Owner Bid Bar */}
               {myTeam && (
-                <div className="rounded-md border border-slate-700 bg-[#07090F]/80 p-4 flex flex-wrap items-center justify-between gap-4">
-                  <div className="text-xs space-y-0.5">
-                    <div className="font-bold text-white">
+                <div className="relative z-10 rounded-xl border border-white/15 bg-[#080F1C]/85 p-4 flex flex-wrap items-center justify-between gap-4">
+                  <div className="text-xs space-y-1">
+                    <div className="font-display font-bold text-[#F4F7FC] text-sm">
                       {myTeam.team_name} ({myTeam.short_name})
                     </div>
-                    <div className="text-slate-300">
-                      Purse: <strong className="text-[#FBBF24] font-mono">{formatCr(myTeam.remaining_purse)}</strong> ·
-                      Slots Left: <strong className="text-white">{myTeam.remaining_slots}</strong> · Max Bid:{' '}
-                      <strong className="text-[#22D3EE] font-mono">{formatCr(myTeam.max_bid_allowed)}</strong>
+                    <div className="text-[#91A0B3] font-num">
+                      Purse: <strong className="text-[#E6BD70]">{formatCr(myTeam.remaining_purse)}</strong> ·
+                      Slots: <strong className="text-[#F4F7FC]">{myTeam.remaining_slots}</strong> · Max Bid:{' '}
+                      <strong className="text-[#4DD6C8]">{formatCr(myTeam.max_bid_allowed)}</strong>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <button
                       onClick={() => placeBid(minNextBid)}
                       disabled={busy || !canBid}
-                      className="console-arcade-bid px-6 py-2.5 text-sm flex items-center gap-2 cursor-pointer"
+                      className="ms-btn-primary px-6 py-2.5 text-sm cursor-pointer"
                     >
-                      <span className="w-5 h-5 rounded-full bg-[#07090F] text-[#FBBF24] text-[10px] font-mono flex items-center justify-center font-bold">
-                        A
-                      </span>
                       <Gavel className="w-4 h-4" />
-                      {isHighestBidder ? 'Highest Bidder' : `Bid ${formatCr(minNextBid)}`}
+                      {isHighestBidder ? 'Highest Bidder' : `Place Bid ${formatCr(minNextBid)}`}
                     </button>
                     <button
                       onClick={() => placeBid(minNextBid + Number(room.bid_increment))}
                       disabled={busy || !canBid || minNextBid + Number(room.bid_increment) > myTeam.max_bid_allowed}
-                      className="console-btn-red px-3.5 py-2.5 text-xs font-mono cursor-pointer"
+                      className="ms-btn-gold px-3.5 py-2.5 text-xs font-num cursor-pointer"
                     >
-                      B +{formatCr(Number(room.bid_increment) * 2)}
+                      +{formatCr(Number(room.bid_increment) * 2)}
                     </button>
                     <div className="flex items-center gap-1.5">
                       <input
@@ -463,12 +533,12 @@ export default function LiveAuction() {
                         value={customBid}
                         onChange={(e) => setCustomBid(e.target.value)}
                         placeholder="Custom"
-                        className="w-24 px-2.5 py-2 rounded-md bg-[#07090F] border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-[#F59E0B]"
+                        className="w-24 px-3 py-2 rounded-xl bg-[#101C2C] border border-white/15 text-xs font-num text-[#F4F7FC] focus:outline-none focus:border-[#B8F36B]"
                       />
                       <button
                         onClick={() => customBid && placeBid(Number(customBid))}
                         disabled={busy || !canBid || !customBid}
-                        className="console-btn-grey px-3 py-2 text-xs cursor-pointer"
+                        className="ms-btn-secondary px-3 py-2 text-xs cursor-pointer"
                       >
                         Bid
                       </button>
@@ -477,9 +547,7 @@ export default function LiveAuction() {
                       <button
                         onClick={passLot}
                         disabled={busy || hasPassedLot}
-                        className={`px-3.5 py-2 text-xs cursor-pointer ${
-                          hasPassedLot ? 'console-btn-grey opacity-60' : 'console-btn-grey'
-                        }`}
+                        className="ms-btn-secondary px-3.5 py-2 text-xs cursor-pointer"
                       >
                         {hasPassedLot ? 'Passed ✓' : 'Pass'}
                       </button>
@@ -489,23 +557,25 @@ export default function LiveAuction() {
               )}
             </div>
           ) : (
-            <div className="arena-panel rounded-lg p-8 text-center space-y-4">
-              <Gavel className="w-8 h-8 text-[#FBBF24] mx-auto animate-gavel" />
-              <h2 className="font-display text-3xl text-white uppercase tracking-wide">
+            <div className="ms-surface rounded-2xl p-10 text-center space-y-4">
+              <div className="w-14 h-14 rounded-2xl bg-[#E6BD70]/15 border border-[#E6BD70]/40 text-[#E6BD70] flex items-center justify-center mx-auto">
+                <Gavel className="w-7 h-7" />
+              </div>
+              <h2 className="font-display font-extrabold text-3xl text-[#F4F7FC]">
                 {state.checklist.pendingCount > 0 ? 'Ready For Next Player' : 'Auction Queue Completed'}
               </h2>
-              <p className="text-sm text-slate-300 max-w-lg mx-auto">
+              <p className="text-sm text-[#91A0B3] max-w-lg mx-auto">
                 {state.checklist.pendingCount > 0
-                  ? `${state.checklist.pendingCount} players remaining in queue. Host can introduce the next player.`
+                  ? `${state.checklist.pendingCount} players remaining in queue. Introduce the next lot to resume bidding.`
                   : state.checklist.canFinalize
-                    ? 'All 8 franchises have completed their 16-player squads. Host can now finalize the auction.'
+                    ? 'All 8 franchises have completed their 16-player squads. Finalize the auction to build Playing XIs.'
                     : `${state.checklist.totalSlotsRemaining} squad slots remain open. Re-auction unsold players or nominate extras.`}
               </p>
               {isHost && state.checklist.pendingCount > 0 && (
                 <button
                   onClick={() => hostAction('next-lot')}
                   disabled={busy}
-                  className="console-arcade-bid px-6 py-2.5 text-sm inline-flex items-center gap-2 cursor-pointer"
+                  className="ms-btn-primary px-6 py-3 text-sm inline-flex cursor-pointer"
                 >
                   <SkipForward className="w-4 h-4" /> Introduce Next Player
                 </button>
@@ -513,16 +583,17 @@ export default function LiveAuction() {
             </div>
           )}
 
+          {/* Host Auction Controls */}
           {isHost && (
-            <div className="arena-panel rounded-lg p-5 space-y-4">
+            <div className="ms-surface rounded-2xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="font-display text-2xl text-[#FBBF24] uppercase tracking-wide">Host Auction Controls</h3>
-                <div className="flex flex-wrap gap-2.5">
+                <h3 className="font-display font-bold text-lg text-[#E6BD70]">Host Auction Controls</h3>
+                <div className="flex flex-wrap gap-2">
                   {!currentLot && state.checklist.pendingCount > 0 && (
                     <button
                       onClick={() => hostAction('next-lot')}
                       disabled={busy}
-                      className="console-arcade-bid px-4 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
+                      className="ms-btn-primary px-4 py-2 text-xs cursor-pointer"
                     >
                       <SkipForward className="w-3.5 h-3.5" /> Next Player
                     </button>
@@ -531,7 +602,7 @@ export default function LiveAuction() {
                     <button
                       onClick={() => hostAction('resolve-lot')}
                       disabled={busy}
-                      className="console-btn-red px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
+                      className="ms-btn-danger px-3.5 py-2 text-xs cursor-pointer"
                     >
                       <Gavel className="w-3.5 h-3.5" /> Hammer Now
                     </button>
@@ -540,7 +611,7 @@ export default function LiveAuction() {
                     <button
                       onClick={() => hostAction('pause')}
                       disabled={busy}
-                      className="console-btn-grey px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
+                      className="ms-btn-secondary px-3.5 py-2 text-xs cursor-pointer"
                     >
                       <Pause className="w-3.5 h-3.5" /> Pause
                     </button>
@@ -548,7 +619,7 @@ export default function LiveAuction() {
                     <button
                       onClick={() => hostAction('resume')}
                       disabled={busy}
-                      className="console-btn-yellow px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
+                      className="ms-btn-primary px-3.5 py-2 text-xs cursor-pointer"
                     >
                       <Play className="w-3.5 h-3.5" /> Resume
                     </button>
@@ -557,7 +628,7 @@ export default function LiveAuction() {
                     <button
                       onClick={() => hostAction('round2')}
                       disabled={busy}
-                      className="console-btn-grey px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
+                      className="ms-btn-secondary px-3.5 py-2 text-xs cursor-pointer"
                     >
                       <RefreshCw className="w-3.5 h-3.5" /> Re-Auction Unsold ({state.checklist.unsoldCount})
                     </button>
@@ -565,16 +636,16 @@ export default function LiveAuction() {
                   {!currentLot && !state.checklist.allSlotsFilled && (
                     <button
                       onClick={() => setNominateModal(true)}
-                      className="console-btn-grey px-3.5 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
+                      className="ms-btn-secondary px-3.5 py-2 text-xs cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Nominate Extra Players
+                      <Plus className="w-3.5 h-3.5" /> Nominate Extra
                     </button>
                   )}
                   <button
                     onClick={() => hostAction('auto-advance', { enabled: !room.auto_advance })}
                     disabled={busy}
                     className={`px-3.5 py-2 text-xs cursor-pointer ${
-                      room.auto_advance ? 'console-btn-yellow' : 'console-btn-grey'
+                      room.auto_advance ? 'ms-btn-gold' : 'ms-btn-secondary'
                     }`}
                   >
                     Auto-Next: {room.auto_advance ? 'ON' : 'OFF'}
@@ -582,8 +653,8 @@ export default function LiveAuction() {
                   <button
                     onClick={() => hostAction('finalize')}
                     disabled={busy || !state.checklist.canFinalize}
-                    className={`px-4 py-2 text-xs flex items-center gap-1.5 cursor-pointer ${
-                      state.checklist.canFinalize ? 'console-arcade-bid animate-pulse' : 'console-btn-yellow'
+                    className={`px-4 py-2 text-xs cursor-pointer ${
+                      state.checklist.canFinalize ? 'ms-btn-primary animate-pulse' : 'ms-btn-gold'
                     }`}
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" /> Finalize → Playing XI
@@ -591,29 +662,29 @@ export default function LiveAuction() {
                 </div>
               </div>
 
-              <div className="grid sm:grid-cols-3 gap-3 pt-3 border-t border-slate-700/70 text-xs text-slate-300">
+              <div className="grid sm:grid-cols-3 gap-3 pt-3 border-t border-white/10 text-xs text-[#91A0B3]">
                 <div className="flex items-center gap-2">
                   {state.checklist.allSlotsFilled ? (
-                    <CheckCircle2 className="w-4 h-4 text-[#22D3EE] shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#B8F36B] shrink-0" />
                   ) : (
-                    <AlertCircle className="w-4 h-4 text-[#FBBF24] shrink-0" />
+                    <AlertCircle className="w-4 h-4 text-[#E6BD70] shrink-0" />
                   )}
                   <span>
                     Squads Filled:{' '}
-                    <strong className="text-white">
-                      {state.teams.filter((t) => t.purchased_count === room.squad_size).length}/8 teams at {room.squad_size}
+                    <strong className="text-[#F4F7FC] font-num">
+                      {state.teams.filter((t) => t.purchased_count === room.squad_size).length}/8 teams
                     </strong>
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Users className="w-4 h-4 text-slate-400 shrink-0" />
-                  <span>Open Slots Remaining: <strong className="text-white">{state.checklist.totalSlotsRemaining}</strong></span>
+                  <Users className="w-4 h-4 shrink-0" />
+                  <span>Open Slots: <strong className="text-[#F4F7FC] font-num">{state.checklist.totalSlotsRemaining}</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Gavel className="w-4 h-4 text-slate-400 shrink-0" />
+                  <Gavel className="w-4 h-4 shrink-0" />
                   <span>
-                    Pending: <strong className="text-[#22D3EE]">{state.checklist.pendingCount}</strong> · Unsold:{' '}
-                    <strong className="text-white">{state.checklist.unsoldCount}</strong>
+                    Pending: <strong className="text-[#4DD6C8] font-num">{state.checklist.pendingCount}</strong> · Unsold:{' '}
+                    <strong className="text-[#F4F7FC] font-num">{state.checklist.unsoldCount}</strong>
                   </span>
                 </div>
               </div>
@@ -621,45 +692,55 @@ export default function LiveAuction() {
           )}
         </div>
 
+        {/* Right 4 Cols: 8 Franchise Budget Panels + Auction Queue */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="arena-panel rounded-lg p-4 space-y-3">
-            <h3 className="font-display text-2xl text-white uppercase tracking-wide">Franchise Purses</h3>
+          <div className="ms-surface rounded-2xl p-4 space-y-3">
+            <h3 className="font-display font-bold text-lg text-[#F4F7FC]">8 Franchise Budgets</h3>
             <div className="space-y-2">
               {state.teams.map((t) => {
                 const isLeading = currentLot?.current_bidder_team_id === t.id;
+                const pursePct = t.initial_purse > 0 ? Math.round((t.remaining_purse / t.initial_purse) * 100) : 0;
                 return (
                   <Link
                     key={t.id}
                     to={`/room/${roomId}/team/${t.id}`}
-                    className={`block rounded-md border p-2.5 transition-colors ${
+                    className={`block rounded-xl border p-3 transition-all ${
                       isLeading
-                        ? 'border-[#F59E0B] bg-[#F59E0B]/15 shadow-[0_0_15px_rgba(245,158,11,0.2)]'
-                        : 'border-slate-700 bg-[#07090F]/70 hover:border-[#22D3EE]'
+                        ? 'border-[#4DD6C8]/65 bg-[#4DD6C8]/12 ms-animate-leader-flash'
+                        : 'border-white/10 bg-[#080F1C]/70 hover:border-[#E6BD70]/45'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-2.5 h-2.5 rounded-sm shrink-0 border border-white/20" style={{ backgroundColor: t.color }} />
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ backgroundColor: t.color }} />
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-white truncate">
-                            {t.team_name}
+                          <div className="text-xs font-bold text-[#F4F7FC] truncate flex items-center gap-1.5">
+                            <span className="truncate">{t.team_name}</span>
                             {isLeading && (
-                              <span className="text-[10px] bg-[#F59E0B] text-[#07090F] px-1.5 py-0.5 rounded font-bold ml-1.5 uppercase">Leading</span>
+                              <span className="text-[10px] bg-[#4DD6C8] text-[#080F1C] px-1.5 py-0.5 rounded font-extrabold uppercase shrink-0">
+                                Leading
+                              </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-slate-400 truncate">
-                            {t.owner_display_name || 'Unclaimed'}
+                          <div className="text-[11px] text-[#91A0B3] truncate">
+                            {t.owner_display_name || 'Open'}
                           </div>
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <div className="font-mono text-xs font-bold text-[#FBBF24]">
+                        <div className="font-num text-xs font-extrabold text-[#E6BD70]">
                           {formatCr(t.remaining_purse)}
                         </div>
-                        <div className="text-[11px] text-slate-400 font-mono">
-                          {t.purchased_count}/{room.squad_size} ({t.remaining_slots} left)
+                        <div className="text-[11px] text-[#91A0B3] font-num">
+                          {t.purchased_count}/{room.squad_size}
                         </div>
                       </div>
+                    </div>
+                    <div className="mt-2 h-1 rounded-full bg-[#1B2A3D] overflow-hidden">
+                      <div
+                        style={{ width: `${pursePct}%` }}
+                        className="h-full bg-gradient-to-r from-[#E6BD70] to-[#B8F36B] rounded-full transition-all duration-300"
+                      />
                     </div>
                   </Link>
                 );
@@ -667,8 +748,8 @@ export default function LiveAuction() {
             </div>
           </div>
 
-          <div className="arena-panel rounded-lg p-4 space-y-3">
-            <div className="grid grid-cols-4 gap-1 p-1 rounded-md bg-[#07090F] border border-slate-700 text-[11px]">
+          <div className="ms-surface rounded-2xl p-4 space-y-3">
+            <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#080F1C] border border-white/10 text-[11px]">
               {[
                 ['bids', 'Bids'],
                 ['queue', `Queue (${pendingLots.length})`],
@@ -678,8 +759,8 @@ export default function LiveAuction() {
                 <button
                   key={k}
                   onClick={() => setRightTab(k)}
-                  className={`py-1.5 rounded font-bold cursor-pointer ${
-                    rightTab === k ? 'bg-[#F59E0B] text-[#07090F]' : 'text-slate-300 hover:text-white'
+                  className={`py-1.5 rounded-lg font-bold transition-colors cursor-pointer ${
+                    rightTab === k ? 'bg-[#1B2A3D] text-[#B8F36B]' : 'text-[#91A0B3] hover:text-[#F4F7FC]'
                   }`}
                 >
                   {label}
@@ -690,44 +771,44 @@ export default function LiveAuction() {
             <div className="max-h-64 overflow-y-auto space-y-1.5 text-xs">
               {rightTab === 'bids' &&
                 ((currentLot?.bids || []).length === 0 ? (
-                  <p className="text-slate-400 py-4 text-center">No bids on current lot yet.</p>
+                  <p className="text-[#91A0B3] py-6 text-center">No bids placed on this lot yet.</p>
                 ) : (
                   currentLot.bids.map((b) => (
                     <div
                       key={b.id}
-                      className="flex items-center justify-between px-2.5 py-2 rounded bg-[#07090F]/80 border border-slate-700"
+                      className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#080F1C]/80 border border-white/10"
                     >
-                      <span className="font-semibold text-white">{b.team_name}</span>
-                      <span className="font-mono font-bold text-[#FBBF24]">{formatCr(b.bid_amount)}</span>
+                      <span className="font-semibold text-[#F4F7FC]">{b.team_name}</span>
+                      <span className="font-num font-bold text-[#B8F36B]">{formatCr(b.bid_amount)}</span>
                     </div>
                   ))
                 ))}
 
               {rightTab === 'queue' &&
                 pendingLots.slice(0, 40).map((l) => (
-                  <div key={l.id} className="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#07090F]/80 border border-slate-800">
-                    <span className="text-white truncate">
-                      #{l.auction_order} {l.name} <span className="text-slate-400">({l.primary_role})</span>
+                  <div key={l.id} className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#080F1C]/80 border border-white/5">
+                    <span className="text-[#F4F7FC] truncate">
+                      #{l.auction_order} {l.name} <span className="text-[#91A0B3]">({l.primary_role})</span>
                     </span>
-                    <span className="font-mono text-[#22D3EE] shrink-0">{formatCr(l.base_price)}</span>
+                    <span className="font-num text-[#4DD6C8] shrink-0">{formatCr(l.base_price)}</span>
                   </div>
                 ))}
 
               {rightTab === 'sold' &&
                 soldLots.map((l) => (
-                  <div key={l.id} className="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#07090F]/80 border border-slate-800">
-                    <span className="text-white truncate">
-                      {l.name} → <span className="font-bold text-[#22D3EE]">{l.winning_team_short}</span>
+                  <div key={l.id} className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#080F1C]/80 border border-white/5">
+                    <span className="text-[#F4F7FC] truncate">
+                      {l.name} → <span className="font-bold text-[#4DD6C8]">{l.winning_team_short}</span>
                     </span>
-                    <span className="font-mono font-bold text-[#FBBF24] shrink-0">{formatCr(l.sold_price)}</span>
+                    <span className="font-num font-bold text-[#E6BD70] shrink-0">{formatCr(l.sold_price)}</span>
                   </div>
                 ))}
 
               {rightTab === 'unsold' &&
                 unsoldLots.map((l) => (
-                  <div key={l.id} className="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#07090F]/80 border border-slate-800">
-                    <span className="text-slate-300 truncate">{l.name}</span>
-                    <span className="text-slate-500 font-mono">{formatCr(l.base_price)}</span>
+                  <div key={l.id} className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#080F1C]/80 border border-white/5">
+                    <span className="text-[#91A0B3] truncate">{l.name}</span>
+                    <span className="text-[#91A0B3]/70 font-num">{formatCr(l.base_price)}</span>
                   </div>
                 ))}
             </div>
@@ -735,25 +816,26 @@ export default function LiveAuction() {
         </div>
       </div>
 
+      {/* Nominate Extra Players Modal */}
       {nominateModal && (
-        <div className="fixed inset-0 z-50 bg-[#07090F]/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="arena-panel-gold w-full max-w-lg rounded-lg p-5 space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#080F1C]/85 backdrop-blur-md flex items-center justify-center p-4 ms-animate-fade-in">
+          <div className="ms-card-gold w-full max-w-lg rounded-2xl p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-2xl text-[#FBBF24] uppercase tracking-wide">Nominate Additional Players</h3>
-              <button onClick={() => setNominateModal(false)} className="text-slate-400 hover:text-white cursor-pointer">
+              <h3 className="font-display font-extrabold text-xl text-[#E6BD70]">Nominate Extra Players</h3>
+              <button onClick={() => setNominateModal(false)} className="text-[#91A0B3] hover:text-white cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+              <Search className="w-4 h-4 text-[#91A0B3] absolute left-3.5 top-3" />
               <input
                 value={nomSearch}
                 onChange={(e) => setNomSearch(e.target.value)}
-                placeholder="Search master player vault..."
-                className="w-full pl-9 pr-3 py-2 rounded-md bg-[#07090F] border border-slate-700 text-xs text-white focus:outline-none focus:border-[#F59E0B]"
+                placeholder="Search player database..."
+                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#080F1C] border border-white/15 text-xs text-[#F4F7FC] focus:outline-none focus:border-[#B8F36B]"
               />
             </div>
-            <div className="max-h-64 overflow-y-auto divide-y divide-slate-800 rounded-md border border-slate-700 bg-[#07090F]/80">
+            <div className="max-h-64 overflow-y-auto divide-y divide-white/5 rounded-xl border border-white/10 bg-[#080F1C]/80">
               {nomCandidates.map((p) => {
                 const picked = nomSelected.includes(p.id);
                 const alreadyInPool = state.lots.some((l) => l.player_id === p.id);
@@ -766,17 +848,17 @@ export default function LiveAuction() {
                         prev.includes(p.id) ? prev.filter((id) => id !== p.id) : [...prev, p.id]
                       );
                     }}
-                    className={`px-3 py-2 flex items-center justify-between text-xs ${
-                      alreadyInPool ? 'opacity-40 cursor-not-allowed' : 'hover:bg-[#1E293B] cursor-pointer'
+                    className={`px-3.5 py-2.5 flex items-center justify-between text-xs ${
+                      alreadyInPool ? 'opacity-40 cursor-not-allowed' : 'hover:bg-[#1B2A3D]/60 cursor-pointer'
                     }`}
                   >
                     <div>
-                      <div className="text-white font-semibold">{p.name}</div>
-                      <div className="text-[11px] text-slate-400">
-                        {p.country} · {p.primary_role} · Rtg {p.calculated_rating ?? 'N/A'}
+                      <div className="text-[#F4F7FC] font-semibold">{p.name}</div>
+                      <div className="text-[11px] text-[#91A0B3]">
+                        {getCountryFlag(p.country)} {p.country} · {p.primary_role} · Rtg {p.calculated_rating ?? 'N/A'}
                       </div>
                     </div>
-                    <span className="text-[11px] text-[#FBBF24] font-bold font-mono">
+                    <span className="text-[11px] text-[#E6BD70] font-bold font-num">
                       {alreadyInPool ? 'In Pool' : picked ? 'Selected ✓' : formatCr(p.base_price)}
                     </span>
                   </div>
@@ -784,13 +866,13 @@ export default function LiveAuction() {
               })}
             </div>
             <div className="flex justify-end gap-2">
-              <button onClick={() => setNominateModal(false)} className="console-btn-grey px-4 py-2 text-xs cursor-pointer">
+              <button onClick={() => setNominateModal(false)} className="ms-btn-secondary px-4 py-2 text-xs cursor-pointer">
                 Cancel
               </button>
               <button
                 onClick={handleNominateSubmit}
                 disabled={nomSelected.length === 0 || busy}
-                className="console-btn-yellow px-4 py-2 text-xs cursor-pointer"
+                className="ms-btn-primary px-4 py-2 text-xs cursor-pointer"
               >
                 Add {nomSelected.length} Player(s)
               </button>
