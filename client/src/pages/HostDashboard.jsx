@@ -157,7 +157,7 @@ export default function HostDashboard() {
         <p className="text-[#4B5563] text-sm">Sign in to create and manage All-Time IPL Auction rooms.</p>
         <button
           onClick={() => navigate('/auth')}
-          className="console-btn-yellow px-5 py-2.5 bg-[#FFE600] text-[#111216] text-sm cursor-pointer"
+          className="console-btn-yellow px-5 py-2.5 bg-[#22D3EE] text-[#111216] text-sm cursor-pointer"
         >
           Sign In to Continue
         </button>
@@ -181,7 +181,7 @@ export default function HostDashboard() {
         </div>
       )}
       {notice && (
-        <div className="px-4 py-2.5 rounded-md bg-[#FFE600] border-2 border-[#111216] text-[#111216] text-sm font-bold">
+        <div className="px-4 py-2.5 rounded-md bg-[#22D3EE] border-2 border-[#111216] text-[#111216] text-sm font-bold">
           {notice}
         </div>
       )}
@@ -293,7 +293,7 @@ export default function HostDashboard() {
           <button
             type="submit"
             disabled={creating}
-            className="console-btn-yellow w-full py-2.5 bg-[#FFE600] text-[#111216] text-sm cursor-pointer"
+            className="console-btn-yellow w-full py-2.5 bg-[#22D3EE] text-[#111216] text-sm cursor-pointer"
           >
             {creating ? 'Creating Room...' : 'Create Room & Curate Pool'}
           </button>
@@ -311,14 +311,14 @@ export default function HostDashboard() {
                     key={r.id}
                     className={`rounded-md border-2 p-3.5 flex flex-wrap items-center justify-between gap-3 ${
                       selectedRoom?.room?.id === r.id
-                        ? 'border-[#991B1B] bg-[#FFE600]/20'
+                        ? 'border-[#991B1B] bg-[#22D3EE]/20'
                         : 'border-[#94A3B8] bg-[#E2E5EC]'
                     }`}
                   >
                     <div>
                       <div className="font-bold text-[#111216] text-sm">{r.name}</div>
                       <div className="text-xs text-[#374151]">
-                        Code: <span className="font-mono bg-[#111216] text-[#FFE600] px-1.5 py-0.5 rounded font-bold">{r.room_code}</span> ·{' '}
+                        Code: <span className="font-mono bg-[#111216] text-[#22D3EE] px-1.5 py-0.5 rounded font-bold">{r.room_code}</span> ·{' '}
                         {r.joined_teams}/8 Teams · {formatCr(r.purse)} ·{' '}
                         <span className="uppercase font-semibold">{r.status.replace('_', ' ')}</span>
                       </div>
@@ -339,7 +339,7 @@ export default function HostDashboard() {
                           else if (r.status === 'finished' || r.status === 'xi_locked') navigate(`/room/${r.id}/results`);
                           else navigate(`/room/${r.id}/lobby`);
                         }}
-                        className="console-btn-yellow px-3 py-1.5 bg-[#FFE600] text-[#111216] text-xs flex items-center gap-1 cursor-pointer"
+                        className="console-btn-yellow px-3 py-1.5 bg-[#22D3EE] text-[#111216] text-xs flex items-center gap-1 cursor-pointer"
                       >
                         Open <ArrowRight className="w-3.5 h-3.5" />
                       </button>
@@ -379,7 +379,7 @@ export default function HostDashboard() {
                   <button
                     onClick={handleSaveManualPool}
                     disabled={savingPool}
-                    className="console-btn-yellow px-3.5 py-1.5 bg-[#FFE600] text-[#111216] text-xs cursor-pointer"
+                    className="console-btn-yellow px-3.5 py-1.5 bg-[#22D3EE] text-[#111216] text-xs cursor-pointer"
                   >
                     Save Pool ({poolMap.size})
                   </button>
@@ -414,7 +414,7 @@ export default function HostDashboard() {
                           </div>
                           <span
                             className={`w-5 h-5 rounded flex items-center justify-center border ${
-                              inPool ? 'bg-[#FFE600] border-[#111216] text-[#111216]' : 'border-[#94A3B8]'
+                              inPool ? 'bg-[#22D3EE] border-[#111216] text-[#111216]' : 'border-[#94A3B8]'
                             }`}
                           >
                             {inPool && <Check className="w-3.5 h-3.5" />}

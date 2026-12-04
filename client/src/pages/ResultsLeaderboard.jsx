@@ -47,7 +47,7 @@ export default function ResultsLeaderboard() {
         <span className="font-mono font-bold text-[#111216]">{Number(val).toFixed(2)}</span>
       </div>
       <div className="h-2.5 rounded-sm bg-[#CBD2DC] border border-[#111216] overflow-hidden">
-        <div style={{ width: `${Math.min(100, Number(val))}%` }} className="h-full bg-[#FFE600]" />
+        <div style={{ width: `${Math.min(100, Number(val))}%` }} className="h-full bg-[#22D3EE]" />
       </div>
     </div>
   );
@@ -56,7 +56,7 @@ export default function ResultsLeaderboard() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <section className="comic-panel-accent rounded-lg bg-[#991B1B] p-6 md:p-8 flex flex-wrap items-center justify-between gap-6">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#FFE600] border border-[#111216] text-[#111216] text-xs font-bold uppercase tracking-wider">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#22D3EE] border border-[#111216] text-[#111216] text-xs font-bold uppercase tracking-wider">
             <Trophy className="w-3.5 h-3.5" />
             {isShared ? 'Shared Auction Champions!' : 'All-Time IPL Auction Champion!'}
           </div>
@@ -69,7 +69,7 @@ export default function ResultsLeaderboard() {
         </div>
         <div className="text-right">
           <div className="text-xs uppercase tracking-wider text-[#FECACA]">Championship Score</div>
-          <div className="font-mono text-4xl md:text-5xl font-bold text-[#FFE600] tabular-nums">
+          <div className="font-mono text-4xl md:text-5xl font-bold text-[#22D3EE] tabular-nums">
             {Number(champs[0]?.final_score || 0).toFixed(2)}
           </div>
           <div className="text-xs text-[#FECACA]">out of 100.00</div>
@@ -111,7 +111,7 @@ export default function ResultsLeaderboard() {
         </p>
         <div className="overflow-x-auto rounded-md border-2 border-[#991B1B]">
           <table className="w-full text-xs text-left">
-            <thead className="bg-[#991B1B] text-[#FFE600] uppercase border-b-2 border-[#111216]">
+            <thead className="bg-[#991B1B] text-[#22D3EE] uppercase border-b-2 border-[#111216]">
               <tr>
                 <th className="px-3 py-2.5">Rank</th>
                 <th className="px-3 py-2.5">Franchise</th>
@@ -129,7 +129,7 @@ export default function ResultsLeaderboard() {
                   key={r.team_id}
                   onClick={() => setSelectedTeamId(r.team_id)}
                   className={`cursor-pointer transition-colors ${
-                    inspectedTeam?.team_id === r.team_id ? 'bg-[#FFE600]/30' : 'hover:bg-[#EEF0F4]'
+                    inspectedTeam?.team_id === r.team_id ? 'bg-[#22D3EE]/30' : 'hover:bg-[#EEF0F4]'
                   }`}
                 >
                   <td className="px-3 py-3 font-mono text-sm font-bold text-[#991B1B]">#{r.rank}</td>
@@ -166,7 +166,7 @@ export default function ResultsLeaderboard() {
                 #{inspectedTeam.rank} {inspectedTeam.team_name}
               </h3>
             </div>
-            <div className="px-3 py-1 rounded bg-[#111216] font-mono text-2xl font-bold text-[#FFE600]">
+            <div className="px-3 py-1 rounded bg-[#111216] font-mono text-2xl font-bold text-[#22D3EE]">
               {inspectedTeam.final_score.toFixed(2)}
             </div>
           </div>
@@ -240,7 +240,7 @@ export default function ResultsLeaderboard() {
                       {p.team_name} · {p.primary_role}
                     </div>
                   </div>
-                  <div className="px-2 py-0.5 rounded bg-[#111216] font-mono text-sm font-bold text-[#FFE600]">{p.calculated_rating}</div>
+                  <div className="px-2 py-0.5 rounded bg-[#111216] font-mono text-sm font-bold text-[#22D3EE]">{p.calculated_rating}</div>
                 </div>
               ))}
             </div>

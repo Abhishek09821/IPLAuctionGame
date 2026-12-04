@@ -82,11 +82,11 @@ export default function AuthPage() {
               />
             </div>
             {error && <p className="text-xs text-[#991B1B] font-bold">{error}</p>}
-            {success && <p className="text-xs text-[#111216] bg-[#FFE600] px-2 py-1 rounded font-bold">{success}</p>}
+            {success && <p className="text-xs text-[#111216] bg-[#22D3EE] px-2 py-1 rounded font-bold">{success}</p>}
             <button
               type="submit"
               disabled={busy}
-              className="console-btn-yellow px-5 py-2 bg-[#FFE600] text-[#111216] text-sm cursor-pointer"
+              className="console-btn-yellow px-5 py-2 bg-[#22D3EE] text-[#111216] text-sm cursor-pointer"
             >
               {busy ? 'Saving...' : 'Save Profile'}
             </button>
@@ -184,7 +184,7 @@ export default function AuthPage() {
           <button
             type="submit"
             disabled={busy}
-            className="console-btn-yellow w-full py-2.5 bg-[#FFE600] text-[#111216] text-sm cursor-pointer"
+            className="console-btn-yellow w-full py-2.5 bg-[#22D3EE] text-[#111216] text-sm cursor-pointer"
           >
             {busy ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Register'}
           </button>
@@ -208,7 +208,7 @@ export default function AuthPage() {
                   setBusy(false);
                 }
               }}
-              className="px-3 py-2 rounded-md bg-[#E2E5EC] hover:bg-[#FFE600] border-2 border-[#111216] text-xs text-left cursor-pointer"
+              className="px-3 py-2 rounded-md bg-[#E2E5EC] hover:bg-[#22D3EE] border-2 border-[#111216] text-xs text-left cursor-pointer"
             >
               <div className="font-bold text-[#991B1B]">Demo Host</div>
               <div className="text-[#374151] truncate">auctioneer</div>
@@ -226,7 +226,7 @@ export default function AuthPage() {
                   setBusy(false);
                 }
               }}
-              className="px-3 py-2 rounded-md bg-[#E2E5EC] hover:bg-[#FFE600] border-2 border-[#111216] text-xs text-left cursor-pointer"
+              className="px-3 py-2 rounded-md bg-[#E2E5EC] hover:bg-[#22D3EE] border-2 border-[#111216] text-xs text-left cursor-pointer"
             >
               <div className="font-bold text-[#111216]">Demo Admin</div>
               <div className="text-[#374151] truncate">admin</div>

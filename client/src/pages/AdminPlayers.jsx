@@ -203,7 +203,7 @@ export default function AdminPlayers() {
                   image_url: '',
                 })
               }
-              className="console-btn-yellow px-3.5 py-2 bg-[#FFE600] text-[#111216] text-xs flex items-center gap-1.5 cursor-pointer"
+              className="console-btn-yellow px-3.5 py-2 bg-[#22D3EE] text-[#111216] text-xs flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" /> Add Player
             </button>
@@ -232,7 +232,7 @@ export default function AdminPlayers() {
       </div>
 
       {msg && (
-        <div className="px-4 py-2.5 rounded-md bg-[#FFE600] border-2 border-[#111216] text-[#111216] text-sm font-bold flex justify-between">
+        <div className="px-4 py-2.5 rounded-md bg-[#22D3EE] border-2 border-[#111216] text-[#111216] text-sm font-bold flex justify-between">
           <span>{msg}</span>
           <button onClick={() => setMsg('')} className="text-xs underline cursor-pointer">Dismiss</button>
         </div>
@@ -343,7 +343,7 @@ export default function AdminPlayers() {
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="inline-block px-1.5 py-0.5 rounded bg-[#111216] font-mono text-sm font-bold text-[#FFE600] tabular-nums">
+                    <div className="inline-block px-1.5 py-0.5 rounded bg-[#111216] font-mono text-sm font-bold text-[#22D3EE] tabular-nums">
                       {p.calculated_rating !== null ? Number(p.calculated_rating).toFixed(1) : 'N/A'}
                     </div>
                     <div className="text-[10px] text-[#4B5563] uppercase tracking-wider mt-0.5">Rating</div>
@@ -427,7 +427,7 @@ export default function AdminPlayers() {
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 rounded-md bg-[#E2E5EC] border-2 border-[#94A3B8] p-4">
               <div>
                 <div className="text-[10px] text-[#4B5563] uppercase font-semibold">Overall Rating</div>
-                <div className="inline-block mt-0.5 px-2 py-0.5 rounded bg-[#111216] font-mono text-xl font-bold text-[#FFE600]">
+                <div className="inline-block mt-0.5 px-2 py-0.5 rounded bg-[#111216] font-mono text-xl font-bold text-[#22D3EE]">
                   {selectedPlayer.calculated_rating ?? 'N/A'}
                 </div>
               </div>
@@ -463,7 +463,7 @@ export default function AdminPlayers() {
               </h3>
               <div className="overflow-x-auto rounded-md border-2 border-[#991B1B]">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-[#991B1B] text-[#FFE600] uppercase border-b-2 border-[#111216]">
+                  <thead className="bg-[#991B1B] text-[#22D3EE] uppercase border-b-2 border-[#111216]">
                     <tr>
                       <th className="px-3 py-2">Format</th>
                       <th className="px-3 py-2">Mat</th>
@@ -527,7 +527,7 @@ export default function AdminPlayers() {
                     setEditModal({ ...selectedPlayer });
                     setSelectedPlayer(null);
                   }}
-                  className="console-btn-yellow px-4 py-1.5 bg-[#FFE600] text-[#111216] text-xs flex items-center gap-1.5 cursor-pointer"
+                  className="console-btn-yellow px-4 py-1.5 bg-[#22D3EE] text-[#111216] text-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <Edit3 className="w-3.5 h-3.5" /> Edit Player Record
                 </button>
@@ -644,7 +644,7 @@ export default function AdminPlayers() {
               </button>
               <button
                 type="submit"
-                className="console-btn-yellow px-5 py-2 bg-[#FFE600] text-[#111216] text-xs cursor-pointer"
+                className="console-btn-yellow px-5 py-2 bg-[#22D3EE] text-[#111216] text-xs cursor-pointer"
               >
                 Save Player
               </button>
@@ -679,7 +679,7 @@ export default function AdminPlayers() {
               <button type="button" onClick={() => setCsvModal(false)} className="console-btn-grey px-4 py-2 text-xs">
                 Cancel
               </button>
-              <button type="submit" className="console-btn-yellow px-4 py-2 bg-[#FFE600] text-[#111216] text-xs cursor-pointer">
+              <button type="submit" className="console-btn-yellow px-4 py-2 bg-[#22D3EE] text-[#111216] text-xs cursor-pointer">
                 Upload & Import
               </button>
             </div>
@@ -743,7 +743,7 @@ export default function AdminPlayers() {
               <button type="button" onClick={() => setWeightsModal(null)} className="console-btn-grey px-4 py-2 text-xs">
                 Cancel
               </button>
-              <button type="submit" className="console-btn-yellow px-4 py-2 bg-[#FFE600] text-[#111216] text-xs cursor-pointer">
+              <button type="submit" className="console-btn-yellow px-4 py-2 bg-[#22D3EE] text-[#111216] text-xs cursor-pointer">
                 Save Weights
               </button>
             </div>

@@ -49,7 +49,7 @@ export default function LandingPage() {
       {/* Silver-Age Comic Hero (60% Silver + 30% Red + 10% Electric Yellow) */}
       <section className="comic-panel rounded-lg bg-[#EEF0F4] p-6 md:p-10 grid lg:grid-cols-12 gap-8 items-start border-t-8 border-t-[#B91C1C]">
         <div className="lg:col-span-7 space-y-5">
-          <div className="inline-block px-3 py-1 rounded bg-[#FFE600] text-[#111216] border-2 border-[#111216] shadow-[2px_2px_0px_#111216] text-xs font-bold uppercase tracking-wider">
+          <div className="inline-block px-3 py-1 rounded bg-[#22D3EE] text-[#111216] border-2 border-[#111216] shadow-[2px_2px_0px_#111216] text-xs font-bold uppercase tracking-wider">
             Issue #01 · 2000–Present Cricket Era
           </div>
           <h1 className="font-display text-5xl md:text-6xl text-[#111216] leading-[1.02]">
@@ -100,7 +100,7 @@ export default function LandingPage() {
               <button
                 type="submit"
                 disabled={joining || !roomCode.trim()}
-                className="console-circle-red w-18 h-18 shrink-0 text-[#FFE600] text-xs gap-0.5 cursor-pointer"
+                className="console-circle-red w-18 h-18 shrink-0 text-[#22D3EE] text-xs gap-0.5 cursor-pointer"
               >
                 <ArrowRight className="w-4 h-4" />
                 <span>{joining ? '...' : 'JOIN'}</span>
@@ -120,7 +120,7 @@ export default function LandingPage() {
             </div>
             <div>
               <div className="text-[11px] uppercase tracking-wider text-[#4B5563] font-semibold">Purse</div>
-              <div className="inline-block px-2 py-0.5 rounded bg-[#111216] font-display text-xl text-[#FFE600]">₹100 Cr</div>
+              <div className="inline-block px-2 py-0.5 rounded bg-[#111216] font-display text-xl text-[#22D3EE]">₹100 Cr</div>
             </div>
           </div>
         </div>
@@ -129,7 +129,7 @@ export default function LandingPage() {
       {/* 3-Panel Comic Strip */}
       <section className="grid md:grid-cols-3 gap-5">
         <div className="comic-panel rounded-lg bg-[#EEF0F4] p-5 space-y-2 border-t-4 border-t-[#B91C1C]">
-          <div className="inline-block px-2 py-0.5 rounded bg-[#991B1B] text-[#FFE600] font-mono text-xs font-bold">
+          <div className="inline-block px-2 py-0.5 rounded bg-[#991B1B] text-[#22D3EE] font-mono text-xs font-bold">
             PANEL 01
           </div>
           <h3 className="font-display text-2xl text-[#111216]">SERVER-AUTHORITATIVE BIDDING</h3>
@@ -138,7 +138,7 @@ export default function LandingPage() {
           </p>
         </div>
         <div className="comic-panel rounded-lg bg-[#EEF0F4] p-5 space-y-2 border-t-4 border-t-[#B91C1C]">
-          <div className="inline-block px-2 py-0.5 rounded bg-[#991B1B] text-[#FFE600] font-mono text-xs font-bold">
+          <div className="inline-block px-2 py-0.5 rounded bg-[#991B1B] text-[#22D3EE] font-mono text-xs font-bold">
             PANEL 02
           </div>
           <h3 className="font-display text-2xl text-[#111216]">1,150+ VERIFIED CRICKETERS</h3>
@@ -147,7 +147,7 @@ export default function LandingPage() {
           </p>
         </div>
         <div className="comic-panel rounded-lg bg-[#EEF0F4] p-5 space-y-2 border-t-4 border-t-[#B91C1C]">
-          <div className="inline-block px-2 py-0.5 rounded bg-[#991B1B] text-[#FFE600] font-mono text-xs font-bold">
+          <div className="inline-block px-2 py-0.5 rounded bg-[#991B1B] text-[#22D3EE] font-mono text-xs font-bold">
             PANEL 03
           </div>
           <h3 className="font-display text-2xl text-[#111216]">EXPLAINABLE RATING ENGINE</h3>
@@ -172,7 +172,7 @@ export default function LandingPage() {
                     <div className="font-bold text-[#111216] text-sm">{r.name}</div>
                     <div className="text-xs text-[#4B5563] font-mono">Code: {r.room_code}</div>
                   </div>
-                  <span className="text-[11px] px-2 py-0.5 rounded bg-[#991B1B] text-[#FFE600] uppercase font-mono font-bold">
+                  <span className="text-[11px] px-2 py-0.5 rounded bg-[#991B1B] text-[#22D3EE] uppercase font-mono font-bold">
                     {r.status.replace('_', ' ')}
                   </span>
                 </div>
@@ -207,7 +207,7 @@ export default function LandingPage() {
                       <div className="font-bold text-[#111216]">{r.name}</div>
                       <div className="text-xs text-[#4B5563]">Host: {r.host_username} · {r.room_code}</div>
                     </div>
-                    <span className="text-xs px-2.5 py-1 rounded bg-[#FFE600] border border-[#111216] text-[#111216] font-bold">
+                    <span className="text-xs px-2.5 py-1 rounded bg-[#22D3EE] border border-[#111216] text-[#111216] font-bold">
                       Champion: {champs.map((c) => c.team_name).join(' & ')}
                     </span>
                   </div>

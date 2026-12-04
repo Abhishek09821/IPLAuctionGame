@@ -143,7 +143,7 @@ export default function RoomLobby() {
           <div className="px-4 py-2 rounded-md bg-[#111216] border-2 border-[#991B1B] flex items-center gap-3">
             <div>
               <div className="text-[10px] uppercase text-[#CBD2DC]">Room Code</div>
-              <div className="font-mono text-xl font-bold tracking-widest text-[#FFE600]">{room.room_code}</div>
+              <div className="font-mono text-xl font-bold tracking-widest text-[#22D3EE]">{room.room_code}</div>
             </div>
             <button
               onClick={() => {
@@ -151,7 +151,7 @@ export default function RoomLobby() {
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1500);
               }}
-              className="p-2 rounded-md bg-[#2B2D35] border border-[#64748B] hover:border-[#FFE600] text-[#F8FAFC] cursor-pointer"
+              className="p-2 rounded-md bg-[#2B2D35] border border-[#64748B] hover:border-[#22D3EE] text-[#F8FAFC] cursor-pointer"
               title="Copy Room Code"
             >
               <Copy className="w-4 h-4" />
@@ -206,11 +206,11 @@ export default function RoomLobby() {
             >
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-[#991B1B] text-[#FFE600]">
+                  <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-[#991B1B] text-[#22D3EE]">
                     {t.short_name}
                   </span>
                   {t.is_ready ? (
-                    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-[#111216] text-[#FFE600] font-bold">
+                    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-[#111216] text-[#22D3EE] font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5" /> Ready
                     </span>
                   ) : t.owner_id ? (
@@ -238,7 +238,7 @@ export default function RoomLobby() {
                     className={`w-full py-2 text-xs cursor-pointer ${
                       t.is_ready
                         ? 'console-btn-grey text-[#111216]'
-                        : 'console-btn-yellow bg-[#FFE600] text-[#111216]'
+                        : 'console-btn-yellow bg-[#22D3EE] text-[#111216]'
                     }`}
                   >
                     {t.is_ready ? 'Ready ✓ (Click to Unready)' : 'Mark Ready'}
@@ -288,7 +288,7 @@ export default function RoomLobby() {
             <button
               onClick={handleStartAuction}
               disabled={busy || !checklist.allTeamsReady || checklist.poolCount < 1}
-              className="console-arcade-bid px-6 py-2.5 bg-[#FFE600] text-[#111216] text-sm flex items-center gap-2 cursor-pointer"
+              className="console-arcade-bid px-6 py-2.5 bg-[#22D3EE] text-[#111216] text-sm flex items-center gap-2 cursor-pointer"
             >
               <Play className="w-4 h-4" /> Start Live Auction
             </button>

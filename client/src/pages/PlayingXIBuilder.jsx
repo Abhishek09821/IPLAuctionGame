@@ -214,7 +214,7 @@ export default function PlayingXIBuilder() {
           <button
             onClick={handleHostLockAndCalculate}
             disabled={busy || !allSubmitted}
-            className="console-arcade-bid px-5 py-2.5 bg-[#FFE600] text-[#111216] text-sm flex items-center gap-2 cursor-pointer"
+            className="console-arcade-bid px-5 py-2.5 bg-[#22D3EE] text-[#111216] text-sm flex items-center gap-2 cursor-pointer"
           >
             <Lock className="w-4 h-4" /> Lock All XIs & Crown Champion
           </button>
@@ -227,7 +227,7 @@ export default function PlayingXIBuilder() {
         </div>
       )}
       {notice && (
-        <div className="px-4 py-2.5 rounded-md bg-[#FFE600] border-2 border-[#111216] text-[#111216] text-sm font-bold">
+        <div className="px-4 py-2.5 rounded-md bg-[#22D3EE] border-2 border-[#111216] text-[#111216] text-sm font-bold">
           {notice}
         </div>
       )}
@@ -241,7 +241,7 @@ export default function PlayingXIBuilder() {
             }`}
           >
             <div className={`font-bold truncate ${t.xi_submitted ? 'text-[#F8FAFC]' : 'text-[#111216]'}`}>{t.short_name}</div>
-            <div className={t.xi_submitted ? 'text-[#FFE600] text-[11px] font-bold' : 'text-[#4B5563] text-[11px]'}>
+            <div className={t.xi_submitted ? 'text-[#22D3EE] text-[11px] font-bold' : 'text-[#4B5563] text-[11px]'}>
               {t.xi_submitted ? 'Submitted ✓' : 'Pending'}
             </div>
           </div>
@@ -332,7 +332,7 @@ export default function PlayingXIBuilder() {
                       className="rounded-md border-2 border-[#94A3B8] bg-white p-2.5 flex flex-wrap items-center justify-between gap-2"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-6 h-6 rounded bg-[#991B1B] text-xs font-mono font-bold text-[#FFE600] flex items-center justify-center shrink-0">
+                        <span className="w-6 h-6 rounded bg-[#991B1B] text-xs font-mono font-bold text-[#22D3EE] flex items-center justify-center shrink-0">
                           {idx + 1}
                         </span>
                         <PlayerAvatar player={p} size="sm" />
@@ -355,7 +355,7 @@ export default function PlayingXIBuilder() {
                           onClick={() => setCaptainId(p.id)}
                           className={`px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1 cursor-pointer ${
                             captainId === p.id
-                              ? 'bg-[#FFE600] border border-[#111216] text-[#111216]'
+                              ? 'bg-[#22D3EE] border border-[#111216] text-[#111216]'
                               : 'bg-[#EEF0F4] border border-[#94A3B8] text-[#4B5563] hover:text-[#111216]'
                           }`}
                         >
@@ -366,7 +366,7 @@ export default function PlayingXIBuilder() {
                           onClick={() => setKeeperId(p.id)}
                           className={`px-2 py-1 rounded text-[11px] font-bold flex items-center gap-1 cursor-pointer ${
                             keeperId === p.id
-                              ? 'bg-[#FFE600] border border-[#111216] text-[#111216]'
+                              ? 'bg-[#22D3EE] border border-[#111216] text-[#111216]'
                               : 'bg-[#EEF0F4] border border-[#94A3B8] text-[#4B5563] hover:text-[#111216]'
                           }`}
                         >
@@ -421,7 +421,7 @@ export default function PlayingXIBuilder() {
               <button
                 onClick={handleSubmitXI}
                 disabled={busy || !validation.valid || teamData.team.xi_locked}
-                className="console-arcade-bid w-full py-2.5 bg-[#FFE600] text-[#111216] text-sm cursor-pointer"
+                className="console-arcade-bid w-full py-2.5 bg-[#22D3EE] text-[#111216] text-sm cursor-pointer"
               >
                 {teamData.team.xi_locked
                   ? 'Playing XI Locked'

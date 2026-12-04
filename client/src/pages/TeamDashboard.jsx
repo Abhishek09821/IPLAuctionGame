@@ -54,7 +54,7 @@ export default function TeamDashboard() {
           <div>
             <div className="flex items-center gap-2">
               <span className="w-3 h-3 rounded-sm border border-[#111216]" style={{ backgroundColor: team.color }} />
-              <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[#991B1B] text-[#FFE600]">{team.short_name}</span>
+              <span className="text-xs font-mono font-bold px-1.5 py-0.5 rounded bg-[#991B1B] text-[#22D3EE]">{team.short_name}</span>
               <h1 className="font-display text-4xl text-[#111216]">{team.team_name}</h1>
             </div>
             <p className="text-xs text-[#4B5563]">
@@ -111,7 +111,7 @@ export default function TeamDashboard() {
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="bg-[#991B1B] text-[#FFE600] border-b-2 border-[#111216] uppercase">
+              <thead className="bg-[#991B1B] text-[#22D3EE] border-b-2 border-[#111216] uppercase">
                 <tr>
                   <th className="py-2 px-3">Player</th>
                   <th className="py-2 px-3">Role</th>
@@ -159,7 +159,7 @@ export default function TeamDashboard() {
                 onClick={() => setRoleFilter(r)}
                 className={`px-3 py-1 rounded-md text-xs font-bold cursor-pointer ${
                   roleFilter === r
-                    ? 'bg-[#FFE600] text-[#111216] border-2 border-[#111216]'
+                    ? 'bg-[#22D3EE] text-[#111216] border-2 border-[#111216]'
                     : 'bg-white text-[#4B5563] border-2 border-[#94A3B8] hover:text-[#111216]'
                 }`}
               >
@@ -190,7 +190,7 @@ export default function TeamDashboard() {
                           {p.country} · {p.primary_role}
                         </div>
                         {inXI && (
-                          <span className="inline-block mt-1 text-[10px] px-1.5 py-0.5 rounded bg-[#FFE600] border border-[#111216] text-[#111216] font-bold">
+                          <span className="inline-block mt-1 text-[10px] px-1.5 py-0.5 rounded bg-[#22D3EE] border border-[#111216] text-[#111216] font-bold">
                             In Playing XI
                           </span>
                         )}
@@ -217,7 +217,7 @@ export default function TeamDashboard() {
                       onClick={() => toggleCompare(p.id)}
                       className={`px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ${
                         isComparing
-                          ? 'bg-[#FFE600] border border-[#111216] text-[#111216]'
+                          ? 'bg-[#22D3EE] border border-[#111216] text-[#111216]'
                           : 'bg-[#EEF0F4] border border-[#94A3B8] text-[#111216] hover:bg-[#991B1B] hover:text-white'
                       }`}
                     >
@@ -247,7 +247,7 @@ export default function TeamDashboard() {
             </div>
             <div className="overflow-x-auto rounded-md border-2 border-[#991B1B]">
               <table className="w-full text-xs text-left">
-                <thead className="bg-[#991B1B] text-[#FFE600] uppercase border-b-2 border-[#111216]">
+                <thead className="bg-[#991B1B] text-[#22D3EE] uppercase border-b-2 border-[#111216]">
                   <tr>
                     <th className="px-3 py-2">Format</th>
                     <th className="px-3 py-2">Mat</th>

@@ -26,7 +26,7 @@ export default function PlayerAvatar({ player, size = 'md' }) {
 
   return (
     <div
-      className={`${sizeClasses} rounded-md bg-[#991B1B] border-2 border-[#090A0C] shadow-[2px_2px_0px_#090A0C] text-[#FFE600] flex items-center justify-center font-display tracking-wider shrink-0 select-none`}
+      className={`${sizeClasses} rounded-md bg-[#991B1B] border-2 border-[#090A0C] shadow-[2px_2px_0px_#090A0C] text-[#22D3EE] flex items-center justify-center font-display tracking-wider shrink-0 select-none`}
     >
       <span>{getInitials(player?.name)}</span>
     </div>
