@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, GitCompare, X } from 'lucide-react';
 import { apiFetch, formatCr, formatNum } from '../api';
 import PlayerAvatar from '../components/PlayerAvatar';
-import { SkeletonBlock } from '../components/Skeleton';
+import { PageWicketSkeleton } from '../components/Skeleton';
 import { getCountryFlag, getRoleMeta } from '../utils/playerMeta';
 
 export default function TeamDashboard() {
@@ -25,9 +25,8 @@ export default function TeamDashboard() {
   if (error) return <div className="max-w-5xl mx-auto px-4 py-12 text-[#B91C1C] font-bold text-sm">{error}</div>;
   if (!data) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-5">
-        <SkeletonBlock className="h-20 rounded-2xl" />
-        <SkeletonBlock className="h-64 rounded-2xl" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <PageWicketSkeleton label="Loading franchise squad & budget..." cards={3} />
       </div>
     );
   }

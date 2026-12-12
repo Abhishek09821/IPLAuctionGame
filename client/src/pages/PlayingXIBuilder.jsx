@@ -17,7 +17,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import PlayerAvatar from '../components/PlayerAvatar';
 import RoomChat from '../components/RoomChat';
-import { SkeletonBlock } from '../components/Skeleton';
+import { PageWicketSkeleton } from '../components/Skeleton';
 import { getCountryFlag, getRoleMeta } from '../utils/playerMeta';
 
 function isOverseasCountry(country) {
@@ -87,7 +87,9 @@ export default function PlayingXIBuilder() {
     socket.on('auction:state', onState);
     return () => {
       socket.off('auction:state', onState);
-      socket.emit('room:leave', { roomId });
+      if (!window.location.pathname.includes(roomId)) {
+        socket.emit('room:leave', { roomId, force: true });
+      }
     };
   }, [roomId, user]);
 
@@ -255,9 +257,8 @@ export default function PlayingXIBuilder() {
 
   if (!roomState) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-        <SkeletonBlock className="h-24 rounded-2xl" />
-        <SkeletonBlock className="h-96 rounded-2xl" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <PageWicketSkeleton label="Preparing the Playing XI locker room..." cards={4} />
       </div>
     );
   }
@@ -276,7 +277,7 @@ export default function PlayingXIBuilder() {
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {teamData && !teamData.team.xi_locked && (
-            <button onClick={handleAutoPickXI} className="comic-btn-gold px-4 py-2.5 text-xs cursor-pointer">
+            <button onClick={handleAutoPickXI} className="comic-btn-bat px-4 py-2.5 text-xs cursor-pointer">
               <Wand2 className="w-4 h-4" /> Auto-Pick Best XI
             </button>
           )}
@@ -285,7 +286,7 @@ export default function PlayingXIBuilder() {
               onClick={handleHostLockAndCalculate}
               disabled={busy || !allSubmitted}
               className={`px-5 py-2.5 text-xs cursor-pointer ${
-                allSubmitted ? 'comic-btn-red animate-pulse' : 'comic-btn-white'
+                allSubmitted ? 'comic-btn-ball' : 'comic-btn-crease'
               }`}
             >
               <Lock className="w-4 h-4" /> Crown Champion

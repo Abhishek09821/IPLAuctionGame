@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Trophy, Award, Crown, Shield } from 'lucide-react';
 import { apiFetch, formatCr } from '../api';
-import { SkeletonBlock } from '../components/Skeleton';
+import { PageWicketSkeleton } from '../components/Skeleton';
 import { getCountryFlag } from '../utils/playerMeta';
 
 const CONFETTI_PIECES = Array.from({ length: 18 }, (_, i) => ({
@@ -31,9 +31,8 @@ export default function ResultsLeaderboard() {
   if (error) return <div className="max-w-6xl mx-auto px-4 py-12 text-[#B91C1C] font-bold text-sm">{error}</div>;
   if (!data) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-        <SkeletonBlock className="h-44 rounded-2xl" />
-        <SkeletonBlock className="h-72 rounded-2xl" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <PageWicketSkeleton label="Tallying championship trophy standings..." cards={3} />
       </div>
     );
   }

@@ -4,6 +4,8 @@ import { Gavel, Users, Trophy, Database, ArrowRight, Zap, Globe, PlusCircle } fr
 import { apiFetch, formatCr } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import WicketLoader from '../components/WicketLoader';
+import { SkeletonCard } from '../components/Skeleton';
 
 export default function LandingPage() {
   const { user, login } = useAuth();
@@ -12,13 +14,22 @@ export default function LandingPage() {
 
   const [roomCode, setRoomCode] = useState('');
   const [data, setData] = useState({ myRooms: [], openRooms: [], previousResults: [] });
+  const [loadingRooms, setLoadingRooms] = useState(true);
   const [joining, setJoining] = useState(false);
   const [startingSolo, setStartingSolo] = useState(false);
 
   useEffect(() => {
-    apiFetch('/api/rooms')
-      .then(setData)
-      .catch(() => {});
+    let active = true;
+    const minWait = new Promise((r) => setTimeout(r, 380));
+    Promise.all([apiFetch('/api/rooms').catch(() => ({ myRooms: [], openRooms: [], previousResults: [] })), minWait])
+      .then(([res]) => {
+        if (!active) return;
+        setData(res);
+        setLoadingRooms(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [user]);
 
   const handleJoinByCode = async (e) => {
@@ -39,7 +50,6 @@ export default function LandingPage() {
     }
   };
 
-  // One-click simple Solo vs Intelligent AI launch
   const handleQuickSoloVsAI = async () => {
     setStartingSolo(true);
     try {
@@ -73,7 +83,7 @@ export default function LandingPage() {
         method: 'POST',
         body: JSON.stringify({ displayName: currentUser?.username || 'Player 1' }),
       });
-      toast.success(`Room #${created.room.room_code} ready! Pick your team or hit Start.`);
+      toast.success(`Room #${created.room.room_code} ready! Click Start Auction to kick off.`);
       navigate(`/room/${created.room.id}/lobby`);
     } catch (err) {
       toast.error(err.message);
@@ -91,17 +101,31 @@ export default function LandingPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-8 comic-animate-in">
-      {/* Comic Cover Double-Panel Hero (50/30/10/10 Green Cricket Field Theme) */}
+      {/* Main Stadium-Backed Comic Hero + Direct Join Console */}
       <section className="grid lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left 7 Cols: Green Outfield Comic Cover */}
-        <div className="lg:col-span-7 comic-card-green comic-halftone p-6 sm:p-8 flex flex-col justify-between gap-6 relative overflow-hidden">
+        {/* Left 7 Cols: Green Cricket Field Hero with Australia Stadium Illustration Integrated in Background */}
+        <div className="lg:col-span-7 comic-card-green p-6 sm:p-8 flex flex-col justify-between gap-6 relative overflow-hidden">
+          <img
+            src="/assets/mcg-comic.webp"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none"
+          />
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(135deg, rgba(22,101,52,0.92) 0%, rgba(22,101,52,0.72) 55%, rgba(20,83,45,0.88) 100%)',
+            }}
+          />
+
           <div className="space-y-4 relative z-10">
             <div className="flex flex-wrap items-center gap-2">
               <span className="comic-burst bg-[#FACC15] text-[#111827] text-xs">
-                <Gavel className="w-3.5 h-3.5" /> COMIC CRICKET DRAFT
+                <Gavel className="w-3.5 h-3.5" /> COMIC CRICKET AUCTION
               </span>
               <span className="comic-burst bg-white text-[#111827] text-xs">
-                SOLO VS SMART AI OR 8-PLAYER MULTIPLAYER
+                1,150+ CRICKET LEGENDS
               </span>
             </div>
 
@@ -113,44 +137,42 @@ export default function LandingPage() {
             </h1>
 
             <p className="text-emerald-50 text-sm sm:text-base max-w-xl font-medium leading-relaxed">
-              Grab a franchise, manage your ₹100 Crore purse, outbid friends or intelligent AI
-              team bosses on real cricket legends, chat live in your room, and crown the strongest XI!
+              Step onto the pitch with a ₹100 Crore purse. Play solo against intelligent AI team
+              bosses or open a live multiplayer room with real-time chat and synchronized bidding!
             </p>
           </div>
 
-          {/* Dead-Simple Primary Play Actions */}
           <div className="relative z-10 space-y-4">
             <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={handleQuickSoloVsAI}
                 disabled={startingSolo}
-                className="comic-btn-red px-5 py-3.5 text-sm cursor-pointer"
+                className="comic-btn-ball px-5 py-3 text-sm cursor-pointer"
               >
                 <Zap className="w-4 h-4" />
-                {startingSolo ? 'Setting Up Pitch...' : 'Quick Play (11-Player vs AI)'}
+                {startingSolo ? 'Setting Up Pitch...' : 'Quick Play vs AI'}
               </button>
 
               <button
                 onClick={() => navigate(user ? '/host' : '/auth')}
-                className="comic-btn-gold px-5 py-3.5 text-sm cursor-pointer"
+                className="comic-btn-bat px-5 py-3 text-sm cursor-pointer"
               >
-                <PlusCircle className="w-4 h-4" /> Create Custom Room
+                <PlusCircle className="w-4 h-4" /> Create Room
               </button>
 
               <button
                 onClick={() => navigate('/players')}
-                className="comic-btn-white px-4 py-3.5 text-sm cursor-pointer"
+                className="comic-btn-crease px-4 py-3 text-sm cursor-pointer"
               >
                 <Database className="w-4 h-4 text-[#166534]" /> Player Database
               </button>
             </div>
 
-            {/* 3 Simple Rules Strip */}
-            <div className="grid grid-cols-3 gap-2.5 pt-2">
+            <div className="grid grid-cols-3 gap-2.5 pt-1">
               {[
-                ['1. Claim Team', 'Solo or invite friends in room chat'],
-                ['2. Win Bids', 'Smart AI fills any empty seats'],
-                ['3. Auto or Pick XI', 'Best 11 scored out of 100 pts'],
+                ['1. Pick Franchise', 'Join solo or with friends'],
+                ['2. Outbid Rivals', 'Real-time gavel & room chat'],
+                ['3. Crown Champion', 'Auto or custom Playing XI'],
               ].map(([title, sub]) => (
                 <div
                   key={title}
@@ -164,69 +186,59 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Right 5 Cols: AI-Generated Australia & England Comic Stadium Cards + Join Code */}
+        {/* Right 5 Cols: England Ground Backdrop + Join Code & Ground Specs */}
         <div className="lg:col-span-5 flex flex-col gap-5">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="comic-card overflow-hidden group">
-              <div className="relative h-36 sm:h-40 overflow-hidden bg-[#DCFCE7]">
-                <img
-                  src="/assets/mcg-comic.webp"
-                  alt="Comic illustration of Australian Melbourne-style green cricket stadium"
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#FACC15] border-2 border-[#111827] text-[10px] font-display font-bold text-[#111827]">
-                  🇦🇺 MELBOURNE
-                </span>
-              </div>
-              <div className="px-3 py-2 bg-[#F4FBF7] border-t-2 border-[#111827] text-xs font-display font-bold text-[#166534]">
-                Australian Mega Oval
-              </div>
-            </div>
-
-            <div className="comic-card overflow-hidden group">
-              <div className="relative h-36 sm:h-40 overflow-hidden bg-[#DCFCE7]">
-                <img
-                  src="/assets/lords-comic.webp"
-                  alt="Comic illustration of English Lord's-style green cricket ground"
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#FACC15] border-2 border-[#111827] text-[10px] font-display font-bold text-[#111827]">
-                  🏴󠁧󠁢󠁥󠁮󠁧󠁿 LONDON
-                </span>
-              </div>
-              <div className="px-3 py-2 bg-[#F4FBF7] border-t-2 border-[#111827] text-xs font-display font-bold text-[#166534]">
-                English Pavilion Ground
-              </div>
-            </div>
-          </div>
-
-          {/* Join by Room Code Box */}
-          <div className="comic-card-gold p-5 flex-1 flex flex-col justify-between gap-4">
-            <div>
-              <h2 className="font-comic text-2xl text-[#111827] flex items-center gap-2">
-                <Users className="w-5 h-5 text-[#B91C1C]" /> JOIN A FRIEND&apos;S ROOM
+          <div className="comic-card-gold relative overflow-hidden p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+            <img
+              src="/assets/lords-comic.webp"
+              alt=""
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover opacity-15 pointer-events-none"
+            />
+            <div className="relative z-10 space-y-1.5">
+              <span className="comic-burst bg-white text-[#111827] text-[11px]">
+                <Users className="w-3.5 h-3.5 text-[#B91C1C]" /> MULTIPLAYER ROOM ACCESS
+              </span>
+              <h2 className="font-comic text-3xl text-[#111827] pt-1">
+                JOIN BY ROOM CODE
               </h2>
-              <p className="text-xs text-[#374151] font-medium mt-0.5">
-                Enter a 6-character code to jump straight into the multiplayer lobby, chat &amp; live bidding.
+              <p className="text-xs text-[#374151] font-medium">
+                Got an invite code from your host? Enter it below to join the locker chat and claim your franchise.
               </p>
             </div>
-            <form onSubmit={handleJoinByCode} className="flex items-stretch gap-2.5">
+
+            <form onSubmit={handleJoinByCode} className="relative z-10 flex items-stretch gap-2.5">
               <input
                 type="text"
                 value={roomCode}
                 onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-                placeholder="ROOM CODE"
+                placeholder="ENTER CODE"
                 maxLength={10}
                 className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#111827] font-mono text-sm font-bold tracking-widest uppercase focus:outline-none focus:border-[#166534]"
               />
               <button
                 type="submit"
                 disabled={joining || !roomCode.trim()}
-                className="comic-btn-green px-5 py-2.5 text-xs shrink-0 cursor-pointer"
+                className="comic-btn-wickets px-5 py-2.5 text-xs shrink-0 cursor-pointer"
               >
                 {joining ? 'Joining...' : 'Join'} <ArrowRight className="w-4 h-4" />
               </button>
             </form>
+
+            <div className="relative z-10 grid grid-cols-3 gap-2 pt-3 border-t-2 border-[#111827]/15 text-center">
+              <div className="rounded-xl bg-white/90 border-2 border-[#111827] py-2">
+                <div className="text-[10px] font-bold text-[#4B5563]">TEAMS</div>
+                <div className="font-comic text-2xl text-[#166534]">8</div>
+              </div>
+              <div className="rounded-xl bg-white/90 border-2 border-[#111827] py-2">
+                <div className="text-[10px] font-bold text-[#4B5563]">PURSE</div>
+                <div className="font-comic text-2xl text-[#B91C1C]">₹100 Cr</div>
+              </div>
+              <div className="rounded-xl bg-white/90 border-2 border-[#111827] py-2">
+                <div className="text-[10px] font-bold text-[#4B5563]">XI FORMAT</div>
+                <div className="font-comic text-2xl text-[#111827]">11 / 16</div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -246,12 +258,23 @@ export default function LandingPage() {
           </button>
         </div>
 
-        {(data.openRooms || []).length === 0 ? (
+        {loadingRooms ? (
+          <div className="space-y-4">
+            <div className="comic-card p-3">
+              <WicketLoader label="Scouting live pitches..." compact />
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <SkeletonCard />
+              <SkeletonCard />
+              <SkeletonCard />
+            </div>
+          </div>
+        ) : (data.openRooms || []).length === 0 ? (
           <div className="comic-card p-6 flex flex-wrap items-center justify-between gap-4">
             <div className="text-sm font-medium text-[#374151]">
-              No open lobbies right now. Launch a <strong>Quick Play vs AI</strong> room or create a custom room!
+              No open lobbies right now. Start a <strong>Quick Play vs AI</strong> match or create a room for friends!
             </div>
-            <button onClick={handleQuickSoloVsAI} className="comic-btn-green px-4 py-2 text-xs cursor-pointer">
+            <button onClick={handleQuickSoloVsAI} className="comic-btn-wickets px-4 py-2 text-xs cursor-pointer">
               Launch Room Now
             </button>
           </div>
@@ -294,7 +317,7 @@ export default function LandingPage() {
       </section>
 
       {/* User's Ongoing / Past Rooms */}
-      {user && data.myRooms?.length > 0 && (
+      {user && !loadingRooms && data.myRooms?.length > 0 && (
         <section className="space-y-3">
           <h2 className="font-comic text-3xl text-[#166534]">YOUR ROOMS</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -323,7 +346,7 @@ export default function LandingPage() {
         </section>
       )}
 
-      {/* Hall of Fame with AI-Generated Trophy Art */}
+      {/* Hall of Fame */}
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <Trophy className="w-5 h-5 text-[#B91C1C]" />
@@ -340,7 +363,7 @@ export default function LandingPage() {
             <div className="space-y-1">
               <div className="font-display font-bold text-base text-[#111827]">No Champions Crowned Yet!</div>
               <p className="text-xs text-[#4B5563]">
-                Start a Quick Play room or invite friends, complete the auction, and claim the inaugural comic trophy.
+                Launch a Quick Play room or host friends, complete the auction, and claim the championship trophy.
               </p>
             </div>
           </div>

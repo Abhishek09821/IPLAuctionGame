@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import {
   Gavel,
@@ -20,7 +20,8 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import PlayerAvatar from '../components/PlayerAvatar';
 import RoomChat from '../components/RoomChat';
-import { SkeletonBlock } from '../components/Skeleton';
+import WicketLoader from '../components/WicketLoader';
+import { PageWicketSkeleton } from '../components/Skeleton';
 import { getCountryFlag, getRoleMeta, isLegendRating } from '../utils/playerMeta';
 
 export default function LiveAuction() {
@@ -37,6 +38,12 @@ export default function LiveAuction() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [rightTab, setRightTab] = useState('chat');
+  const rightTabRef = useRef(rightTab);
+  rightTabRef.current = rightTab;
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const clockOffsetRef = useRef(clockOffsetMs);
+  clockOffsetRef.current = clockOffsetMs;
   const [unreadChat, setUnreadChat] = useState(0);
   const [presence, setPresence] = useState({ viewerCount: 1, onlineUserIds: [] });
   const [nominateModal, setNominateModal] = useState(false);
@@ -83,7 +90,7 @@ export default function LiveAuction() {
       if (p?.roomId === roomId) setPresence(p);
     };
     const onChat = (msg) => {
-      if (msg?.room_id === roomId && rightTab !== 'chat') {
+      if (msg?.room_id === roomId && rightTabRef.current !== 'chat') {
         setUnreadChat((c) => c + 1);
       }
     };
@@ -96,14 +103,32 @@ export default function LiveAuction() {
     socket.on('room:chat_message', onChat);
     join();
 
+    // Lightweight sync watchdog: only polls if transitioning between auto-lots or timer expired
+    const syncWatchdog = setInterval(() => {
+      const s = stateRef.current;
+      if (!s?.room || s.room.status !== 'live') return;
+      const endsAt = s.room.lot_ends_at ? new Date(s.room.lot_ends_at).getTime() : 0;
+      const serverNow = Date.now() + clockOffsetRef.current;
+      const timerExpired = Boolean(s.currentLot && endsAt > 0 && serverNow - endsAt > 1500);
+      const waitingBetweenAutoLots = Boolean(
+        !s.currentLot && s.room.auto_advance && (s.checklist?.pendingCount || 0) > 0
+      );
+      if (timerExpired || waitingBetweenAutoLots || !socket.connected) {
+        apiFetch(`/api/rooms/${roomId}`).then(applyServerState).catch(() => {});
+      }
+    }, 2000);
+
     return () => {
+      clearInterval(syncWatchdog);
       socket.off('connect', join);
       socket.off('disconnect', onDisconnect);
       socket.off('auction:state', onState);
       socket.off('auction:lot_resolved', onResolved);
       socket.off('room:presence', onPresence);
       socket.off('room:chat_message', onChat);
-      socket.emit('room:leave', { roomId });
+      if (!window.location.pathname.includes(roomId)) {
+        socket.emit('room:leave', { roomId, force: true });
+      }
     };
   }, [roomId]);
 
@@ -172,6 +197,7 @@ export default function LiveAuction() {
     } catch (e) {
       setError(e.message);
       toast.error(e.message);
+      apiFetch(`/api/rooms/${roomId}`).then(applyServerState).catch(() => {});
     } finally {
       setBusy(false);
     }
@@ -213,6 +239,7 @@ export default function LiveAuction() {
     } catch (e) {
       setError(e.message);
       toast.error(e.message);
+      apiFetch(`/api/rooms/${roomId}`).then(applyServerState).catch(() => {});
     } finally {
       setBusy(false);
     }
@@ -228,12 +255,8 @@ export default function LiveAuction() {
 
   if (!state) {
     return (
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 space-y-5">
-        <SkeletonBlock className="h-16 w-full rounded-2xl" />
-        <div className="grid lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-8"><SkeletonBlock className="h-[460px] rounded-2xl" /></div>
-          <div className="lg:col-span-4"><SkeletonBlock className="h-[460px] rounded-2xl" /></div>
-        </div>
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6">
+        <PageWicketSkeleton label="Stepping onto the auction floor..." cards={3} />
       </div>
     );
   }
@@ -350,39 +373,58 @@ export default function LiveAuction() {
           {currentLot ? (
             <div
               key={currentLot.id}
-              className={`comic-animate-in overflow-hidden ${
+              className={`comic-animate-in relative overflow-hidden ${
                 currentLegend ? 'comic-card-gold' : 'comic-card'
-              } ${isUrgent ? 'ring-4 ring-[#B91C1C]/40' : ''}`}
+              }`}
             >
+              {/* Subtle Melbourne & Lord's Stadium Atmosphere Behind Stage */}
+              <img
+                src="/assets/lords-comic.webp"
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover opacity-[0.07] pointer-events-none select-none"
+              />
               {/* Illustrated Stadium Header Strip */}
-              <div className="relative h-14 bg-[#166534] border-b-2 border-[#111827] px-5 flex items-center justify-between overflow-hidden">
+              <div className="relative z-10 h-16 bg-[#166534] border-b-2 border-[#111827] px-5 flex items-center justify-between overflow-hidden">
                 <img
                   src="/assets/mcg-comic.webp"
                   alt=""
                   aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none"
+                  className="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none"
                 />
-                <span className="relative z-10 text-xs font-display font-bold uppercase text-white bg-[#111827]/75 px-3 py-1 rounded-full">
-                  Lot #{currentLot.auction_order} · Round {currentLot.round_number}
-                </span>
+                <div className="relative z-10 flex items-center gap-2">
+                  <span className="text-xs font-display font-bold uppercase text-white bg-[#111827]/85 px-3 py-1 rounded-full border border-[#FACC15]/50">
+                    Lot #{currentLot.auction_order} · Round {currentLot.round_number}
+                  </span>
+                  <span className="hidden sm:inline-block text-[11px] font-display font-bold uppercase text-[#FACC15] bg-[#111827]/75 px-2.5 py-1 rounded-full">
+                    {currentLot.auction_order % 2 === 1 ? 'Melbourne Arena' : 'London Pavilion'}
+                  </span>
+                </div>
                 <span
-                  className={`relative z-10 font-mono text-lg font-extrabold px-3 py-0.5 rounded-lg border-2 border-[#111827] ${
-                    isUrgent ? 'bg-[#B91C1C] text-[#FACC15] animate-pulse' : 'bg-[#FACC15] text-[#111827]'
+                  className={`relative z-10 font-mono text-lg font-extrabold px-3.5 py-0.5 rounded-lg border-2 border-[#111827] ${
+                    isUrgent ? 'bg-[#B91C1C] text-[#FACC15]' : 'bg-[#FACC15] text-[#111827]'
                   }`}
                 >
                   {room.status === 'paused' ? `PAUSED (${remainingSec}s)` : `${remainingSec}s`}
                 </span>
               </div>
 
-              <div className="p-5 sm:p-6 space-y-5">
-                {/* Countdown Bar */}
-                <div className="h-3 w-full rounded-full bg-[#DCFCE7] border-2 border-[#111827] overflow-hidden">
-                  <div
-                    style={{ width: `${timerPct}%` }}
-                    className={`h-full transition-all duration-200 ${
-                      isUrgent ? 'bg-[#B91C1C]' : 'bg-[#166534]'
-                    }`}
-                  />
+              <div className="relative z-10 p-5 sm:p-6 space-y-5">
+                {/* Cricket Pitch Countdown Bar */}
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[10px] font-display font-bold uppercase tracking-wider text-[#166534]">
+                    <span>Stumps Crease</span>
+                    <span>{isUrgent ? 'Final Over Call!' : 'Over Clock'}</span>
+                    <span>Boundary</span>
+                  </div>
+                  <div className="h-3.5 w-full rounded-full bg-[#DCFCE7] border-2 border-[#111827] overflow-hidden">
+                    <div
+                      style={{ width: `${timerPct}%` }}
+                      className={`h-full transition-all duration-200 ${
+                        isUrgent ? 'bg-[#B91C1C]' : 'bg-[#166534]'
+                      }`}
+                    />
+                  </div>
                 </div>
 
                 {/* Player Card & Bid Box */}
@@ -505,7 +547,7 @@ export default function LiveAuction() {
                       <button
                         onClick={() => placeBid(minNextBid)}
                         disabled={busy || !canBid}
-                        className="comic-btn-red px-6 py-2.5 text-sm cursor-pointer"
+                        className="comic-btn-ball px-6 py-2.5 text-sm cursor-pointer"
                       >
                         <Gavel className="w-4 h-4" />
                         {isHighestBidder ? 'Leading Bid ✓' : `Bid ${formatCr(minNextBid)}`}
@@ -513,7 +555,7 @@ export default function LiveAuction() {
                       <button
                         onClick={() => placeBid(minNextBid + Number(room.bid_increment))}
                         disabled={busy || !canBid || minNextBid + Number(room.bid_increment) > myTeam.max_bid_allowed}
-                        className="comic-btn-gold px-3.5 py-2.5 text-xs font-mono cursor-pointer"
+                        className="comic-btn-bat px-3.5 py-2.5 text-xs font-mono cursor-pointer"
                       >
                         +{formatCr(Number(room.bid_increment) * 2)}
                       </button>
@@ -531,7 +573,7 @@ export default function LiveAuction() {
                         <button
                           onClick={() => customBid && placeBid(Number(customBid))}
                           disabled={busy || !canBid || !customBid}
-                          className="comic-btn-green px-3 py-2 text-xs cursor-pointer"
+                          className="comic-btn-wickets px-3 py-2 text-xs cursor-pointer"
                         >
                           Go
                         </button>
@@ -540,7 +582,7 @@ export default function LiveAuction() {
                         <button
                           onClick={passLot}
                           disabled={busy || hasPassedLot}
-                          className="comic-btn-white px-3.5 py-2 text-xs cursor-pointer"
+                          className="comic-btn-crease px-3.5 py-2 text-xs cursor-pointer"
                         >
                           {hasPassedLot ? 'Passed ✓' : 'Pass'}
                         </button>
@@ -551,27 +593,41 @@ export default function LiveAuction() {
               </div>
             </div>
           ) : (
-            <div className="comic-card p-8 text-center space-y-4">
-              <Gavel className="w-10 h-10 text-[#166534] mx-auto" />
-              <h2 className="font-comic text-4xl text-[#111827]">
-                {state.checklist.pendingCount > 0 ? 'NEXT PLAYER READY' : 'AUCTION COMPLETE!'}
-              </h2>
-              <p className="text-sm text-[#4B5563] max-w-md mx-auto">
-                {state.checklist.pendingCount > 0
-                  ? `${state.checklist.pendingCount} players remaining in queue.`
-                  : state.checklist.canFinalize
-                    ? 'All 8 franchises have completed their squads. Head to Playing XI selection!'
-                    : `${state.checklist.totalSlotsRemaining} squad slots remain open. Re-auction unsold players or nominate extras.`}
-              </p>
-              {isHost && state.checklist.pendingCount > 0 && (
-                <button
-                  onClick={() => hostAction('next-lot')}
-                  disabled={busy}
-                  className="comic-btn-green px-6 py-3 text-sm inline-flex cursor-pointer"
-                >
-                  <SkipForward className="w-4 h-4" /> Introduce Next Player
-                </button>
-              )}
+            <div className="comic-card relative overflow-hidden p-8 text-center space-y-4">
+              <img
+                src="/assets/mcg-comic.webp"
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover opacity-[0.09] pointer-events-none select-none"
+              />
+              <div className="relative z-10 space-y-4">
+                {room.auto_advance && room.status === 'live' && state.checklist.pendingCount > 0 ? (
+                  <WicketLoader label="Next cricketer walking to the crease..." />
+                ) : (
+                  <>
+                    <Gavel className="w-10 h-10 text-[#166534] mx-auto" />
+                    <h2 className="font-comic text-4xl text-[#111827]">
+                      {state.checklist.pendingCount > 0 ? 'NEXT PLAYER READY' : 'AUCTION COMPLETE!'}
+                    </h2>
+                    <p className="text-sm text-[#4B5563] max-w-md mx-auto">
+                      {state.checklist.pendingCount > 0
+                        ? `${state.checklist.pendingCount} players remaining in queue.`
+                        : state.checklist.canFinalize
+                          ? 'All 8 franchises have completed their squads. Head to Playing XI selection!'
+                          : `${state.checklist.totalSlotsRemaining} squad slots remain open. Re-auction unsold players or nominate extras.`}
+                    </p>
+                    {isHost && state.checklist.pendingCount > 0 && (!room.auto_advance || room.status === 'paused') && (
+                      <button
+                        onClick={() => hostAction('next-lot')}
+                        disabled={busy}
+                        className="comic-btn-wickets px-6 py-3 text-sm inline-flex cursor-pointer"
+                      >
+                        <SkipForward className="w-4 h-4" /> Introduce Next Player
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
           )}
 
@@ -581,39 +637,39 @@ export default function LiveAuction() {
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <h3 className="font-comic text-2xl text-[#166534]">HOST CONTROLS</h3>
                 <div className="flex flex-wrap gap-2">
-                  {!currentLot && state.checklist.pendingCount > 0 && (
-                    <button onClick={() => hostAction('next-lot')} disabled={busy} className="comic-btn-green px-3.5 py-2 text-xs cursor-pointer">
+                  {!currentLot && state.checklist.pendingCount > 0 && !room.auto_advance && (
+                    <button onClick={() => hostAction('next-lot')} disabled={busy} className="comic-btn-wickets px-3.5 py-2 text-xs cursor-pointer">
                       <SkipForward className="w-3.5 h-3.5" /> Next Player
                     </button>
                   )}
                   {currentLot && (
-                    <button onClick={() => hostAction('resolve-lot')} disabled={busy} className="comic-btn-red px-3.5 py-2 text-xs cursor-pointer">
+                    <button onClick={() => hostAction('resolve-lot')} disabled={busy} className="comic-btn-ball px-3.5 py-2 text-xs cursor-pointer">
                       <Gavel className="w-3.5 h-3.5" /> Hammer Now
                     </button>
                   )}
                   {room.status === 'live' ? (
-                    <button onClick={() => hostAction('pause')} disabled={busy} className="comic-btn-white px-3.5 py-2 text-xs cursor-pointer">
+                    <button onClick={() => hostAction('pause')} disabled={busy} className="comic-btn-crease px-3.5 py-2 text-xs cursor-pointer">
                       <Pause className="w-3.5 h-3.5" /> Pause
                     </button>
                   ) : room.status === 'paused' ? (
-                    <button onClick={() => hostAction('resume')} disabled={busy} className="comic-btn-green px-3.5 py-2 text-xs cursor-pointer">
+                    <button onClick={() => hostAction('resume')} disabled={busy} className="comic-btn-wickets px-3.5 py-2 text-xs cursor-pointer">
                       <Play className="w-3.5 h-3.5" /> Resume
                     </button>
                   ) : null}
                   {!currentLot && state.checklist.unsoldCount > 0 && (
-                    <button onClick={() => hostAction('round2')} disabled={busy} className="comic-btn-white px-3.5 py-2 text-xs cursor-pointer">
+                    <button onClick={() => hostAction('round2')} disabled={busy} className="comic-btn-crease px-3.5 py-2 text-xs cursor-pointer">
                       <RefreshCw className="w-3.5 h-3.5" /> Unsold ({state.checklist.unsoldCount})
                     </button>
                   )}
                   {!currentLot && !state.checklist.allSlotsFilled && (
-                    <button onClick={() => setNominateModal(true)} className="comic-btn-white px-3.5 py-2 text-xs cursor-pointer">
+                    <button onClick={() => setNominateModal(true)} className="comic-btn-crease px-3.5 py-2 text-xs cursor-pointer">
                       <Plus className="w-3.5 h-3.5" /> Nominate
                     </button>
                   )}
                   <button
                     onClick={() => hostAction('auto-advance', { enabled: !room.auto_advance })}
                     disabled={busy}
-                    className={`px-3 py-2 text-xs cursor-pointer ${room.auto_advance ? 'comic-btn-gold' : 'comic-btn-white'}`}
+                    className={`px-3 py-2 text-xs cursor-pointer ${room.auto_advance ? 'comic-btn-bat' : 'comic-btn-crease'}`}
                   >
                     Auto-Next: {room.auto_advance ? 'ON' : 'OFF'}
                   </button>
@@ -621,7 +677,7 @@ export default function LiveAuction() {
                     onClick={() => hostAction('finalize')}
                     disabled={busy || !state.checklist.canFinalize}
                     className={`px-4 py-2 text-xs cursor-pointer ${
-                      state.checklist.canFinalize ? 'comic-btn-red animate-pulse' : 'comic-btn-gold'
+                      state.checklist.canFinalize ? 'comic-btn-ball' : 'comic-btn-bat'
                     }`}
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" /> Finalize → Playing XI

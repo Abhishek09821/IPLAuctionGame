@@ -36,3 +36,4 @@ export default function WicketLoader({ label = 'Preparing the pitch...', compact
     </div>
   );
 }
+

@@ -5,6 +5,7 @@ import { apiFetch, formatCr } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { getCountryFlag } from '../utils/playerMeta';
+import WicketLoader from '../components/WicketLoader';
 import { SkeletonBlock } from '../components/Skeleton';
 
 const PRESETS = {
@@ -369,7 +370,8 @@ export default function HostDashboard() {
           <div className="comic-card p-5 space-y-3">
             <h2 className="font-comic text-2xl text-[#111827]">YOUR ROOMS &amp; OPEN MULTIPLAYER LOBBIES</h2>
             {loadingRooms ? (
-              <div className="space-y-2.5">
+              <div className="space-y-3 py-2">
+                <WicketLoader compact label="Checking open cricket rooms..." />
                 <SkeletonBlock className="h-16 rounded-xl" />
                 <SkeletonBlock className="h-16 rounded-xl" />
               </div>

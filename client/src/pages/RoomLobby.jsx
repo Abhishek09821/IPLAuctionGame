@@ -6,7 +6,7 @@ import { getSocket } from '../socket';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import RoomChat from '../components/RoomChat';
-import { SkeletonBlock } from '../components/Skeleton';
+import { PageWicketSkeleton } from '../components/Skeleton';
 
 export default function RoomLobby() {
   const { roomId } = useParams();
@@ -64,7 +64,9 @@ export default function RoomLobby() {
       socket.off('auction:state', onState);
       socket.off('room:presence', onPresence);
       socket.off('connect', join);
-      socket.emit('room:leave', { roomId });
+      if (!window.location.pathname.includes(roomId)) {
+        socket.emit('room:leave', { roomId, force: true });
+      }
     };
   }, [roomId, navigate]);
 
@@ -155,19 +157,7 @@ export default function RoomLobby() {
   };
 
   if (!state) {
-    return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-        <SkeletonBlock className="h-32 w-full rounded-2xl" />
-        <div className="grid lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-8 grid sm:grid-cols-2 gap-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <SkeletonBlock key={i} className="h-36 rounded-2xl" />
-            ))}
-          </div>
-          <div className="lg:col-span-4"><SkeletonBlock className="h-72 rounded-2xl" /></div>
-        </div>
-      </div>
-    );
+    return <PageWicketSkeleton label="Setting up multiplayer locker room..." cards={8} />;
   }
 
   const { room, teams, checklist, messages = [] } = state;

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import {
   Search,
   Plus,
@@ -16,6 +16,7 @@ import { apiFetch, formatCr, formatNum } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import PlayerAvatar from '../components/PlayerAvatar';
+import WicketLoader from '../components/WicketLoader';
 import { SkeletonCard } from '../components/Skeleton';
 import { getCountryFlag, getRoleMeta, isLegendRating } from '../utils/playerMeta';
 
@@ -39,6 +40,7 @@ export default function AdminPlayers() {
   const [csvModal, setCsvModal] = useState(false);
   const [dupModal, setDupModal] = useState(null);
   const [weightsModal, setWeightsModal] = useState(null);
+  const gridTopRef = useRef(null);
 
   useEffect(() => {
     apiFetch('/api/players/filters').then(setFilters).catch(() => {});
@@ -56,7 +58,8 @@ export default function AdminPlayers() {
         status,
         sort,
       });
-      const res = await apiFetch(`/api/players?${params.toString()}`);
+      const minNaturalDelay = new Promise((r) => setTimeout(r, 450));
+      const [res] = await Promise.all([apiFetch(`/api/players?${params.toString()}`), minNaturalDelay]);
       setPlayers(res.players || []);
       setPagination(res.pagination || { page: 1, totalPages: 1, total: 0 });
     } catch (e) {
@@ -65,6 +68,11 @@ export default function AdminPlayers() {
       setLoading(false);
     }
   }, [page, search, country, role, status, sort]);
+
+  const changePage = (nextPage) => {
+    setPage(nextPage);
+    gridTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   useEffect(() => {
     const t = setTimeout(fetchPlayers, 180);
@@ -219,7 +227,7 @@ export default function AdminPlayers() {
       </div>
 
       {/* Filters */}
-      <div className="comic-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 p-4">
+      <div ref={gridTopRef} className="comic-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 p-4 scroll-mt-20">
         <div className="lg:col-span-2 relative">
           <Search className="w-4 h-4 text-[#4B5563] absolute left-3 top-2.5" />
           <input
@@ -291,10 +299,15 @@ export default function AdminPlayers() {
 
       {/* Player Cards */}
       {loading ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <SkeletonCard key={i} />
-          ))}
+        <div className="space-y-4">
+          <div className="comic-card p-4">
+            <WicketLoader label="Stepping onto the crease — loading players..." compact />
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <SkeletonCard key={i} />
+            ))}
+          </div>
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -366,18 +379,18 @@ export default function AdminPlayers() {
         </div>
         <div className="flex items-center gap-2.5">
           <button
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="comic-btn-white px-3.5 py-1.5 text-xs cursor-pointer"
+            disabled={page <= 1 || loading}
+            onClick={() => changePage(Math.max(1, page - 1))}
+            className="comic-btn-crease px-3.5 py-2 text-xs cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" /> Prev
           </button>
           <button
-            disabled={page >= pagination.totalPages}
-            onClick={() => setPage((p) => p + 1)}
-            className="comic-btn-white px-3.5 py-1.5 text-xs cursor-pointer"
+            disabled={page >= pagination.totalPages || loading}
+            onClick={() => changePage(page + 1)}
+            className="comic-btn-bat px-4 py-2 text-xs cursor-pointer"
           >
-            Next <ChevronRight className="w-4 h-4" />
+            Next Players <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       </div>
