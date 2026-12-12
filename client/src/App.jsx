@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import Navbar from './components/Navbar';
+import RouteWicketWindow from './components/RouteWicketWindow';
 import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
 import HostDashboard from './pages/HostDashboard';
@@ -40,6 +41,7 @@ export default function App() {
             </div>
 
             <Navbar />
+            <RouteWicketWindow />
             <main className="flex-1 relative z-10">
               <Routes>
                 <Route path="/" element={<LandingPage />} />
