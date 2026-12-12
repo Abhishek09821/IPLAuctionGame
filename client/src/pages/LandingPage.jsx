@@ -41,6 +41,7 @@ export default function LandingPage() {
       const r = res.room;
       if (r.status === 'live' || r.status === 'paused') navigate(`/room/${r.id}/auction`);
       else if (r.status === 'xi_selection') navigate(`/room/${r.id}/xi`);
+      else if (r.status === 'voting') navigate(`/room/${r.id}/vote`);
       else if (r.status === 'finished' || r.status === 'xi_locked') navigate(`/room/${r.id}/results`);
       else navigate(`/room/${r.id}/lobby`);
     } catch (err) {
@@ -50,41 +51,30 @@ export default function LandingPage() {
     }
   };
 
-  const handleQuickSoloVsAI = async () => {
+  const handleQuickPlay = async (mode = 'solo') => {
     setStartingSolo(true);
     try {
       let currentUser = user;
       if (!currentUser) {
+        // Sign into standard player demo account automatically for 1-click play
         await login('host@iplauction.local', 'Host@123');
         const me = await apiFetch('/api/auth/me');
         currentUser = me.user;
       }
-      const created = await apiFetch('/api/rooms', {
+      const created = await apiFetch('/api/rooms/quick-play', {
         method: 'POST',
         body: JSON.stringify({
-          name: `${currentUser?.username || 'Solo'}'s Quick XI Cup`,
-          purse: 100,
+          mode,
           squad_size: 11,
-          auction_player_limit: 64,
-          min_base_price: 0.25,
-          bid_timer_seconds: 12,
-          anti_snipe_seconds: 4,
-          bid_increment: 0.25,
-          enforce_overseas_limit: true,
-          max_overseas_xi: 4,
-          ai_fill: true,
         }),
       });
-      await apiFetch(`/api/rooms/${created.room.id}/pool`, {
-        method: 'POST',
-        body: JSON.stringify({ autoCurate: true, limit: 64 }),
-      });
-      await apiFetch(`/api/rooms/${created.room.id}/join`, {
-        method: 'POST',
-        body: JSON.stringify({ displayName: currentUser?.username || 'Player 1' }),
-      });
-      toast.success(`Room #${created.room.room_code} ready! Click Start Auction to kick off.`);
-      navigate(`/room/${created.room.id}/lobby`);
+      if (mode === 'solo') {
+        toast.success(`Solo Match #${created.room.room_code} is LIVE! Let the bidding begin.`);
+        navigate(`/room/${created.room.id}/auction`);
+      } else {
+        toast.success(`Friend Room #${created.room.room_code} created! Share this code with friends.`);
+        navigate(`/room/${created.room.id}/lobby`);
+      }
     } catch (err) {
       toast.error(err.message);
     } finally {
@@ -95,6 +85,7 @@ export default function LandingPage() {
   const getRoomLink = (r) => {
     if (r.status === 'live' || r.status === 'paused') return `/room/${r.id}/auction`;
     if (r.status === 'xi_selection') return `/room/${r.id}/xi`;
+    if (r.status === 'voting') return `/room/${r.id}/vote`;
     if (r.status === 'finished' || r.status === 'xi_locked') return `/room/${r.id}/results`;
     return `/room/${r.id}/lobby`;
   };
@@ -125,7 +116,7 @@ export default function LandingPage() {
                 <Gavel className="w-3.5 h-3.5" /> COMIC CRICKET AUCTION
               </span>
               <span className="comic-burst bg-white text-[#111827] text-xs">
-                1,150+ CRICKET LEGENDS
+                ~900 FAMOUS CRICKETERS &amp; LEGENDS
               </span>
             </div>
 
@@ -137,28 +128,38 @@ export default function LandingPage() {
             </h1>
 
             <p className="text-emerald-50 text-sm sm:text-base max-w-xl font-medium leading-relaxed">
-              Step onto the pitch with a ₹100 Crore purse. Play solo against intelligent AI team
-              bosses or open a live multiplayer room with real-time chat and synchronized bidding!
+              Step onto the pitch with a ₹100 Crore purse. Play solo vs intelligent AI or share a
+              room code with friends—draft Legends, vote on team units, and crown the champion!
             </p>
           </div>
 
           <div className="relative z-10 space-y-4">
             <div className="flex flex-wrap items-center gap-3">
               <button
-                onClick={handleQuickSoloVsAI}
+                onClick={() => handleQuickPlay('solo')}
                 disabled={startingSolo}
                 className="comic-btn-ball px-5 py-3 text-sm cursor-pointer"
               >
                 <Zap className="w-4 h-4" />
-                {startingSolo ? 'Setting Up Pitch...' : 'Quick Play vs AI'}
+                {startingSolo ? 'Setting Up Pitch...' : 'Play Solo vs AI'}
               </button>
 
               <button
-                onClick={() => navigate(user ? '/host' : '/auth')}
+                onClick={() => handleQuickPlay('friends')}
+                disabled={startingSolo}
                 className="comic-btn-bat px-5 py-3 text-sm cursor-pointer"
               >
-                <PlusCircle className="w-4 h-4" /> Create Room
+                <Users className="w-4 h-4" /> Play With Friends
               </button>
+
+              {user?.role === 'admin' && (
+                <button
+                  onClick={() => navigate('/host')}
+                  className="comic-btn-wickets px-4 py-3 text-sm cursor-pointer"
+                >
+                  <PlusCircle className="w-4 h-4" /> Host Console
+                </button>
+              )}
 
               <button
                 onClick={() => navigate('/players')}
@@ -251,10 +252,10 @@ export default function LandingPage() {
             <h2 className="font-comic text-3xl text-[#111827]">LIVE MULTIPLAYER ROOMS</h2>
           </div>
           <button
-            onClick={() => navigate(user ? '/host' : '/auth')}
+            onClick={() => (user?.role === 'admin' ? navigate('/host') : handleQuickPlay('friends'))}
             className="text-xs font-display font-bold text-[#B91C1C] hover:underline cursor-pointer uppercase"
           >
-            + Open New Room
+            {user?.role === 'admin' ? '+ Open Host Room' : '+ Play With Friends'}
           </button>
         </div>
 

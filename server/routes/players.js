@@ -136,6 +136,7 @@ router.get('/', async (req, res) => {
     const country = (req.query.country || '').trim();
     const role = (req.query.role || '').trim();
     const status = (req.query.status || '').trim();
+    const legend = (req.query.legend || '').trim();
     const sort = req.query.sort || 'rating_desc';
 
     const where = [];
@@ -159,6 +160,11 @@ router.get('/', async (req, res) => {
     if (status && status !== 'All') {
       params.push(status);
       where.push(`p.status = $${params.length}`);
+    }
+    if (legend === 'true' || legend === 'legends') {
+      where.push(`p.is_legend = TRUE`);
+    } else if (legend === 'false' || legend === 'stars') {
+      where.push(`p.is_legend = FALSE`);
     }
 
     const whereClause = where.length ? `WHERE ${where.join(' AND ')}` : '';

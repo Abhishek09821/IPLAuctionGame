@@ -9,9 +9,10 @@ export default function Navbar() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const isAdmin = user?.role === 'admin';
   const navItems = [
     { to: '/', label: 'Home & Rooms', icon: Home },
-    { to: '/host', label: 'Create Auction', icon: PlusCircle },
+    ...(isAdmin ? [{ to: '/host', label: 'Host Console', icon: PlusCircle }] : []),
     { to: '/players', label: 'Player Database', icon: Database },
   ];
 

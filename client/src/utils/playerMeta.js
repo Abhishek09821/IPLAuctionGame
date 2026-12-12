@@ -54,8 +54,17 @@ export function getCountryCode(country) {
   return COUNTRY_CODES[country] || (country ? country.slice(0, 3).toUpperCase() : 'INT');
 }
 
-export function isLegendRating(rating) {
-  return rating !== null && rating !== undefined && Number(rating) >= 75;
+export function isLegendPlayer(player) {
+  if (!player) return false;
+  if (typeof player === 'object') {
+    if (player.is_legend !== undefined && player.is_legend !== null) return Boolean(player.is_legend);
+    return player.calculated_rating !== null && Number(player.calculated_rating) >= 80;
+  }
+  return Number(player) >= 80;
+}
+
+export function isLegendRating(ratingOrPlayer) {
+  return isLegendPlayer(ratingOrPlayer);
 }
 
 export function getRoleMeta(role) {

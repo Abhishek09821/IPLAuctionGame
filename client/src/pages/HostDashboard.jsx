@@ -208,15 +208,24 @@ export default function HostDashboard() {
     else navigate(`/room/${r.id}/lobby`);
   };
 
-  if (!user) {
+  if (!user || user.role !== 'admin') {
     return (
       <div className="max-w-xl mx-auto px-4 py-16 text-center comic-animate-in">
         <div className="comic-card p-8 space-y-4">
-          <h1 className="font-comic text-4xl text-[#166534]">HOST &amp; PLAY ROOMS</h1>
-          <p className="text-[#4B5563] text-sm">Sign in (or pick the 1-click Demo Host) to launch a solo or multiplayer room.</p>
-          <button onClick={() => navigate('/auth')} className="comic-btn-red px-6 py-3 text-sm cursor-pointer">
-            Sign In to Continue
-          </button>
+          <h1 className="font-comic text-4xl text-[#166534]">HOST / ADMIN CONSOLE</h1>
+          <p className="text-[#4B5563] text-sm">
+            Custom Host room administration is restricted to the Admin Host account. As a player, you can launch Solo vs AI matches or Play With Friends directly from Home!
+          </p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <button onClick={() => navigate('/')} className="comic-btn-ball px-6 py-3 text-sm cursor-pointer">
+              Play Solo / Friends →
+            </button>
+            {!user && (
+              <button onClick={() => navigate('/auth')} className="comic-btn-crease px-5 py-3 text-sm cursor-pointer">
+                Admin Sign In
+              </button>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -231,11 +240,11 @@ export default function HostDashboard() {
             CREATE OR JOIN AN AUCTION ROOM
           </h1>
           <p className="text-xs sm:text-sm text-emerald-100">
-            Pick a simple Quick Blitz or full Mega Auction, invite friends via room code, or fill empty seats with Smart AI.
+            Configure custom rules, curate shuffled Legend decks, and manage multiplayer rooms.
           </p>
         </div>
-        <button onClick={() => navigate('/players')} className="comic-btn-white px-4 py-2.5 text-xs cursor-pointer">
-          View 1,150+ Player Vault
+        <button onClick={() => navigate('/players')} className="comic-btn-crease px-4 py-2.5 text-xs cursor-pointer">
+          View Famous Player Vault
         </button>
       </div>
 

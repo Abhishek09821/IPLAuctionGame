@@ -18,7 +18,7 @@ import { useToast } from '../context/ToastContext';
 import PlayerAvatar from '../components/PlayerAvatar';
 import WicketLoader from '../components/WicketLoader';
 import { SkeletonCard } from '../components/Skeleton';
-import { getCountryFlag, getRoleMeta, isLegendRating } from '../utils/playerMeta';
+import { getCountryFlag, getRoleMeta, isLegendPlayer } from '../utils/playerMeta';
 
 export default function AdminPlayers() {
   const { user } = useAuth();
@@ -31,6 +31,7 @@ export default function AdminPlayers() {
   const [country, setCountry] = useState('All');
   const [role, setRole] = useState('All');
   const [status, setStatus] = useState('All');
+  const [legendFilter, setLegendFilter] = useState('All');
   const [sort, setSort] = useState('rating_desc');
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -56,6 +57,7 @@ export default function AdminPlayers() {
         country,
         role,
         status,
+        legend: legendFilter,
         sort,
       });
       const minNaturalDelay = new Promise((r) => setTimeout(r, 450));
@@ -67,7 +69,7 @@ export default function AdminPlayers() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, country, role, status, sort]);
+  }, [page, search, country, role, status, legendFilter, sort]);
 
   const changePage = (nextPage) => {
     setPage(nextPage);
@@ -189,7 +191,7 @@ export default function AdminPlayers() {
           </p>
         </div>
 
-        {user && (
+        {user?.role === 'admin' && (
           <div className="relative z-10 flex flex-wrap items-center gap-2">
             <button
               onClick={() =>
@@ -207,27 +209,25 @@ export default function AdminPlayers() {
                   image_url: '',
                 })
               }
-              className="comic-btn-gold px-3.5 py-2 text-xs cursor-pointer"
+              className="comic-btn-bat px-3.5 py-2 text-xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" /> Add Player
             </button>
-            <button onClick={() => setCsvModal(true)} className="comic-btn-white px-3.5 py-2 text-xs cursor-pointer">
+            <button onClick={() => setCsvModal(true)} className="comic-btn-crease px-3.5 py-2 text-xs cursor-pointer">
               <Upload className="w-3.5 h-3.5 text-[#166534]" /> CSV Import
             </button>
-            <button onClick={openDuplicates} className="comic-btn-white px-3.5 py-2 text-xs cursor-pointer">
+            <button onClick={openDuplicates} className="comic-btn-crease px-3.5 py-2 text-xs cursor-pointer">
               <AlertTriangle className="w-3.5 h-3.5 text-[#B91C1C]" /> Duplicates
             </button>
-            {user.role === 'admin' && (
-              <button onClick={openWeights} className="comic-btn-white px-3.5 py-2 text-xs cursor-pointer">
-                <Sliders className="w-3.5 h-3.5 text-[#166534]" /> Weights
-              </button>
-            )}
+            <button onClick={openWeights} className="comic-btn-crease px-3.5 py-2 text-xs cursor-pointer">
+              <Sliders className="w-3.5 h-3.5 text-[#166534]" /> Weights
+            </button>
           </div>
         )}
       </div>
 
       {/* Filters */}
-      <div ref={gridTopRef} className="comic-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 p-4 scroll-mt-20">
+      <div ref={gridTopRef} className="comic-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 p-4 scroll-mt-20">
         <div className="lg:col-span-2 relative">
           <Search className="w-4 h-4 text-[#4B5563] absolute left-3 top-2.5" />
           <input
@@ -283,6 +283,18 @@ export default function AdminPlayers() {
           <option value="Retired">Retired</option>
         </select>
         <select
+          value={legendFilter}
+          onChange={(e) => {
+            setLegendFilter(e.target.value);
+            setPage(1);
+          }}
+          className="px-3 py-2 rounded-xl bg-white border-2 border-[#111827] text-sm font-semibold"
+        >
+          <option value="All">All Tiers</option>
+          <option value="legends">Legends Only ★</option>
+          <option value="stars">Stars &amp; Active</option>
+        </select>
+        <select
           value={sort}
           onChange={(e) => {
             setSort(e.target.value);
@@ -313,7 +325,7 @@ export default function AdminPlayers() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {players.map((p) => {
             const primaryStat = p.stats?.[0];
-            const legend = isLegendRating(p.calculated_rating);
+            const legend = isLegendPlayer(p);
             const rm = getRoleMeta(p.primary_role);
             return (
               <div
@@ -326,8 +338,12 @@ export default function AdminPlayers() {
                 <div className="flex items-start gap-3">
                   <PlayerAvatar player={p} size="md" />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1">
-                      {legend && <Crown className="w-3.5 h-3.5 text-[#B91C1C] shrink-0" />}
+                    <div className="flex items-center gap-1.5">
+                      {legend && (
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#B91C1C] text-[#FACC15] border border-[#111827] text-[9px] font-extrabold uppercase shrink-0">
+                          <Crown className="w-2.5 h-2.5" /> Legend
+                        </span>
+                      )}
                       <div className="font-display font-bold text-[#111827] text-sm truncate group-hover:text-[#166534]">
                         {p.name}
                       </div>
@@ -403,7 +419,14 @@ export default function AdminPlayers() {
               <div className="flex items-center gap-4">
                 <PlayerAvatar player={selectedPlayer} size="lg" />
                 <div>
-                  <div className="text-xs font-mono text-[#4B5563]">{selectedPlayer.external_id}</div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-mono text-[#4B5563]">{selectedPlayer.external_id}</span>
+                    {isLegendPlayer(selectedPlayer) && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#B91C1C] text-[#FACC15] border border-[#111827] text-[10px] font-extrabold uppercase">
+                        <Crown className="w-3 h-3" /> All-Time Legend
+                      </span>
+                    )}
+                  </div>
                   <h2 className="font-comic text-4xl text-[#166534]">{selectedPlayer.name}</h2>
                   <div className="text-sm font-semibold text-[#374151]">
                     {getCountryFlag(selectedPlayer.country)} {selectedPlayer.country} · {selectedPlayer.primary_role}
@@ -497,7 +520,7 @@ export default function AdminPlayers() {
               </table>
             </div>
 
-            {user && (
+            {user?.role === 'admin' && (
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t-2 border-[#111827]/15">
                 <label className="comic-btn-white px-3.5 py-2 text-xs cursor-pointer">
                   <ImageIcon className="w-3.5 h-3.5 text-[#166534]" /> Upload Player Photo

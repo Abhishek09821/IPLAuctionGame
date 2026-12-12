@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 import { Trophy, Award, Crown, Shield } from 'lucide-react';
 import { apiFetch, formatCr } from '../api';
 import { PageWicketSkeleton } from '../components/Skeleton';
-import { getCountryFlag } from '../utils/playerMeta';
+import { getCountryFlag, isLegendPlayer } from '../utils/playerMeta';
 
 const CONFETTI_PIECES = Array.from({ length: 18 }, (_, i) => ({
   id: i,
@@ -110,11 +110,70 @@ export default function ResultsLeaderboard() {
         </div>
 
         <div className="relative z-10 text-right bg-white text-[#111827] px-5 py-3 rounded-2xl border-2 border-[#111827] shadow-[4px_4px_0_#111827]">
-          <div className="text-[11px] uppercase font-bold text-[#4B5563]">Championship Score</div>
+          <div className="text-[11px] uppercase font-bold text-[#4B5563]">Grand Final Combined</div>
           <div className="font-mono text-4xl font-extrabold text-[#B91C1C]">
-            {Number(champs[0]?.final_score || 0).toFixed(2)}
+            {Number(champs[0]?.combined_score || champs[0]?.final_score || 0).toFixed(2)}
           </div>
-          <div className="text-[11px] font-bold text-[#166534]">out of 100.00</div>
+          <div className="text-[11px] font-bold text-[#166534]">
+            {champs[0]?.vote_count || 0} Votes ({Number(champs[0]?.vote_score || 0).toFixed(0)} pts) + {Number(champs[0]?.rating_avg || 0).toFixed(1)} XI Avg
+          </div>
+        </div>
+      </section>
+
+      {/* 3-Stage Tournament Playoff Bracket */}
+      <section className="grid md:grid-cols-3 gap-4">
+        <div className="comic-card p-4 space-y-2 border-t-4 border-t-[#166534]">
+          <div className="text-[11px] uppercase font-bold text-[#166534]">Stage 1 · Top 4 by Votes</div>
+          <div className="text-xs text-[#4B5563]">Highest peer-voted squads advance from Group of 8:</div>
+          <div className="space-y-1.5 pt-1">
+            {rankings
+              .filter((r) => ['champion', 'runner_up', 'semi_finalist'].includes(r.qualification_stage))
+              .sort((a, b) => (b.vote_count || 0) - (a.vote_count || 0))
+              .map((r) => (
+                <div key={`s1-${r.team_id}`} className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#DCFCE7] border border-[#111827]/30 text-xs">
+                  <span className="font-bold text-[#111827] truncate">{r.team_name}</span>
+                  <span className="font-mono font-bold text-[#166534] shrink-0">{r.vote_count} votes</span>
+                </div>
+              ))}
+          </div>
+        </div>
+
+        <div className="comic-card p-4 space-y-2 border-t-4 border-t-[#B91C1C]">
+          <div className="text-[11px] uppercase font-bold text-[#B91C1C]">Stage 2 · Top 2 by XI Rating</div>
+          <div className="text-xs text-[#4B5563]">From the Top 4, highest XI Avg Rating reach the Final:</div>
+          <div className="space-y-1.5 pt-1">
+            {rankings
+              .filter((r) => ['champion', 'runner_up'].includes(r.qualification_stage))
+              .sort((a, b) => (b.rating_avg || 0) - (a.rating_avg || 0))
+              .map((r) => (
+                <div key={`s2-${r.team_id}`} className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#FEE2E2] border border-[#111827]/30 text-xs">
+                  <span className="font-bold text-[#111827] truncate">{r.team_name}</span>
+                  <span className="font-mono font-bold text-[#B91C1C] shrink-0">Avg {Number(r.rating_avg || 0).toFixed(2)}</span>
+                </div>
+              ))}
+          </div>
+        </div>
+
+        <div className="comic-card-gold p-4 space-y-2">
+          <div className="text-[11px] uppercase font-bold text-[#111827]">Stage 3 · Final Verdict</div>
+          <div className="text-xs text-[#374151]">Grand Final combines Vote Score (votes × 3) + XI Avg Rating:</div>
+          <div className="space-y-1.5 pt-1">
+            {rankings
+              .filter((r) => ['champion', 'runner_up'].includes(r.qualification_stage))
+              .map((r) => (
+                <div
+                  key={`s3-${r.team_id}`}
+                  className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-[#111827] text-xs ${
+                    r.rank === 1 ? 'bg-[#B91C1C] text-[#FACC15]' : 'bg-white text-[#111827]'
+                  }`}
+                >
+                  <span className="font-bold truncate">
+                    {r.rank === 1 ? '🏆 ' : '🥈 '}{r.team_name}
+                  </span>
+                  <span className="font-mono font-extrabold shrink-0">{Number(r.combined_score || r.final_score).toFixed(2)}</span>
+                </div>
+              ))}
+          </div>
         </div>
       </section>
 
@@ -152,13 +211,12 @@ export default function ResultsLeaderboard() {
             <thead className="bg-[#166534] text-[#FACC15] uppercase border-b-2 border-[#111827]">
               <tr>
                 <th className="px-3 py-2.5">Rank</th>
+                <th className="px-3 py-2.5">Stage</th>
                 <th className="px-3 py-2.5">Franchise</th>
-                <th className="px-3 py-2.5">Bat (30%)</th>
-                <th className="px-3 py-2.5">Bowl (30%)</th>
-                <th className="px-3 py-2.5">AR (15%)</th>
-                <th className="px-3 py-2.5">WK (10%)</th>
-                <th className="px-3 py-2.5">Bal (15%)</th>
-                <th className="px-3 py-2.5 text-right">Final</th>
+                <th className="px-3 py-2.5">Votes</th>
+                <th className="px-3 py-2.5">Vote Pts</th>
+                <th className="px-3 py-2.5">XI Avg Rating</th>
+                <th className="px-3 py-2.5 text-right">Combined</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#111827]/15 bg-white">
@@ -171,6 +229,21 @@ export default function ResultsLeaderboard() {
                   }`}
                 >
                   <td className="px-3 py-3 font-mono text-sm font-extrabold text-[#B91C1C]">#{r.rank}</td>
+                  <td className="px-3 py-3 text-[11px] font-bold uppercase">
+                    <span
+                      className={`px-2 py-0.5 rounded border border-[#111827] ${
+                        r.qualification_stage === 'champion'
+                          ? 'bg-[#B91C1C] text-[#FACC15]'
+                          : r.qualification_stage === 'runner_up'
+                            ? 'bg-[#FEF08A] text-[#111827]'
+                            : r.qualification_stage === 'semi_finalist'
+                              ? 'bg-[#DCFCE7] text-[#166534]'
+                              : 'bg-[#F3F4F6] text-[#4B5563]'
+                      }`}
+                    >
+                      {(r.qualification_stage || 'group').replace('_', ' ')}
+                    </span>
+                  </td>
                   <td className="px-3 py-3">
                     <div className="flex items-center gap-2">
                       <span className="w-2.5 h-2.5 rounded-sm border border-[#111827]" style={{ backgroundColor: r.color }} />
@@ -180,13 +253,11 @@ export default function ResultsLeaderboard() {
                       </div>
                     </div>
                   </td>
-                  <td className="px-3 py-3 font-mono">{r.batting_score.toFixed(1)}</td>
-                  <td className="px-3 py-3 font-mono">{r.bowling_score.toFixed(1)}</td>
-                  <td className="px-3 py-3 font-mono">{r.allrounder_score.toFixed(1)}</td>
-                  <td className="px-3 py-3 font-mono">{r.wicketkeeping_score.toFixed(1)}</td>
-                  <td className="px-3 py-3 font-mono">{r.balance_score.toFixed(1)}</td>
+                  <td className="px-3 py-3 font-mono font-bold text-[#166534]">{r.vote_count ?? 0}</td>
+                  <td className="px-3 py-3 font-mono">{Number(r.vote_score || 0).toFixed(1)}</td>
+                  <td className="px-3 py-3 font-mono font-bold">{Number(r.rating_avg || 0).toFixed(2)}</td>
                   <td className="px-3 py-3 font-mono text-base font-extrabold text-[#166534] text-right">
-                    {r.final_score.toFixed(2)}
+                    {Number(r.combined_score || r.final_score).toFixed(2)}
                   </td>
                 </tr>
               ))}
@@ -231,6 +302,9 @@ export default function ResultsLeaderboard() {
                   <span className="font-mono text-[#B91C1C] font-bold">{p.batting_position}.</span>
                   <span>{getCountryFlag(p.country)}</span>
                   <span className="font-bold text-[#111827] truncate">{p.name}</span>
+                  {isLegendPlayer(p) && (
+                    <span className="px-1 py-0.5 rounded bg-[#B91C1C] text-[#FACC15] text-[9px] font-bold uppercase shrink-0">LEG</span>
+                  )}
                   {p.is_captain && <Crown className="w-3.5 h-3.5 text-[#B91C1C] shrink-0" />}
                   {p.is_wicketkeeper && <Shield className="w-3.5 h-3.5 text-[#166534] shrink-0" />}
                 </div>

@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS players (
   status VARCHAR(20) NOT NULL DEFAULT 'Active' CHECK (status IN ('Active', 'Retired')),
   image_url TEXT,
   base_price NUMERIC(6, 2) NOT NULL DEFAULT 0.50 CHECK (base_price >= 0.10),
+  is_legend BOOLEAN NOT NULL DEFAULT FALSE,
   calculated_rating NUMERIC(5, 2),
   rating_confidence NUMERIC(5, 2),
   rating_breakdown JSONB,
@@ -89,7 +90,8 @@ CREATE TABLE IF NOT EXISTS auction_rooms (
   name VARCHAR(140) NOT NULL,
   host_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   status VARCHAR(24) NOT NULL DEFAULT 'lobby'
-    CHECK (status IN ('lobby', 'live', 'paused', 'round1_done', 'completed', 'xi_selection', 'xi_locked', 'finished')),
+    CHECK (status IN ('lobby', 'live', 'paused', 'round1_done', 'completed', 'xi_selection', 'voting', 'xi_locked', 'finished')),
+  is_auto_room BOOLEAN NOT NULL DEFAULT FALSE,
   purse NUMERIC(6, 2) NOT NULL DEFAULT 100.00,
   squad_size INTEGER NOT NULL DEFAULT 16 CHECK (squad_size BETWEEN 11 AND 25),
   auction_player_limit INTEGER NOT NULL DEFAULT 150 CHECK (auction_player_limit BETWEEN 30 AND 300),
@@ -200,7 +202,7 @@ CREATE TABLE IF NOT EXISTS playing_xis (
 
 CREATE INDEX IF NOT EXISTS idx_xis_team ON playing_xis (team_id);
 
--- 11. Team Ratings (Leaderboard & Champion)
+-- 11. Team Ratings & Playoff Bracket (Leaderboard & Champion)
 CREATE TABLE IF NOT EXISTS team_ratings (
   id SERIAL PRIMARY KEY,
   room_id UUID NOT NULL REFERENCES auction_rooms(id) ON DELETE CASCADE,
@@ -210,7 +212,12 @@ CREATE TABLE IF NOT EXISTS team_ratings (
   allrounder_score NUMERIC(5, 2) NOT NULL,
   wicketkeeping_score NUMERIC(5, 2) NOT NULL,
   balance_score NUMERIC(5, 2) NOT NULL,
-  final_score NUMERIC(5, 2) NOT NULL,
+  final_score NUMERIC(6, 2) NOT NULL,
+  rating_avg NUMERIC(5, 2) NOT NULL DEFAULT 0,
+  vote_count INTEGER NOT NULL DEFAULT 0,
+  vote_score NUMERIC(6, 2) NOT NULL DEFAULT 0,
+  combined_score NUMERIC(6, 2) NOT NULL DEFAULT 0,
+  qualification_stage VARCHAR(32) NOT NULL DEFAULT 'group',
   rank INTEGER NOT NULL,
   is_shared_champion BOOLEAN NOT NULL DEFAULT FALSE,
   explanation JSONB NOT NULL,
@@ -218,6 +225,20 @@ CREATE TABLE IF NOT EXISTS team_ratings (
 );
 
 CREATE INDEX IF NOT EXISTS idx_team_ratings_room ON team_ratings (room_id, rank ASC);
+
+-- 11b. Category-by-Category Peer Voting (8 teams vote, self-voting forbidden)
+CREATE TABLE IF NOT EXISTS xi_votes (
+  id SERIAL PRIMARY KEY,
+  room_id UUID NOT NULL REFERENCES auction_rooms(id) ON DELETE CASCADE,
+  voter_team_id UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  category VARCHAR(32) NOT NULL CHECK (category IN ('opening_pair', 'middle_order', 'all_rounders', 'spinners', 'pace_attack')),
+  voted_team_id UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CHECK (voter_team_id <> voted_team_id),
+  UNIQUE (room_id, voter_team_id, category)
+);
+
+CREATE INDEX IF NOT EXISTS idx_xi_votes_room ON xi_votes (room_id, category);
 
 -- 12. Auction Events (Audit log)
 CREATE TABLE IF NOT EXISTS auction_events (
@@ -243,4 +264,17 @@ CREATE TABLE IF NOT EXISTS room_messages (
 );
 
 CREATE INDEX IF NOT EXISTS idx_room_messages_room ON room_messages (room_id, created_at DESC);
+
+-- Idempotent column & constraint migrations for existing databases
+ALTER TABLE players ADD COLUMN IF NOT EXISTS is_legend BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE auction_rooms ADD COLUMN IF NOT EXISTS is_auto_room BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE auction_rooms DROP CONSTRAINT IF EXISTS auction_rooms_status_check;
+ALTER TABLE auction_rooms ADD CONSTRAINT auction_rooms_status_check CHECK (status IN ('lobby', 'live', 'paused', 'round1_done', 'completed', 'xi_selection', 'voting', 'xi_locked', 'finished'));
+ALTER TABLE team_ratings ADD COLUMN IF NOT EXISTS rating_avg NUMERIC(5, 2) NOT NULL DEFAULT 0;
+ALTER TABLE team_ratings ADD COLUMN IF NOT EXISTS vote_count INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE team_ratings ADD COLUMN IF NOT EXISTS vote_score NUMERIC(6, 2) NOT NULL DEFAULT 0;
+ALTER TABLE team_ratings ADD COLUMN IF NOT EXISTS combined_score NUMERIC(6, 2) NOT NULL DEFAULT 0;
+ALTER TABLE team_ratings ADD COLUMN IF NOT EXISTS qualification_stage VARCHAR(32) NOT NULL DEFAULT 'group';
+ALTER TABLE team_ratings ALTER COLUMN final_score TYPE NUMERIC(6, 2);
+
 

@@ -24,13 +24,13 @@ export default function AuthPage() {
     setBusy(true);
     try {
       if (mode === 'login') {
-        await login(identifier, password);
+        const loggedUser = await login(identifier, password);
         toast.success('Signed in! Welcome to IPL Auction Game.');
-        navigate('/host');
+        navigate(loggedUser?.role === 'admin' ? '/host' : '/');
       } else {
         await register(username, email, password);
-        toast.success('Account created! Ready to draft.');
-        navigate('/host');
+        toast.success('Player account created! Ready to draft.');
+        navigate('/');
       }
     } catch (err) {
       setError(err.message);
@@ -202,8 +202,8 @@ export default function AuthPage() {
                 setBusy(true);
                 try {
                   await login('host@iplauction.local', 'Host@123');
-                  toast.success('Signed in as Demo Host');
-                  navigate('/host');
+                  toast.success('Signed in as Player');
+                  navigate('/');
                 } catch (err) {
                   setError(err.message);
                 } finally {
@@ -212,8 +212,8 @@ export default function AuthPage() {
               }}
               className="p-3 rounded-xl bg-[#FEF9C3] hover:bg-[#FACC15] border-2 border-[#111827] text-xs text-left cursor-pointer"
             >
-              <div className="font-display font-bold text-[#111827]">Demo Host</div>
-              <div className="text-[#4B5563] truncate">auctioneer</div>
+              <div className="font-display font-bold text-[#111827]">Demo Player</div>
+              <div className="text-[#4B5563] truncate">auctioneer · Play Rooms</div>
             </button>
             <button
               type="button"
@@ -221,8 +221,8 @@ export default function AuthPage() {
                 setBusy(true);
                 try {
                   await login('admin@iplauction.local', 'Admin@123');
-                  toast.success('Signed in as Demo Admin');
-                  navigate('/players');
+                  toast.success('Signed in as Host / Admin');
+                  navigate('/host');
                 } catch (err) {
                   setError(err.message);
                 } finally {
@@ -231,8 +231,8 @@ export default function AuthPage() {
               }}
               className="p-3 rounded-xl bg-[#DCFCE7] hover:bg-[#BBF7D0] border-2 border-[#111827] text-xs text-left cursor-pointer"
             >
-              <div className="font-display font-bold text-[#166534]">Demo Admin</div>
-              <div className="text-[#4B5563] truncate">admin</div>
+              <div className="font-display font-bold text-[#166534]">Host / Admin</div>
+              <div className="text-[#4B5563] truncate">admin · Full Host Control</div>
             </button>
           </div>
         </div>

@@ -54,6 +54,10 @@ export default function PlayingXIBuilder() {
   const loadRoom = async () => {
     const st = await apiFetch(`/api/rooms/${roomId}`);
     setRoomState(st);
+    if (st.room.status === 'voting') {
+      navigate(`/room/${roomId}/vote`, { replace: true });
+      return;
+    }
     if (st.room.status === 'finished' || st.room.status === 'xi_locked') {
       navigate(`/room/${roomId}/results`, { replace: true });
       return;
@@ -79,7 +83,9 @@ export default function PlayingXIBuilder() {
     const onState = (next) => {
       if (next?.room?.id !== roomId) return;
       setRoomState(next);
-      if (next.room.status === 'finished' || next.room.status === 'xi_locked') {
+      if (next.room.status === 'voting') {
+        navigate(`/room/${roomId}/vote`, { replace: true });
+      } else if (next.room.status === 'finished' || next.room.status === 'xi_locked') {
         navigate(`/room/${roomId}/results`, { replace: true });
       }
     };
@@ -227,12 +233,16 @@ export default function PlayingXIBuilder() {
         is_captain: p.id === captainId,
         is_wicketkeeper: p.id === keeperId,
       }));
-      await apiFetch(`/api/rooms/${roomId}/teams/${teamData.team.id}/xi`, {
+      const res = await apiFetch(`/api/rooms/${roomId}/teams/${teamData.team.id}/xi`, {
         method: 'PUT',
         body: JSON.stringify({ players }),
       });
-      toast.success('Playing XI submitted!');
-      await loadRoom();
+      toast.success(res.votingStarted ? 'All XIs ready! Opening Category Voting...' : 'Playing XI submitted!');
+      if (res.votingStarted) {
+        navigate(`/room/${roomId}/vote`);
+      } else {
+        await loadRoom();
+      }
     } catch (e) {
       setError(e.message);
       toast.error(e.message);
@@ -246,7 +256,7 @@ export default function PlayingXIBuilder() {
     setBusy(true);
     try {
       await apiFetch(`/api/rooms/${roomId}/lock-xis`, { method: 'POST' });
-      navigate(`/room/${roomId}/results`);
+      navigate(`/room/${roomId}/vote`);
     } catch (e) {
       setError(e.message);
       toast.error(e.message);
@@ -263,7 +273,7 @@ export default function PlayingXIBuilder() {
     );
   }
 
-  const isHost = Boolean(user && roomState.room.host_id === user.id);
+  const isHost = Boolean(user?.role === 'admin' && roomState.room.host_id === user.id);
   const allSubmitted = roomState.teams.every((t) => t.xi_submitted);
 
   return (
@@ -274,6 +284,9 @@ export default function PlayingXIBuilder() {
           <h1 className="font-comic text-4xl text-white mt-1.5" style={{ textShadow: '2px 2px 0 #111827' }}>
             {teamData ? `${teamData.team.team_name} — PICK PLAYING XI` : `${roomState.room.name} — PLAYING XI`}
           </h1>
+          <p className="text-xs text-emerald-100 mt-0.5">
+            Arrange Opening Pair (#1–2), Middle Order (#3–6), All-Rounders, Spinners &amp; Pace Attack. Once all 8 XIs submit, peer voting opens!
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           {teamData && !teamData.team.xi_locked && (
@@ -289,7 +302,7 @@ export default function PlayingXIBuilder() {
                 allSubmitted ? 'comic-btn-ball' : 'comic-btn-crease'
               }`}
             >
-              <Lock className="w-4 h-4" /> Crown Champion
+              <Lock className="w-4 h-4" /> Open Category Voting
             </button>
           )}
         </div>

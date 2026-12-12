@@ -35,6 +35,8 @@ export default function RoomLobby() {
           navigate(`/room/${roomId}/auction`, { replace: true });
         } else if (res.room.status === 'xi_selection') {
           navigate(`/room/${roomId}/xi`, { replace: true });
+        } else if (res.room.status === 'voting') {
+          navigate(`/room/${roomId}/vote`, { replace: true });
         } else if (res.room.status === 'finished' || res.room.status === 'xi_locked') {
           navigate(`/room/${roomId}/results`, { replace: true });
         }
@@ -161,11 +163,25 @@ export default function RoomLobby() {
   }
 
   const { room, teams, checklist, messages = [] } = state;
-  const isHost = user && room.host_id === user.id;
+  const isAdmin = user?.role === 'admin';
+  const isCreator = user && room.host_id === user.id;
   const myTeam = user ? teams.find((t) => t.owner_id === user.id) : null;
   const canLaunch =
     checklist.poolCount >= 1 &&
     (room.ai_fill ? checklist.allJoinedReady : checklist.allTeamsReady && checklist.humanJoinedCount === 8);
+
+  const handleQuitLobby = async () => {
+    setBusy(true);
+    try {
+      await apiFetch(`/api/rooms/${roomId}/quit`, { method: 'POST' });
+      toast.info('Left room cleanly');
+      navigate('/');
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-6 comic-animate-in">
@@ -179,7 +195,9 @@ export default function RoomLobby() {
         <div className="relative z-10 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="comic-burst bg-[#FACC15] text-[#111827] text-[11px]">MULTIPLAYER LOBBY</span>
-            <span className="text-xs font-bold text-emerald-100">Host: {room.host_username}</span>
+            {isAdmin && (
+              <span className="text-xs font-bold text-emerald-100">Host: {room.host_username}</span>
+            )}
           </div>
           <h1 className="font-comic text-4xl text-white" style={{ textShadow: '2px 2px 0 #111827' }}>
             {room.name}
@@ -187,7 +205,7 @@ export default function RoomLobby() {
           <div className="flex flex-wrap gap-3 text-xs text-emerald-50 font-semibold">
             <span>Purse: <strong className="text-[#FACC15] font-mono">{formatCr(room.purse)}</strong></span>
             <span>· Squad: <strong>{room.squad_size} Players</strong></span>
-            <span>· Pool: <strong>{checklist.poolCount} Lots</strong></span>
+            <span>· Pool: <strong>{checklist.poolCount} Lots ({checklist.legendCount || 0} Legends)</strong></span>
             <span>· Timer: <strong>{room.bid_timer_seconds}s</strong></span>
           </div>
         </div>
@@ -343,33 +361,48 @@ export default function RoomLobby() {
               </div>
             </div>
 
-            {isHost ? (
-              <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {myTeam && (
                 <button
-                  onClick={handleToggleAiMode}
+                  onClick={handleQuitLobby}
                   disabled={busy}
-                  className={`px-3.5 py-2 text-xs cursor-pointer ${
-                    room.ai_fill ? 'comic-btn-gold' : 'comic-btn-white'
-                  }`}
+                  className="comic-btn-crease px-3.5 py-2 text-xs cursor-pointer"
                 >
-                  <Bot className="w-3.5 h-3.5" /> AI Mode: {room.ai_fill ? 'ON' : 'OFF'}
+                  <LogOut className="w-3.5 h-3.5 text-[#B91C1C]" /> Quit Room
                 </button>
-                <button onClick={() => navigate('/host')} className="comic-btn-white px-3.5 py-2 text-xs cursor-pointer">
-                  <Settings className="w-3.5 h-3.5" /> Pool
-                </button>
+              )}
+
+              {isAdmin && (
+                <>
+                  <button
+                    onClick={handleToggleAiMode}
+                    disabled={busy}
+                    className={`px-3.5 py-2 text-xs cursor-pointer ${
+                      room.ai_fill ? 'comic-btn-bat' : 'comic-btn-crease'
+                    }`}
+                  >
+                    <Bot className="w-3.5 h-3.5" /> AI Mode: {room.ai_fill ? 'ON' : 'OFF'}
+                  </button>
+                  <button onClick={() => navigate('/host')} className="comic-btn-crease px-3.5 py-2 text-xs cursor-pointer">
+                    <Settings className="w-3.5 h-3.5" /> Pool
+                  </button>
+                </>
+              )}
+
+              {(isAdmin || (room.is_auto_room && isCreator)) ? (
                 <button
                   onClick={handleStartAuction}
                   disabled={busy || !canLaunch}
-                  className="comic-btn-red px-5 py-2.5 text-sm cursor-pointer"
+                  className="comic-btn-ball px-5 py-2.5 text-sm cursor-pointer"
                 >
-                  <Play className="w-4 h-4" /> Start Auction
+                  <Play className="w-4 h-4" /> Start Match
                 </button>
-              </div>
-            ) : (
-              <div className="text-xs font-bold text-[#166534]">
-                Waiting for host ({room.host_username}) to start...
-              </div>
-            )}
+              ) : (
+                <div className="text-xs font-bold text-[#166534]">
+                  Waiting for room starter to kick off...
+                </div>
+              )}
+            </div>
           </div>
         </div>
 

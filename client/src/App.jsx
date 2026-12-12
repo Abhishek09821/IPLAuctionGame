@@ -11,6 +11,7 @@ import RoomLobby from './pages/RoomLobby';
 import LiveAuction from './pages/LiveAuction';
 import TeamDashboard from './pages/TeamDashboard';
 import PlayingXIBuilder from './pages/PlayingXIBuilder';
+import VotingArena from './pages/VotingArena';
 import ResultsLeaderboard from './pages/ResultsLeaderboard';
 
 export default function App() {
@@ -49,6 +50,7 @@ export default function App() {
                 <Route path="/room/:roomId/auction" element={<LiveAuction />} />
                 <Route path="/room/:roomId/team/:teamId" element={<TeamDashboard />} />
                 <Route path="/room/:roomId/xi" element={<PlayingXIBuilder />} />
+                <Route path="/room/:roomId/vote" element={<VotingArena />} />
                 <Route path="/room/:roomId/results" element={<ResultsLeaderboard />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>

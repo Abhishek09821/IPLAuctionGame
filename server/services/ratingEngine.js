@@ -41,10 +41,10 @@ function weightedAverage(items) {
 
 const FORMAT_PRIORITY = {
   IPL: 1.0,
-  T20I: 0.92,
-  'Domestic T20': 0.85,
-  ODI: 0.72,
-  Career: 0.75,
+  T20I: 0.95,
+  Career: 0.96,
+  ODI: 0.90,
+  'Domestic T20': 0.80,
 };
 
 const FULL_MEMBER_COUNTRIES = new Set([
@@ -63,76 +63,90 @@ const FULL_MEMBER_COUNTRIES = new Set([
 ]);
 
 function getCompetitionTierFactor(format, country) {
+  if (format === 'Career') return FULL_MEMBER_COUNTRIES.has(country) ? 0.98 : 0.82;
   if (format === 'IPL') return 1.0;
-  if (format === 'Domestic T20') return 0.92;
-  if (format === 'T20I') return FULL_MEMBER_COUNTRIES.has(country) ? 0.95 : 0.74;
-  if (format === 'ODI') return FULL_MEMBER_COUNTRIES.has(country) ? 0.86 : 0.70;
+  if (format === 'Domestic T20') return 0.90;
+  if (format === 'T20I') return FULL_MEMBER_COUNTRIES.has(country) ? 0.96 : 0.72;
+  if (format === 'ODI') return FULL_MEMBER_COUNTRIES.has(country) ? 0.92 : 0.72;
   return 0.85;
+}
+
+function getRealFormatMatches(stat) {
+  const m = stat?.matches || 0;
+  const inn = stat?.innings || 0;
+  const overs = stat?.balls_bowled ? Math.ceil(stat.balls_bowled / 24) : 0;
+  const dismissals = ((stat?.catches || 0) + (stat?.stumpings || 0)) * 2;
+  const inferredActive = Math.max(inn, overs, dismissals);
+  if (inferredActive === 0) return 0;
+  // Prevents match-referee/umpire officiating counts from inflating career matches
+  return Math.min(m, Math.max(inferredActive, Math.round(inferredActive * 1.15) + 4));
 }
 
 function computeFormatBattingScore(stat, careerEnd) {
   if (!stat || !stat.innings || stat.runs === null || stat.runs === undefined) return null;
-  const isOdi = stat.format === 'ODI';
+  const isOdiOrCareer = stat.format === 'ODI' || stat.format === 'Career';
   // Era normalization for strike rate (pre-2015 T20/ODI scoring rates were lower)
-  const eraSrOffset = careerEnd && careerEnd <= 2014 ? -10 : 0;
+  const eraSrOffset = careerEnd && careerEnd <= 2014 ? -12 : 0;
 
-  const avgScore = normRange(stat.batting_average, isOdi ? 18 : 14, isOdi ? 54 : 46);
+  const avgScore = normRange(stat.batting_average, isOdiOrCareer ? 20 : 15, isOdiOrCareer ? 56 : 48);
   const srScore = normRange(
     stat.strike_rate,
-    (isOdi ? 70 : 105) + eraSrOffset,
-    (isOdi ? 108 : 165) + eraSrOffset
+    (isOdiOrCareer ? 68 : 105) + eraSrOffset,
+    (isOdiOrCareer ? 105 : 162) + eraSrOffset
   );
-  const volumeScore = clamp((Math.log10(Math.max(1, stat.runs) + 1) / Math.log10(5500)) * 100, 0, 100);
+  // True career volume curve (rewards multi-thousand career runs, not short 15-match streaks)
+  const volumeScore = clamp((Math.log10(Math.max(1, stat.runs) + 1) / Math.log10(14000)) * 100, 0, 100);
 
   let consistencyScore = null;
   if (stat.innings > 0 && stat.fifties !== null && stat.hundreds !== null) {
-    const milestoneRate = ((stat.fifties || 0) + (stat.hundreds || 0) * 1.6) / stat.innings;
-    consistencyScore = normRange(milestoneRate, 0.02, 0.35);
+    const milestoneRate = ((stat.fifties || 0) + (stat.hundreds || 0) * 1.8) / stat.innings;
+    consistencyScore = normRange(milestoneRate, 0.03, 0.36);
   }
 
   let boundaryScore = null;
   if (stat.runs > 0 && stat.fours !== null && stat.sixes !== null) {
     const boundaryPct = ((stat.fours * 4 + stat.sixes * 6) / stat.runs) * 100;
-    boundaryScore = normRange(boundaryPct, 32, 74);
+    boundaryScore = normRange(boundaryPct, 30, 72);
   }
 
   const raw = weightedAverage([
-    { value: avgScore, weight: 0.28 },
-    { value: srScore, weight: 0.28 },
-    { value: volumeScore, weight: 0.20 },
-    { value: consistencyScore, weight: 0.12 },
-    { value: boundaryScore, weight: 0.12 },
+    { value: avgScore, weight: 0.27 },
+    { value: srScore, weight: 0.22 },
+    { value: volumeScore, weight: 0.29 },
+    { value: consistencyScore, weight: 0.14 },
+    { value: boundaryScore, weight: 0.08 },
   ]);
 
   if (raw === null) return null;
-  // Sample-size damping for very small samples (< 10 innings)
-  const sampleFactor = Math.min(1, 0.6 + (stat.innings / 25) * 0.4);
+  // Overall career sample depth factor (scales up to 110 innings instead of capping at 25!)
+  const sampleFactor = Math.min(1, 0.50 + Math.pow(Math.min(1, stat.innings / 110), 0.72) * 0.50);
   return clamp(raw * sampleFactor, 0, 100);
 }
 
 function computeFormatBowlingScore(stat) {
   if (!stat || !stat.balls_bowled || stat.balls_bowled < 24) return null;
-  const isOdi = stat.format === 'ODI';
+  const isOdiOrCareer = stat.format === 'ODI' || stat.format === 'Career';
 
-  const avgScore = normRange(stat.bowling_average, isOdi ? 20 : 16, isOdi ? 46 : 38, true);
-  const econScore = normRange(stat.economy, isOdi ? 4.1 : 6.0, isOdi ? 6.4 : 9.8, true);
-  const srScore = normRange(stat.bowling_strike_rate, isOdi ? 24 : 13, isOdi ? 52 : 30, true);
-  const wktScore = clamp((Math.log10(Math.max(1, stat.wickets || 0) + 1) / Math.log10(170)) * 100, 0, 100);
+  const avgScore = normRange(stat.bowling_average, isOdiOrCareer ? 20 : 17, isOdiOrCareer ? 44 : 38, true);
+  const econScore = normRange(stat.economy, isOdiOrCareer ? 3.8 : 6.0, isOdiOrCareer ? 6.2 : 9.8, true);
+  const srScore = normRange(stat.bowling_strike_rate, isOdiOrCareer ? 24 : 13, isOdiOrCareer ? 52 : 30, true);
+  const wktScore = clamp((Math.log10(Math.max(1, stat.wickets || 0) + 1) / Math.log10(420)) * 100, 0, 100);
   const dotScore = stat.dot_ball_pct !== null && stat.dot_ball_pct !== undefined
-    ? normRange(stat.dot_ball_pct, isOdi ? 38 : 26, isOdi ? 62 : 48)
+    ? normRange(stat.dot_ball_pct, isOdiOrCareer ? 38 : 26, isOdiOrCareer ? 64 : 48)
     : null;
 
   const raw = weightedAverage([
-    { value: econScore, weight: 0.28 },
-    { value: avgScore, weight: 0.24 },
-    { value: srScore, weight: 0.20 },
-    { value: wktScore, weight: 0.16 },
-    { value: dotScore, weight: 0.12 },
+    { value: econScore, weight: 0.24 },
+    { value: avgScore, weight: 0.25 },
+    { value: srScore, weight: 0.18 },
+    { value: wktScore, weight: 0.24 },
+    { value: dotScore, weight: 0.09 },
   ]);
 
   if (raw === null) return null;
   const overs = stat.balls_bowled / 6;
-  const sampleFactor = Math.min(1, 0.58 + (overs / 50) * 0.42);
+  // Overall career bowling sample depth factor (scales up to 300 overs)
+  const sampleFactor = Math.min(1, 0.50 + Math.pow(Math.min(1, overs / 300), 0.72) * 0.50);
   return clamp(raw * sampleFactor, 0, 100);
 }
 
@@ -167,12 +181,14 @@ function calculatePlayerRating(player, stats = []) {
   const formatsUsed = [];
 
   for (const s of stats) {
-    const m = s.matches || 0;
+    const m = getRealFormatMatches(s);
+    if (m === 0) continue;
     totalMatches += m;
-    if (s.format !== 'ODI') t20Matches += m;
+    if (s.format !== 'ODI' && s.format !== 'Career') t20Matches += m;
     const fmtWeight = FORMAT_PRIORITY[s.format] || 0.7;
     const tierFactor = getCompetitionTierFactor(s.format, player.country);
-    const matchWeight = Math.min(1.5, Math.sqrt(Math.max(1, m)) / 6);
+    // Career depth weight rewards proven multi-season volume up to 300+ matches per format
+    const matchWeight = Math.min(2.2, Math.sqrt(Math.max(1, m)) / 7);
     const w = fmtWeight * matchWeight;
 
     const bScore = computeFormatBattingScore(s, player.career_end);
@@ -193,7 +209,7 @@ function calculatePlayerRating(player, stats = []) {
 
   let allrounderScore = null;
   if (battingScore !== null && bowlingScore !== null) {
-    const balanceBonus = Math.min(battingScore, bowlingScore) * 0.2;
+    const balanceBonus = Math.min(battingScore, bowlingScore) * 0.22;
     allrounderScore = clamp(battingScore * 0.45 + bowlingScore * 0.45 + balanceBonus, 0, 100);
   }
 
@@ -214,7 +230,19 @@ function calculatePlayerRating(player, stats = []) {
   } else if (role === 'Fast Bowler' || role === 'Spin Bowler' || role === 'Bowler') {
     overall = bowlingScore ?? (battingScore !== null ? battingScore * 0.5 : null);
   } else if (role === 'All-Rounder') {
-    overall = allrounderScore ?? battingScore ?? bowlingScore;
+    const batCap = battingScore !== null ? battingScore * 0.96 : 0;
+    const bowlCap = bowlingScore !== null ? bowlingScore * 0.96 : 0;
+    overall = Math.max(allrounderScore ?? 0, batCap, bowlCap) || null;
+  }
+
+  // Overall Career Longevity & Stature Adjustment (rewards career performance over short hot streaks)
+  if (overall !== null) {
+    const careerDepth = Math.min(1, totalMatches / 320);
+    const multiFormatBonus = formatsUsed.length >= 3 ? 4.5 : formatsUsed.length === 2 ? 2.5 : 0;
+    const longevityAdjustment = careerDepth * 8.0 + multiFormatBonus;
+    // Short-career damping for < 45 total matches so hot 15-match rookies don't outrank proven legends
+    const shortCareerDamping = totalMatches < 45 ? 0.80 + (totalMatches / 45) * 0.20 : 1.0;
+    overall = clamp(overall * shortCareerDamping + longevityAdjustment, 0, 99);
   }
 
   // Confidence indicator (0-100)

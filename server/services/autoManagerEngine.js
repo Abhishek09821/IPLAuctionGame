@@ -146,7 +146,7 @@ async function assignOpenFranchiseManagers(client, roomId) {
   let pIdx = 0;
 
   for (const t of teams) {
-    if (t.owner_id) continue;
+    if (t.owner_id || t.is_auto) continue;
     let persona = null;
     while (pIdx < shuffledPersonas.length) {
       const candidate = shuffledPersonas[pIdx++];
@@ -535,7 +535,7 @@ async function maybeFastForwardIfDone(room, currentLot, teams, hasScheduledAutoB
   });
 
   if (humanTeamsStillInPlay.length === 0) {
-    const shortenedEnd = new Date(Date.now() + 2100);
+    const shortenedEnd = new Date(Date.now() + 900);
     await engineHooks.shortenLotTimer(room.id, currentLot.id, shortenedEnd);
   }
 }
@@ -589,15 +589,22 @@ function onLotResolved(roomId) {
     try {
       const state = await engineHooks.getFullRoomState(roomId);
       if (!state) return;
-      if (state.room.status !== 'live' || !state.room.auto_advance) return;
+      if (state.room.status !== 'live') return;
       if (state.currentLot) return;
-      if (state.checklist.allSlotsFilled) return;
+      // Auto-advance straight into Playing XI selection once all squads fill in auto-managed rooms
+      if (state.checklist.allSlotsFilled) {
+        if (state.room.is_auto_room && engineHooks.finalizeAuctionSystem) {
+          await engineHooks.finalizeAuctionSystem(roomId);
+        }
+        return;
+      }
+      if (!state.room.auto_advance) return;
       if (state.checklist.pendingCount <= 0) return;
       await engineHooks.introduceNextLot(roomId, null, { systemAdvance: true });
     } catch (err) {
       console.error(`Auto-advance error for room ${roomId}:`, err);
     }
-  }, 2300);
+  }, 1900);
 }
 
 /**
@@ -798,6 +805,103 @@ async function submitAutoPlayingXIs(roomId) {
   });
 }
 
+/**
+ * Computes objective category strength scores (opening_pair, middle_order, all_rounders, spinners, pace_attack)
+ * for any franchise's 11-player Playing XI so AI managers vote intelligently and humans can inspect stats.
+ */
+function scoreXIUnitCategories(xiRows) {
+  const byPos = (p) => Number(p.batting_position || 99);
+  const ratingOf = (p) => Number(p.calculated_rating ?? 48);
+  const batScoreOf = (p) => Number(p.rating_breakdown?.battingScore ?? ratingOf(p));
+  const bowlScoreOf = (p) => Number(p.rating_breakdown?.bowlingScore ?? ratingOf(p));
+  const arScoreOf = (p) => Number(p.rating_breakdown?.allrounderScore ?? ratingOf(p));
+
+  const openers = xiRows.filter((p) => byPos(p) <= 2);
+  const middleOrder = xiRows.filter((p) => byPos(p) >= 3 && byPos(p) <= 6);
+  const allRounders = xiRows.filter(
+    (p) => p.primary_role === 'All-Rounder' || p.secondary_role === 'All-Rounder'
+  );
+  const spinners = xiRows.filter(
+    (p) => p.primary_role === 'Spin Bowler' || p.secondary_role === 'Spin Bowler'
+  );
+  const pacers = xiRows.filter(
+    (p) => p.primary_role === 'Fast Bowler' || p.secondary_role === 'Fast Bowler' || p.primary_role === 'Bowler'
+  );
+
+  const avgTop = (arr, fn, minCount = 1) => {
+    if (arr.length === 0) return 0;
+    const sum = arr.reduce((a, p) => a + fn(p), 0);
+    return sum / Math.max(minCount, arr.length);
+  };
+
+  return {
+    opening_pair: Math.round(avgTop(openers, batScoreOf, 2) * 100) / 100,
+    middle_order: Math.round(avgTop(middleOrder, batScoreOf, 3) * 100) / 100,
+    all_rounders: Math.round(
+      (allRounders.length > 0 ? avgTop(allRounders.slice(0, 3), arScoreOf, 2) + Math.min(8, allRounders.length * 2.5) : 25) * 100
+    ) / 100,
+    spinners: Math.round(
+      (spinners.length > 0 ? avgTop(spinners.slice(0, 2), bowlScoreOf, 1.5) + Math.min(8, spinners.length * 3) : 25) * 100
+    ) / 100,
+    pace_attack: Math.round(
+      (pacers.length > 0 ? avgTop(pacers.slice(0, 3), bowlScoreOf, 2) + Math.min(8, pacers.length * 2.5) : 25) * 100
+    ) / 100,
+  };
+}
+
+/**
+ * Submits intelligent, objective category votes across all 5 categories for every AI-managed team
+ * (never voting for itself).
+ */
+async function submitAutoVotes(roomId) {
+  const categories = ['opening_pair', 'middle_order', 'all_rounders', 'spinners', 'pace_attack'];
+  await withTransaction(async (client) => {
+    const { rows: teams } = await client.query(
+      'SELECT * FROM teams WHERE room_id = $1 ORDER BY slot_index ASC',
+      [roomId]
+    );
+    if (teams.length !== 8) return;
+
+    const unitScoresByTeam = new Map();
+    for (const t of teams) {
+      const { rows: xiRows } = await client.query(
+        `SELECT xi.batting_position, xi.is_captain, xi.is_wicketkeeper,
+                p.id, p.name, p.primary_role, p.secondary_role, p.calculated_rating, p.rating_breakdown
+         FROM playing_xis xi
+         JOIN players p ON p.id = xi.player_id
+         WHERE xi.team_id = $1
+         ORDER BY xi.batting_position ASC`,
+        [t.id]
+      );
+      unitScoresByTeam.set(t.id, scoreXIUnitCategories(xiRows));
+    }
+
+    for (const voter of teams) {
+      if (!voter.is_auto) continue;
+      for (const cat of categories) {
+        const candidates = teams
+          .filter((cand) => cand.id !== voter.id)
+          .map((cand) => {
+            const base = unitScoresByTeam.get(cand.id)?.[cat] || 40;
+            // Subtle deterministic persona tie-break so voting feels natural without being rigged
+            const jitter = (deterministicHash(`${voter.id}:${cat}:${cand.id}`) - 0.5) * 4.5;
+            return { teamId: cand.id, score: base + jitter };
+          })
+          .sort((a, b) => b.score - a.score);
+
+        if (candidates[0]) {
+          await client.query(
+            `INSERT INTO xi_votes (room_id, voter_team_id, category, voted_team_id)
+             VALUES ($1, $2, $3, $4)
+             ON CONFLICT (room_id, voter_team_id, category) DO NOTHING`,
+            [roomId, voter.id, cat, candidates[0].teamId]
+          );
+        }
+      }
+    }
+  });
+}
+
 module.exports = {
   bindEngineHooks,
   assignOpenFranchiseManagers,
@@ -808,5 +912,7 @@ module.exports = {
   getPassedTeamIds,
   clearRoomAutoState,
   submitAutoPlayingXIs,
+  scoreXIUnitCategories,
+  submitAutoVotes,
 };
 

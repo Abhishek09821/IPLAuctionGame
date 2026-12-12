@@ -48,8 +48,8 @@ async function seed() {
         `INSERT INTO players (
           external_id, name, short_name, country, primary_role, secondary_role,
           batting_style, bowling_style, career_start, career_end, status,
-          image_url, base_price, calculated_rating, rating_confidence, rating_breakdown, data_source
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb,$17)
+          image_url, base_price, is_legend, calculated_rating, rating_confidence, rating_breakdown, data_source
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17::jsonb,$18)
         ON CONFLICT (external_id) DO UPDATE SET
           name = EXCLUDED.name,
           short_name = EXCLUDED.short_name,
@@ -60,6 +60,7 @@ async function seed() {
           career_end = EXCLUDED.career_end,
           status = EXCLUDED.status,
           base_price = EXCLUDED.base_price,
+          is_legend = EXCLUDED.is_legend,
           calculated_rating = EXCLUDED.calculated_rating,
           rating_confidence = EXCLUDED.rating_confidence,
           rating_breakdown = EXCLUDED.rating_breakdown,
@@ -80,6 +81,7 @@ async function seed() {
           p.status || 'Active',
           p.image_url || null,
           p.base_price || 0.50,
+          Boolean(p.is_legend),
           ratingResult.overall,
           ratingResult.confidence,
           JSON.stringify({

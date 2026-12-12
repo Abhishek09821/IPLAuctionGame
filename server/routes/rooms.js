@@ -1,9 +1,146 @@
 const express = require('express');
 const crypto = require('crypto');
 const { query, withTransaction } = require('../config/db');
-const { requireAuth, optionalAuth } = require('../middleware/auth');
+const { requireAuth, requireAdmin, optionalAuth } = require('../middleware/auth');
 const auctionEngine = require('../services/auctionEngine');
+const autoManager = require('../services/autoManagerEngine');
 const { evaluatePlayingXI, isOverseas, isBowlerRole, DEFAULT_WEIGHTS } = require('../services/ratingEngine');
+
+const VOTE_CATEGORIES = ['opening_pair', 'middle_order', 'all_rounders', 'spinners', 'pace_attack'];
+const VOTE_POINT_VALUE = 3.0;
+
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+/**
+ * Curates a balanced, well-shuffled deck with a fixed quota of Legend cards (~18% of deck)
+ * interleaved evenly across the auction queue so Legends drop throughout the match.
+ */
+async function buildCuratedShuffledPool(client, targetCount, minBasePrice) {
+  const safeCount = Math.min(200, Math.max(30, parseInt(targetCount || 64, 10)));
+  const legendTarget = Math.max(6, Math.min(28, Math.round(safeCount * 0.18)));
+
+  const roleTargets = [
+    { roles: ['Batter'], takeRatio: 0.34 },
+    { roles: ['Wicketkeeper'], takeRatio: 0.14 },
+    { roles: ['All-Rounder'], takeRatio: 0.22 },
+    { roles: ['Fast Bowler', 'Spin Bowler', 'Bowler'], takeRatio: 0.30 },
+  ];
+
+  // 1. Pick fixed quota of Legends balanced across roles (with variety shuffle from top pool)
+  const legendItems = [];
+  const chosenIds = new Set();
+  for (const rt of roleTargets) {
+    const cap = Math.max(1, Math.round(legendTarget * rt.takeRatio));
+    const { rows } = await client.query(
+      `SELECT id, base_price FROM players
+       WHERE is_legend = TRUE AND primary_role = ANY($1::text[]) AND calculated_rating IS NOT NULL
+       ORDER BY calculated_rating DESC
+       LIMIT $2`,
+      [rt.roles, cap * 2 + 6]
+    );
+    const shuffled = shuffleArray(rows);
+    for (const p of shuffled) {
+      if (legendItems.length >= legendTarget) break;
+      if (!chosenIds.has(p.id)) {
+        chosenIds.add(p.id);
+        legendItems.push({ player_id: p.id, base_price: Math.max(minBasePrice, Number(p.base_price)), is_legend: true });
+        if (legendItems.filter((x) => true).length >= legendTarget) break;
+      }
+      if (legendItems.length >= Math.min(legendTarget, chosenIds.size) && rows.indexOf(p) + 1 >= cap) break;
+    }
+  }
+  if (legendItems.length < legendTarget) {
+    const { rows: moreLeg } = await client.query(
+      `SELECT id, base_price FROM players WHERE is_legend = TRUE AND calculated_rating IS NOT NULL ORDER BY calculated_rating DESC LIMIT 60`
+    );
+    for (const p of shuffleArray(moreLeg)) {
+      if (legendItems.length >= legendTarget) break;
+      if (!chosenIds.has(p.id)) {
+        chosenIds.add(p.id);
+        legendItems.push({ player_id: p.id, base_price: Math.max(minBasePrice, Number(p.base_price)), is_legend: true });
+      }
+    }
+  }
+
+  // 2. Pick balanced famous non-legend stars guaranteeing >=62% Indian players so all 8 franchises meet Indian XI quotas
+  const regularNeed = safeCount - legendItems.length;
+  const targetIndianRegular = Math.max(Math.ceil(safeCount * 0.62) - legendItems.filter((x) => x.is_indian).length, Math.round(regularNeed * 0.6));
+  const regularItems = [];
+  for (const rt of roleTargets) {
+    const cap = Math.max(2, Math.round(regularNeed * rt.takeRatio));
+    const indCap = Math.max(1, Math.round(cap * 0.68));
+    const { rows: indRows } = await client.query(
+      `SELECT id, base_price FROM players
+       WHERE is_legend = FALSE AND country = 'India' AND primary_role = ANY($1::text[]) AND calculated_rating IS NOT NULL
+       ORDER BY calculated_rating DESC, id ASC
+       LIMIT $2`,
+      [rt.roles, indCap * 2 + 15]
+    );
+    const { rows: osRows } = await client.query(
+      `SELECT id, base_price FROM players
+       WHERE is_legend = FALSE AND country <> 'India' AND primary_role = ANY($1::text[]) AND calculated_rating IS NOT NULL
+       ORDER BY calculated_rating DESC, id ASC
+       LIMIT $2`,
+      [rt.roles, (cap - indCap) * 2 + 10]
+    );
+    let added = 0;
+    for (const p of shuffleArray(indRows)) {
+      if (regularItems.length >= regularNeed || added >= indCap) break;
+      if (!chosenIds.has(p.id)) {
+        chosenIds.add(p.id);
+        regularItems.push({ player_id: p.id, base_price: Math.max(minBasePrice, Number(p.base_price)), is_legend: false });
+        added++;
+      }
+    }
+    for (const p of shuffleArray(osRows)) {
+      if (regularItems.length >= regularNeed || added >= cap) break;
+      if (!chosenIds.has(p.id)) {
+        chosenIds.add(p.id);
+        regularItems.push({ player_id: p.id, base_price: Math.max(minBasePrice, Number(p.base_price)), is_legend: false });
+        added++;
+      }
+    }
+  }
+  if (regularItems.length < regularNeed) {
+    const { rows: fillRows } = await client.query(
+      `SELECT id, base_price FROM players WHERE is_legend = FALSE AND calculated_rating IS NOT NULL ORDER BY (CASE WHEN country = 'India' THEN 0 ELSE 1 END), calculated_rating DESC LIMIT 300`
+    );
+    for (const p of fillRows) {
+      if (regularItems.length >= regularNeed) break;
+      if (!chosenIds.has(p.id)) {
+        chosenIds.add(p.id);
+        regularItems.push({ player_id: p.id, base_price: Math.max(minBasePrice, Number(p.base_price)), is_legend: false });
+      }
+    }
+  }
+
+  // 3. Interleave shuffled Legends smoothly across evenly spaced shuffled chunks of regular players
+  const shuffledLegends = shuffleArray(legendItems);
+  const shuffledRegulars = shuffleArray(regularItems);
+  const deck = [];
+  const total = shuffledLegends.length + shuffledRegulars.length;
+  const interval = shuffledLegends.length > 0 ? Math.max(2, Math.floor(total / shuffledLegends.length)) : total;
+  let lIdx = 0;
+  let rIdx = 0;
+  let offset = Math.floor(Math.random() * Math.min(3, interval));
+  for (let pos = 0; pos < total; pos++) {
+    const shouldDropLegend =
+      lIdx < shuffledLegends.length &&
+      (rIdx >= shuffledRegulars.length || (pos >= offset && (pos - offset) % interval === 0));
+    if (shouldDropLegend) deck.push(shuffledLegends[lIdx++]);
+    else if (rIdx < shuffledRegulars.length) deck.push(shuffledRegulars[rIdx++]);
+  }
+  while (lIdx < shuffledLegends.length) deck.push(shuffledLegends[lIdx++]);
+  while (rIdx < shuffledRegulars.length) deck.push(shuffledRegulars[rIdx++]);
+  return deck;
+}
 
 const router = express.Router();
 
@@ -23,6 +160,8 @@ function generateRoomCode() {
 }
 
 async function computeAndSaveResults(roomId) {
+  await autoManager.submitAutoVotes(roomId);
+
   return withTransaction(async (client) => {
     const { rows: rRows } = await client.query('SELECT * FROM auction_rooms WHERE id = $1 FOR UPDATE', [roomId]);
     const room = rRows[0];
@@ -39,6 +178,27 @@ async function computeAndSaveResults(roomId) {
       throw new Error(
         `Waiting for Playing XI submission from: ${notSubmitted.map((t) => t.team_name).join(', ')}`
       );
+    }
+
+    const { rows: voteRows } = await client.query(
+      'SELECT voter_team_id, category, voted_team_id FROM xi_votes WHERE room_id = $1',
+      [roomId]
+    );
+    const votesMap = new Map();
+    for (const t of teams) {
+      votesMap.set(t.id, {
+        total: 0,
+        categories: { opening_pair: 0, middle_order: 0, all_rounders: 0, spinners: 0, pace_attack: 0 },
+      });
+    }
+    for (const v of voteRows) {
+      const entry = votesMap.get(v.voted_team_id);
+      if (entry && v.voter_team_id !== v.voted_team_id) {
+        entry.total += 1;
+        if (entry.categories[v.category] !== undefined) {
+          entry.categories[v.category] += 1;
+        }
+      }
     }
 
     const weights = room.rating_weights || DEFAULT_WEIGHTS;
@@ -73,53 +233,96 @@ async function computeAndSaveResults(roomId) {
       }));
 
       const evalResult = evaluatePlayingXI(entries, weights);
-      evaluations.push({ team, evalResult });
+      const ratingAvg = Math.round(Number(evalResult.final_score) * 100) / 100;
+      const vData = votesMap.get(team.id);
+      const voteCount = vData.total;
+      const voteScore = Math.round(voteCount * VOTE_POINT_VALUE * 100) / 100;
+      const combinedScore = Math.round((ratingAvg + voteScore) * 100) / 100;
+
+      evaluations.push({
+        team,
+        evalResult,
+        ratingAvg,
+        voteCount,
+        voteScore,
+        combinedScore,
+        voteCategories: vData.categories,
+        stage: 'group',
+      });
     }
 
-    // Rank by final_score DESC, then balance_score DESC (tie-breaker per PRD Section 8)
-    evaluations.sort((a, b) => {
-      if (b.evalResult.final_score !== a.evalResult.final_score) {
-        return b.evalResult.final_score - a.evalResult.final_score;
-      }
-      return b.evalResult.balance_score - a.evalResult.balance_score;
+    // STAGE 1: Top 4 teams selected purely by Most Votes (tiebreak by ratingAvg)
+    const byVotes = evaluations.slice().sort((a, b) => {
+      if (b.voteCount !== a.voteCount) return b.voteCount - a.voteCount;
+      return b.ratingAvg - a.ratingAvg;
     });
+    const top4 = byVotes.slice(0, 4);
+    const eliminatedGroup = byVotes.slice(4);
+    eliminatedGroup.forEach((e) => { e.stage = 'group'; });
 
-    const topFinal = evaluations[0].evalResult.final_score;
-    const topBalance = evaluations[0].evalResult.balance_score;
-    const topTiedCount = evaluations.filter(
-      (e) => e.evalResult.final_score === topFinal && e.evalResult.balance_score === topBalance
-    ).length;
+    // STAGE 2: Decision of Top 2 Finalists taken from Top 4 on the basis of Playing XI Avg Rating
+    const top4ByRating = top4.slice().sort((a, b) => {
+      if (b.ratingAvg !== a.ratingAvg) return b.ratingAvg - a.ratingAvg;
+      return b.voteCount - a.voteCount;
+    });
+    const finalists = top4ByRating.slice(0, 2);
+    const semiLosers = top4ByRating.slice(2);
+    semiLosers.forEach((e) => { e.stage = 'semi_finalist'; });
+
+    // STAGE 3: Final Winner among the 2 Finalists decided by combined Vote Score + Avg Rating
+    finalists.sort((a, b) => {
+      if (b.combinedScore !== a.combinedScore) return b.combinedScore - a.combinedScore;
+      if (b.ratingAvg !== a.ratingAvg) return b.ratingAvg - a.ratingAvg;
+      return b.voteCount - a.voteCount;
+    });
+    finalists[0].stage = 'champion';
+    finalists[1].stage = 'runner_up';
+
+    semiLosers.sort((a, b) => b.combinedScore - a.combinedScore || b.ratingAvg - a.ratingAvg);
+
+    const ordered = [...finalists, ...semiLosers, ...eliminatedGroup];
+    const isShared =
+      finalists[0].combinedScore === finalists[1].combinedScore &&
+      finalists[0].ratingAvg === finalists[1].ratingAvg;
 
     await client.query('DELETE FROM team_ratings WHERE room_id = $1', [roomId]);
 
-    let currentRank = 1;
-    for (let i = 0; i < evaluations.length; i++) {
-      const { team, evalResult } = evaluations[i];
-      if (
-        i > 0 &&
-        (evalResult.final_score !== evaluations[i - 1].evalResult.final_score ||
-          evalResult.balance_score !== evaluations[i - 1].evalResult.balance_score)
-      ) {
-        currentRank = i + 1;
-      }
-      const isSharedChamp = currentRank === 1 && topTiedCount > 1;
+    for (let i = 0; i < ordered.length; i++) {
+      const e = ordered[i];
+      const rank = i === 1 && isShared ? 1 : i + 1;
+      const explanation = {
+        ...e.evalResult.explanation,
+        voteCategories: e.voteCategories,
+        voteCount: e.voteCount,
+        voteScore: e.voteScore,
+        ratingAvg: e.ratingAvg,
+        combinedScore: e.combinedScore,
+        stage: e.stage,
+      };
       await client.query(
         `INSERT INTO team_ratings (
           room_id, team_id, batting_score, bowling_score, allrounder_score,
-          wicketkeeping_score, balance_score, final_score, rank, is_shared_champion, explanation
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb)`,
+          wicketkeeping_score, balance_score, final_score,
+          rating_avg, vote_count, vote_score, combined_score, qualification_stage,
+          rank, is_shared_champion, explanation
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16::jsonb)`,
         [
           roomId,
-          team.id,
-          evalResult.batting_score,
-          evalResult.bowling_score,
-          evalResult.allrounder_score,
-          evalResult.wicketkeeping_score,
-          evalResult.balance_score,
-          evalResult.final_score,
-          currentRank,
-          isSharedChamp,
-          JSON.stringify(evalResult.explanation),
+          e.team.id,
+          e.evalResult.batting_score,
+          e.evalResult.bowling_score,
+          e.evalResult.allrounder_score,
+          e.evalResult.wicketkeeping_score,
+          e.evalResult.balance_score,
+          e.combinedScore,
+          e.ratingAvg,
+          e.voteCount,
+          e.voteScore,
+          e.combinedScore,
+          e.stage,
+          rank,
+          rank === 1 && isShared,
+          JSON.stringify(explanation),
         ]
       );
     }
@@ -127,7 +330,16 @@ async function computeAndSaveResults(roomId) {
     await client.query(`UPDATE auction_rooms SET status = 'finished', updated_at = NOW() WHERE id = $1`, [roomId]);
     await client.query(
       `INSERT INTO auction_events (room_id, event_type, event_payload) VALUES ($1, 'RESULTS_CALCULATED', $2::jsonb)`,
-      [roomId, JSON.stringify({ championTeam: evaluations[0].team.team_name, topScore: topFinal, shared: topTiedCount > 1 })]
+      [
+        roomId,
+        JSON.stringify({
+          championTeam: ordered[0].team.team_name,
+          combinedScore: ordered[0].combinedScore,
+          ratingAvg: ordered[0].ratingAvg,
+          voteCount: ordered[0].voteCount,
+          shared: isShared,
+        }),
+      ]
     );
   });
 }
@@ -183,7 +395,8 @@ router.get('/', optionalAuth, async (req, res) => {
   }
 });
 
-router.post('/', requireAuth, async (req, res) => {
+// Custom room creation (Host / Admin console only)
+router.post('/', requireAuth, requireAdmin, async (req, res) => {
   try {
     const b = req.body;
     const roomName = (b.name || `${req.user.username}'s All-Time IPL Auction`).trim();
@@ -197,6 +410,7 @@ router.post('/', requireAuth, async (req, res) => {
     const enforceOverseasLimit = b.enforce_overseas_limit !== false;
     const maxOverseasXi = parseInt(b.max_overseas_xi || '4', 10);
     const aiFill = b.ai_fill !== false;
+    const isAutoRoom = Boolean(b.is_auto_room);
 
     const settingsRes = await query(`SELECT value FROM platform_settings WHERE key = 'rating_weights'`);
     const ratingWeights = b.rating_weights || settingsRes.rows[0]?.value || DEFAULT_WEIGHTS;
@@ -213,8 +427,8 @@ router.post('/', requireAuth, async (req, res) => {
         `INSERT INTO auction_rooms (
           room_code, name, host_id, purse, squad_size, auction_player_limit,
           min_base_price, bid_timer_seconds, anti_snipe_seconds, bid_increment,
-          enforce_overseas_limit, max_overseas_xi, rating_weights, ai_fill
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14)
+          enforce_overseas_limit, max_overseas_xi, rating_weights, ai_fill, is_auto_room
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14,$15)
         RETURNING *`,
         [
           code,
@@ -231,6 +445,7 @@ router.post('/', requireAuth, async (req, res) => {
           maxOverseasXi,
           JSON.stringify(ratingWeights),
           aiFill,
+          isAutoRoom,
         ]
       );
       const created = rows[0];
@@ -267,6 +482,84 @@ router.post('/', requireAuth, async (req, res) => {
   }
 });
 
+// Common Player Match Launcher: Play Solo vs AI OR Play with Friends (Room Code), automated room with zero host controls
+router.post('/quick-play', requireAuth, async (req, res) => {
+  try {
+    const mode = req.body?.mode === 'friends' ? 'friends' : 'solo';
+    const squadSize = req.body?.squad_size === 16 ? 16 : 11;
+    const playerLimit = squadSize === 16 ? 150 : 104;
+    const roomName = (req.body?.name || `${req.user.username}'s ${mode === 'friends' ? 'Friends Arena' : 'Solo Cup'}`).trim();
+    const aiFill = req.body?.ai_fill !== false;
+
+    const settingsRes = await query(`SELECT value FROM platform_settings WHERE key = 'rating_weights'`);
+    const ratingWeights = settingsRes.rows[0]?.value || DEFAULT_WEIGHTS;
+
+    const createdRoom = await withTransaction(async (client) => {
+      let code = generateRoomCode();
+      for (let i = 0; i < 5; i++) {
+        const chk = await client.query('SELECT id FROM auction_rooms WHERE room_code = $1', [code]);
+        if (chk.rows.length === 0) break;
+        code = generateRoomCode();
+      }
+
+      const { rows } = await client.query(
+        `INSERT INTO auction_rooms (
+          room_code, name, host_id, purse, squad_size, auction_player_limit,
+          min_base_price, bid_timer_seconds, anti_snipe_seconds, bid_increment,
+          enforce_overseas_limit, max_overseas_xi, rating_weights, ai_fill, is_auto_room
+        ) VALUES ($1,$2,$3,100,$4,$5,0.25,12,4,0.25,TRUE,4,$6::jsonb,$7,TRUE)
+        RETURNING *`,
+        [code, roomName, req.user.id, squadSize, playerLimit, JSON.stringify(ratingWeights), aiFill]
+      );
+      const room = rows[0];
+
+      let firstTeamId = null;
+      for (let i = 0; i < 8; i++) {
+        const tm = DEFAULT_FRANCHISES[i];
+        const ins = await client.query(
+          `INSERT INTO teams (
+            room_id, slot_index, team_name, short_name, color, initial_purse, remaining_purse, total_spent
+          ) VALUES ($1,$2,$3,$4,$5,100,100,0) RETURNING id`,
+          [room.id, i + 1, tm.team_name, tm.short_name, tm.color]
+        );
+        if (i === 0) firstTeamId = ins.rows[0].id;
+      }
+
+      // Auto-claim Franchise #1 for the initiating player
+      await client.query(
+        `UPDATE teams SET owner_id = $1, owner_display_name = $2, is_ready = TRUE WHERE id = $3`,
+        [req.user.id, req.user.username, firstTeamId]
+      );
+
+      // Build shuffled deck with fixed quota of Legends
+      const deck = await buildCuratedShuffledPool(client, playerLimit, 0.25);
+      for (let idx = 0; idx < deck.length; idx++) {
+        await client.query(
+          `INSERT INTO auction_lots (room_id, player_id, base_price, status, auction_order, round_number)
+           VALUES ($1,$2,$3,'pending',$4,1)`,
+          [room.id, deck[idx].player_id, deck[idx].base_price, idx + 1]
+        );
+      }
+      await client.query(`UPDATE auction_rooms SET auction_player_limit = $1 WHERE id = $2`, [deck.length, room.id]);
+
+      await client.query(
+        `INSERT INTO auction_events (room_id, event_type, event_payload) VALUES ($1, 'QUICK_MATCH_CREATED', $2::jsonb)`,
+        [room.id, JSON.stringify({ roomCode: code, mode, creator: req.user.username })]
+      );
+      return room;
+    });
+
+    if (mode === 'solo') {
+      await auctionEngine.startAuction(createdRoom.id, req.user.id);
+    }
+
+    const fullState = await auctionEngine.getFullRoomState(createdRoom.id);
+    res.status(201).json(fullState);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 router.get('/by-code/:code', async (req, res) => {
   try {
     const code = req.params.code.trim().toUpperCase();
@@ -289,7 +582,7 @@ router.get('/:roomId', async (req, res) => {
   }
 });
 
-router.patch('/:roomId/config', requireAuth, async (req, res) => {
+router.patch('/:roomId/config', requireAuth, requireAdmin, async (req, res) => {
   try {
     const b = req.body;
     await withTransaction(async (client) => {
@@ -339,7 +632,7 @@ router.patch('/:roomId/config', requireAuth, async (req, res) => {
   }
 });
 
-router.post('/:roomId/pool', requireAuth, async (req, res) => {
+router.post('/:roomId/pool', requireAuth, requireAdmin, async (req, res) => {
   try {
     const { items, autoCurate, limit } = req.body;
     await withTransaction(async (client) => {
@@ -352,38 +645,14 @@ router.post('/:roomId/pool', requireAuth, async (req, res) => {
       let poolItems = [];
       if (autoCurate) {
         const targetCount = Math.min(200, Math.max(30, parseInt(limit || room.auction_player_limit || 150, 10)));
-        // Balanced selection across roles, eras, and countries sorted by rating
-        const roleTargets = [
-          { roles: ['Batter'], take: Math.round(targetCount * 0.34) },
-          { roles: ['Wicketkeeper'], take: Math.round(targetCount * 0.13) },
-          { roles: ['All-Rounder'], take: Math.round(targetCount * 0.23) },
-          { roles: ['Fast Bowler', 'Spin Bowler', 'Bowler'], take: targetCount },
-        ];
-        const chosenIds = new Set();
-        for (const rt of roleTargets) {
-          const remainingNeed = targetCount - chosenIds.size;
-          const cap = Math.min(rt.take, remainingNeed);
-          if (cap <= 0) break;
-          const { rows: pRows } = await client.query(
-            `SELECT id, base_price FROM players
-             WHERE primary_role = ANY($1::text[]) AND calculated_rating IS NOT NULL
-             ORDER BY calculated_rating DESC, id ASC
-             LIMIT $2`,
-            [rt.roles, cap + 30]
-          );
-          for (const p of pRows) {
-            if (chosenIds.size >= targetCount) break;
-            if (!chosenIds.has(p.id)) {
-              chosenIds.add(p.id);
-              poolItems.push({ player_id: p.id, base_price: Math.max(Number(room.min_base_price), Number(p.base_price)) });
-            }
-          }
-        }
+        poolItems = await buildCuratedShuffledPool(client, targetCount, Number(room.min_base_price));
       } else if (Array.isArray(items)) {
-        poolItems = items.map((it) => ({
-          player_id: it.player_id || it.id,
-          base_price: Math.max(Number(room.min_base_price), Number(it.base_price || 0.5)),
-        }));
+        poolItems = shuffleArray(
+          items.map((it) => ({
+            player_id: it.player_id || it.id,
+            base_price: Math.max(Number(room.min_base_price), Number(it.base_price || 0.5)),
+          }))
+        );
       }
 
       if (poolItems.length === 0) throw new Error('No players provided for auction pool');
@@ -534,7 +803,7 @@ router.post('/:roomId/start', requireAuth, async (req, res) => {
   }
 });
 
-router.post('/:roomId/next-lot', requireAuth, async (req, res) => {
+router.post('/:roomId/next-lot', requireAuth, requireAdmin, async (req, res) => {
   try {
     const out = await auctionEngine.introduceNextLot(req.params.roomId, req.user.id);
     const state = await auctionEngine.getFullRoomState(req.params.roomId);
@@ -544,7 +813,7 @@ router.post('/:roomId/next-lot', requireAuth, async (req, res) => {
   }
 });
 
-router.post('/:roomId/resolve-lot', requireAuth, async (req, res) => {
+router.post('/:roomId/resolve-lot', requireAuth, requireAdmin, async (req, res) => {
   try {
     const resolution = await auctionEngine.resolveCurrentLot(req.params.roomId, null, req.user.id);
     const state = await auctionEngine.getFullRoomState(req.params.roomId);
@@ -554,7 +823,7 @@ router.post('/:roomId/resolve-lot', requireAuth, async (req, res) => {
   }
 });
 
-router.post('/:roomId/pause', requireAuth, async (req, res) => {
+router.post('/:roomId/pause', requireAuth, requireAdmin, async (req, res) => {
   try {
     await auctionEngine.pauseAuction(req.params.roomId, req.user.id);
     const state = await auctionEngine.getFullRoomState(req.params.roomId);
@@ -564,7 +833,7 @@ router.post('/:roomId/pause', requireAuth, async (req, res) => {
   }
 });
 
-router.post('/:roomId/resume', requireAuth, async (req, res) => {
+router.post('/:roomId/resume', requireAuth, requireAdmin, async (req, res) => {
   try {
     await auctionEngine.resumeAuction(req.params.roomId, req.user.id);
     const state = await auctionEngine.getFullRoomState(req.params.roomId);
@@ -574,7 +843,7 @@ router.post('/:roomId/resume', requireAuth, async (req, res) => {
   }
 });
 
-router.post('/:roomId/round2', requireAuth, async (req, res) => {
+router.post('/:roomId/round2', requireAuth, requireAdmin, async (req, res) => {
   try {
     const count = await auctionEngine.startRound2Unsold(req.params.roomId, req.user.id);
     const state = await auctionEngine.getFullRoomState(req.params.roomId);
@@ -584,7 +853,7 @@ router.post('/:roomId/round2', requireAuth, async (req, res) => {
   }
 });
 
-router.post('/:roomId/nominate', requireAuth, async (req, res) => {
+router.post('/:roomId/nominate', requireAuth, requireAdmin, async (req, res) => {
   try {
     const { playerIds } = req.body;
     if (!Array.isArray(playerIds) || playerIds.length === 0) {
@@ -598,7 +867,7 @@ router.post('/:roomId/nominate', requireAuth, async (req, res) => {
   }
 });
 
-router.post('/:roomId/finalize', requireAuth, async (req, res) => {
+router.post('/:roomId/finalize', requireAuth, requireAdmin, async (req, res) => {
   try {
     await auctionEngine.finalizeAuction(req.params.roomId, req.user.id);
     const state = await auctionEngine.getFullRoomState(req.params.roomId);
@@ -633,7 +902,37 @@ router.post('/:roomId/pass-lot', requireAuth, async (req, res) => {
   }
 });
 
-router.post('/:roomId/auto-advance', requireAuth, async (req, res) => {
+// Common Player Controls: Auto Mode toggle for own seat, Skip Deck (solo/auto), and Quit Mid-Match
+router.post('/:roomId/my-auto', requireAuth, async (req, res) => {
+  try {
+    await auctionEngine.toggleMyAutoMode(req.params.roomId, req.user.id, req.body?.enabled);
+    const state = await auctionEngine.getFullRoomState(req.params.roomId);
+    res.json(state);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/:roomId/skip-deck', requireAuth, async (req, res) => {
+  try {
+    await auctionEngine.skipDeckAutoComplete(req.params.roomId, req.user.id);
+    const state = await auctionEngine.getFullRoomState(req.params.roomId);
+    res.json(state);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/:roomId/quit', requireAuth, async (req, res) => {
+  try {
+    await auctionEngine.quitRoom(req.params.roomId, req.user.id, req.user.username);
+    res.json({ quit: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/:roomId/auto-advance', requireAuth, requireAdmin, async (req, res) => {
   try {
     await auctionEngine.toggleAutoAdvance(req.params.roomId, req.user.id, req.body?.enabled);
     const state = await auctionEngine.getFullRoomState(req.params.roomId);
@@ -643,7 +942,7 @@ router.post('/:roomId/auto-advance', requireAuth, async (req, res) => {
   }
 });
 
-router.post('/:roomId/ai-mode', requireAuth, async (req, res) => {
+router.post('/:roomId/ai-mode', requireAuth, requireAdmin, async (req, res) => {
   try {
     await auctionEngine.toggleAiFill(req.params.roomId, req.user.id, req.body?.enabled);
     const state = await auctionEngine.getFullRoomState(req.params.roomId);
@@ -823,6 +1122,15 @@ router.put('/:roomId/teams/:teamId/xi', requireAuth, async (req, res) => {
       );
     });
 
+    // Check if all 8 teams have submitted Playing XI -> advance straight into 5-category peer voting!
+    const { rows: roomChk } = await query('SELECT is_auto_room FROM auction_rooms WHERE id = $1', [req.params.roomId]);
+    const { rows: teamsChk } = await query('SELECT xi_submitted FROM teams WHERE room_id = $1', [req.params.roomId]);
+    const allSubmitted = teamsChk.length === 8 && teamsChk.every((t) => t.xi_submitted);
+    if (allSubmitted && roomChk[0]?.is_auto_room) {
+      await auctionEngine.openVotingPhase(req.params.roomId);
+      return res.json({ submitted: true, votingStarted: true });
+    }
+
     await auctionEngine.broadcastRoomState(req.params.roomId);
     res.json({ submitted: true });
   } catch (err) {
@@ -830,37 +1138,129 @@ router.put('/:roomId/teams/:teamId/xi', requireAuth, async (req, res) => {
   }
 });
 
-router.post('/:roomId/lock-xis', requireAuth, async (req, res) => {
+router.post('/:roomId/lock-xis', requireAuth, requireAdmin, async (req, res) => {
   try {
-    await withTransaction(async (client) => {
-      const { rows } = await client.query('SELECT * FROM auction_rooms WHERE id = $1 FOR UPDATE', [req.params.roomId]);
-      const room = rows[0];
-      if (!room) throw new Error('Room not found');
-      if (room.host_id !== req.user.id) throw new Error('Only host can lock Playing XIs');
-
-      const { rows: teams } = await client.query('SELECT * FROM teams WHERE room_id = $1', [room.id]);
-      const missing = teams.filter((t) => !t.xi_submitted);
-      if (missing.length > 0) {
-        throw new Error(`All 8 teams must submit Playing XI first. Missing: ${missing.map((t) => t.team_name).join(', ')}`);
-      }
-      await client.query('UPDATE teams SET xi_locked = TRUE WHERE room_id = $1', [room.id]);
-      await client.query(`UPDATE auction_rooms SET status = 'xi_locked', updated_at = NOW() WHERE id = $1`, [room.id]);
-    });
-
-    await computeAndSaveResults(req.params.roomId);
-    await auctionEngine.broadcastRoomState(req.params.roomId);
-    res.json({ locked: true, calculated: true });
+    await auctionEngine.openVotingPhase(req.params.roomId);
+    res.json({ locked: true, votingStarted: true });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 });
 
-router.post('/:roomId/calculate-results', requireAuth, async (req, res) => {
+router.get('/:roomId/voting', async (req, res) => {
   try {
-    const { rows } = await query('SELECT host_id FROM auction_rooms WHERE id = $1', [req.params.roomId]);
-    if (!rows[0]) return res.status(404).json({ error: 'Room not found' });
-    if (rows[0].host_id !== req.user.id) return res.status(403).json({ error: 'Only host can calculate results' });
+    const { rows: rRows } = await query('SELECT * FROM auction_rooms WHERE id = $1', [req.params.roomId]);
+    const room = rRows[0];
+    if (!room) return res.status(404).json({ error: 'Room not found' });
 
+    const { rows: teams } = await query(
+      'SELECT id, slot_index, owner_id, owner_display_name, team_name, short_name, color, is_auto, xi_submitted FROM teams WHERE room_id = $1 ORDER BY slot_index ASC',
+      [room.id]
+    );
+
+    const units = [];
+    for (const t of teams) {
+      const { rows: xiRows } = await query(
+        `SELECT xi.batting_position, xi.is_captain, xi.is_wicketkeeper,
+                p.id, p.name, p.country, p.primary_role, p.secondary_role, p.is_legend, p.calculated_rating, p.rating_breakdown, p.image_url
+         FROM playing_xis xi
+         JOIN players p ON p.id = xi.player_id
+         WHERE xi.team_id = $1
+         ORDER BY xi.batting_position ASC`,
+        [t.id]
+      );
+      units.push({
+        team_id: t.id,
+        slot_index: t.slot_index,
+        owner_id: t.owner_id,
+        owner_display_name: t.owner_display_name,
+        team_name: t.team_name,
+        short_name: t.short_name,
+        color: t.color,
+        is_auto_mode: Boolean(t.is_auto),
+        playing_xi: xiRows,
+        unit_scores: autoManager.scoreXIUnitCategories(xiRows),
+      });
+    }
+
+    const { rows: votes } = await query(
+      'SELECT voter_team_id, category, voted_team_id FROM xi_votes WHERE room_id = $1',
+      [room.id]
+    );
+
+    res.json({ room, teams: units, votes });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Cast all 5 category votes (no self-voting allowed); auto-calculates winner once all human voters finish
+router.post('/:roomId/votes', requireAuth, async (req, res) => {
+  try {
+    const { votes } = req.body; // { opening_pair: teamId, middle_order: teamId, all_rounders: teamId, spinners: teamId, pace_attack: teamId }
+    if (!votes || typeof votes !== 'object') {
+      return res.status(400).json({ error: 'Votes payload is required' });
+    }
+
+    await withTransaction(async (client) => {
+      const { rows: rRows } = await client.query('SELECT * FROM auction_rooms WHERE id = $1 FOR UPDATE', [req.params.roomId]);
+      const room = rRows[0];
+      if (!room) throw new Error('Room not found');
+      if (room.status !== 'voting') throw new Error('Voting is not currently open in this room');
+
+      const { rows: teams } = await client.query('SELECT * FROM teams WHERE room_id = $1', [room.id]);
+      const voterTeam = teams.find((t) => t.owner_id === req.user.id);
+      if (!voterTeam) throw new Error('You do not own a team in this room');
+
+      const validTeamIds = new Set(teams.map((t) => t.id));
+      for (const cat of VOTE_CATEGORIES) {
+        const targetTeamId = votes[cat];
+        if (!targetTeamId || !validTeamIds.has(targetTeamId)) {
+          throw new Error(`Select a franchise for ${cat.replace('_', ' ')}`);
+        }
+        if (targetTeamId === voterTeam.id) {
+          throw new Error('You cannot vote for your own franchise!');
+        }
+      }
+
+      for (const cat of VOTE_CATEGORIES) {
+        await client.query(
+          `INSERT INTO xi_votes (room_id, voter_team_id, category, voted_team_id)
+           VALUES ($1, $2, $3, $4)
+           ON CONFLICT (room_id, voter_team_id, category)
+           DO UPDATE SET voted_team_id = EXCLUDED.voted_team_id, created_at = NOW()`,
+          [room.id, voterTeam.id, cat, votes[cat]]
+        );
+      }
+
+      await client.query(
+        `INSERT INTO auction_events (room_id, event_type, event_payload) VALUES ($1, 'VOTES_SUBMITTED', $2::jsonb)`,
+        [room.id, JSON.stringify({ teamId: voterTeam.id, teamName: voterTeam.team_name })]
+      );
+    });
+
+    // Make sure AI teams have voted cleanly, then check if all 8 teams have cast all 5 votes
+    await autoManager.submitAutoVotes(req.params.roomId);
+    const { rows: voteCounts } = await query(
+      `SELECT COUNT(DISTINCT voter_team_id)::int AS complete_voters
+       FROM (
+         SELECT voter_team_id, COUNT(*)::int AS c FROM xi_votes WHERE room_id = $1 GROUP BY voter_team_id
+       ) sub WHERE c = 5`,
+      [req.params.roomId]
+    );
+    const allVoted = (voteCounts[0]?.complete_voters || 0) >= 8;
+    if (allVoted) {
+      await computeAndSaveResults(req.params.roomId);
+    }
+    await auctionEngine.broadcastRoomState(req.params.roomId);
+    res.json({ submitted: true, finished: allVoted });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/:roomId/calculate-results', requireAuth, requireAdmin, async (req, res) => {
+  try {
     await computeAndSaveResults(req.params.roomId);
     await auctionEngine.broadcastRoomState(req.params.roomId);
     res.json({ calculated: true });
@@ -886,6 +1286,7 @@ router.get('/:roomId/results', async (req, res) => {
                   'name', p.name,
                   'country', p.country,
                   'primary_role', p.primary_role,
+                  'is_legend', p.is_legend,
                   'calculated_rating', p.calculated_rating,
                   'rating_breakdown', p.rating_breakdown,
                   'purchase_price', ro.purchase_price
@@ -936,6 +1337,10 @@ router.get('/:roomId/results', async (req, res) => {
         wicketkeeping_score: Number(r.wicketkeeping_score),
         balance_score: Number(r.balance_score),
         final_score: Number(r.final_score),
+        rating_avg: Number(r.rating_avg || 0),
+        vote_count: Number(r.vote_count || 0),
+        vote_score: Number(r.vote_score || 0),
+        combined_score: Number(r.combined_score || r.final_score),
         remaining_purse: Number(r.remaining_purse),
         total_spent: Number(r.total_spent),
       })),

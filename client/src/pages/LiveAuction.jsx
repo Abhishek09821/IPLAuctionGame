@@ -5,6 +5,7 @@ import {
   Pause,
   Play,
   SkipForward,
+  FastForward,
   CheckCircle2,
   AlertCircle,
   RefreshCw,
@@ -13,6 +14,8 @@ import {
   Search,
   X,
   Crown,
+  Bot,
+  LogOut,
 } from 'lucide-react';
 import { apiFetch, formatCr, formatNum } from '../api';
 import { getSocket } from '../socket';
@@ -22,7 +25,7 @@ import PlayerAvatar from '../components/PlayerAvatar';
 import RoomChat from '../components/RoomChat';
 import WicketLoader from '../components/WicketLoader';
 import { PageWicketSkeleton } from '../components/Skeleton';
-import { getCountryFlag, getRoleMeta, isLegendRating } from '../utils/playerMeta';
+import { getCountryFlag, getRoleMeta, isLegendPlayer } from '../utils/playerMeta';
 
 export default function LiveAuction() {
   const { roomId } = useParams();
@@ -60,6 +63,8 @@ export default function LiveAuction() {
     setState(next);
     if (next.room.status === 'xi_selection') {
       navigate(`/room/${roomId}/xi`);
+    } else if (next.room.status === 'voting') {
+      navigate(`/room/${roomId}/vote`);
     } else if (next.room.status === 'finished' || next.room.status === 'xi_locked') {
       navigate(`/room/${roomId}/results`);
     }
@@ -164,7 +169,7 @@ export default function LiveAuction() {
     return state.teams.find((t) => t.owner_id === user.id) || null;
   }, [user, state]);
 
-  const isHost = Boolean(user && state?.room?.host_id === user.id);
+  const isHost = Boolean(user?.role === 'admin' && state?.room?.host_id === user.id);
   const currentLot = state?.currentLot;
   const room = state?.room;
 
@@ -245,6 +250,48 @@ export default function LiveAuction() {
     }
   };
 
+  const handleToggleMyAuto = async () => {
+    setBusy(true);
+    try {
+      const next = await apiFetch(`/api/rooms/${roomId}/my-auto`, {
+        method: 'POST',
+        body: JSON.stringify({ enabled: !myTeam?.is_auto_mode }),
+      });
+      applyServerState(next);
+      toast.info(!myTeam?.is_auto_mode ? 'Auto Mode ON — AI will bid for your team' : 'Auto Mode OFF — manual bidding restored');
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSkipDeck = async () => {
+    setBusy(true);
+    try {
+      const next = await apiFetch(`/api/rooms/${roomId}/skip-deck`, { method: 'POST' });
+      applyServerState(next);
+      toast.success('Remaining auction auto-drafted! Choose your Playing XI.');
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleQuitMatch = async () => {
+    setBusy(true);
+    try {
+      await apiFetch(`/api/rooms/${roomId}/quit`, { method: 'POST' });
+      toast.info('Left auction room cleanly');
+      navigate('/');
+    } catch (e) {
+      toast.error(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleNominateSubmit = async () => {
     if (nomSelected.length === 0) return;
     await hostAction('nominate', { playerIds: nomSelected });
@@ -282,7 +329,7 @@ export default function LiveAuction() {
   const soldLots = (state.lots || []).filter((l) => l.status === 'sold');
   const unsoldLots = (state.lots || []).filter((l) => l.status === 'unsold');
 
-  const currentLegend = currentLot ? isLegendRating(currentLot.calculated_rating) : false;
+  const currentLegend = currentLot ? isLegendPlayer(currentLot) : false;
   const currentRoleMeta = currentLot ? getRoleMeta(currentLot.primary_role) : null;
 
   return (
@@ -374,7 +421,7 @@ export default function LiveAuction() {
             <div
               key={currentLot.id}
               className={`comic-animate-in relative overflow-hidden ${
-                currentLegend ? 'comic-card-gold' : 'comic-card'
+                currentLegend ? 'comic-card-gold ring-4 ring-[#FACC15]/70' : 'comic-card'
               }`}
             >
               {/* Subtle Melbourne & Lord's Stadium Atmosphere Behind Stage */}
@@ -385,17 +432,26 @@ export default function LiveAuction() {
                 className="absolute inset-0 w-full h-full object-cover opacity-[0.07] pointer-events-none select-none"
               />
               {/* Illustrated Stadium Header Strip */}
-              <div className="relative z-10 h-16 bg-[#166534] border-b-2 border-[#111827] px-5 flex items-center justify-between overflow-hidden">
+              <div
+                className={`relative z-10 h-16 border-b-2 border-[#111827] px-5 flex items-center justify-between overflow-hidden ${
+                  currentLegend ? 'bg-[#991B1B]' : 'bg-[#166534]'
+                }`}
+              >
                 <img
                   src="/assets/mcg-comic.webp"
                   alt=""
                   aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover opacity-35 pointer-events-none"
+                  className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none"
                 />
                 <div className="relative z-10 flex items-center gap-2">
                   <span className="text-xs font-display font-bold uppercase text-white bg-[#111827]/85 px-3 py-1 rounded-full border border-[#FACC15]/50">
                     Lot #{currentLot.auction_order} · Round {currentLot.round_number}
                   </span>
+                  {currentLegend && (
+                    <span className="inline-flex items-center gap-1 text-xs font-comic tracking-wider uppercase text-[#111827] bg-[#FACC15] px-3 py-0.5 rounded-full border-2 border-[#111827]">
+                      <Crown className="w-3.5 h-3.5 text-[#B91C1C]" /> ALL-TIME LEGEND CARD
+                    </span>
+                  )}
                   <span className="hidden sm:inline-block text-[11px] font-display font-bold uppercase text-[#FACC15] bg-[#111827]/75 px-2.5 py-1 rounded-full">
                     {currentLot.auction_order % 2 === 1 ? 'Melbourne Arena' : 'London Pavilion'}
                   </span>
@@ -442,8 +498,8 @@ export default function LiveAuction() {
                           </span>
                         )}
                         {currentLegend && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#B91C1C] text-[#FACC15] border-2 border-[#111827] font-bold">
-                            <Crown className="w-3 h-3" /> Star
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#B91C1C] text-[#FACC15] border-2 border-[#111827] font-extrabold uppercase">
+                            <Crown className="w-3 h-3" /> Legend
                           </span>
                         )}
                       </div>
@@ -631,7 +687,58 @@ export default function LiveAuction() {
             </div>
           )}
 
-          {/* Host Controls */}
+          {/* Player Controls (Always visible to players — no Host/Admin controls exposed!) */}
+          {myTeam && (
+            <div className="comic-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <h3 className="font-comic text-2xl text-[#166534]">PLAYER CONTROLS</h3>
+                <p className="text-[11px] text-[#4B5563] font-semibold">
+                  {myTeam.is_auto_mode
+                    ? 'Auto Mode ON: Smart AI strategist is drafting for your franchise.'
+                    : 'Manual Control: Bid, skip lots, toggle Auto Mode, or quit anytime.'}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {currentLot && !isHighestBidder && room.status === 'live' && (
+                  <button
+                    onClick={passLot}
+                    disabled={busy || hasPassedLot}
+                    className="comic-btn-crease px-3.5 py-2 text-xs cursor-pointer"
+                  >
+                    <SkipForward className="w-3.5 h-3.5" /> {hasPassedLot ? 'Skipped ✓' : 'Skip Lot'}
+                  </button>
+                )}
+                <button
+                  onClick={handleToggleMyAuto}
+                  disabled={busy}
+                  className={`px-3.5 py-2 text-xs cursor-pointer ${
+                    myTeam.is_auto_mode ? 'comic-btn-bat' : 'comic-btn-wickets'
+                  }`}
+                >
+                  <Bot className="w-3.5 h-3.5" /> Auto Mode: {myTeam.is_auto_mode ? 'ON' : 'OFF'}
+                </button>
+                {state.teams.filter((t) => t.owner_id && t.owner_id !== user?.id && !t.is_auto_mode).length === 0 && (
+                  <button
+                    onClick={handleSkipDeck}
+                    disabled={busy}
+                    className="comic-btn-bat px-3.5 py-2 text-xs cursor-pointer"
+                    title="Auto-draft remaining slots and advance straight to Playing XI"
+                  >
+                    <FastForward className="w-3.5 h-3.5" /> Skip Deck → XI
+                  </button>
+                )}
+                <button
+                  onClick={handleQuitMatch}
+                  disabled={busy}
+                  className="comic-btn-ball px-3.5 py-2 text-xs cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" /> Quit Game
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Host Controls — Strictly Admin Host Account Only */}
           {isHost && (
             <div className="comic-card p-4 sm:p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -803,8 +910,14 @@ export default function LiveAuction() {
 
                 {rightTab === 'queue' &&
                   pendingLots.slice(0, 40).map((l) => (
-                    <div key={l.id} className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#F4FBF7] border border-[#111827]/15">
-                      <span className="text-[#111827] truncate">
+                    <div
+                      key={l.id}
+                      className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg border ${
+                        l.is_legend ? 'bg-[#FEF9C3] border-[#111827]' : 'bg-[#F4FBF7] border-[#111827]/15'
+                      }`}
+                    >
+                      <span className="text-[#111827] truncate flex items-center gap-1">
+                        {l.is_legend && <Crown className="w-3 h-3 text-[#B91C1C] shrink-0" />}
                         #{l.auction_order} {l.name} <span className="text-[#4B5563]">({l.primary_role})</span>
                       </span>
                       <span className="font-mono font-bold text-[#166534] shrink-0">{formatCr(l.base_price)}</span>
