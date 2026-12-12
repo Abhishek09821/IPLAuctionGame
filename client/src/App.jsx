@@ -18,25 +18,24 @@ export default function App() {
     <AuthProvider>
       <ToastProvider>
         <BrowserRouter>
-          <div className="relative min-h-screen flex flex-col bg-[#080F1C] text-[#F4F7FC]">
-            {/* Ambient Midnight Stadium Atmospheric Lighting (non-distracting backdrop) */}
-            <div className="fixed inset-0 -z-20 pointer-events-none overflow-hidden bg-[#080F1C]">
-              <div
-                className="absolute -top-44 left-1/4 w-[620px] h-[620px] rounded-full opacity-20 blur-3xl"
-                style={{ background: 'radial-gradient(circle, rgba(77,214,200,0.32) 0%, transparent 70%)' }}
-              />
-              <div
-                className="absolute -top-36 right-1/5 w-[560px] h-[560px] rounded-full opacity-15 blur-3xl"
-                style={{ background: 'radial-gradient(circle, rgba(184,243,107,0.28) 0%, transparent 70%)' }}
-              />
-              <div
-                className="absolute inset-0 opacity-[0.06]"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(to right, rgba(244,247,252,0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(244,247,252,0.16) 1px, transparent 1px)',
-                  backgroundSize: '64px 64px',
-                }}
-              />
+          <div className="relative min-h-screen flex flex-col comic-pitch-bg text-[#111827]">
+            {/* Ambient Comic Australia (MCG) & England (Lord's) Stadium Background Layer */}
+            <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden opacity-[0.14]">
+              <div className="grid grid-cols-1 md:grid-cols-2 h-full w-full">
+                <img
+                  src="/assets/mcg-comic.webp"
+                  alt=""
+                  aria-hidden="true"
+                  className="w-full h-full object-cover"
+                />
+                <img
+                  src="/assets/lords-comic.webp"
+                  alt=""
+                  aria-hidden="true"
+                  className="hidden md:block w-full h-full object-cover"
+                />
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-b from-[#ECFDF5]/60 via-[#ECFDF5]/45 to-[#ECFDF5]/85" />
             </div>
 
             <Navbar />

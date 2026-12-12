@@ -19,18 +19,18 @@ export default function PlayerAvatar({ player, size = 'md', eager = false, class
   };
   const sizeClasses = sizeMap[size] || sizeMap.md;
   const legend = isLegendRating(player?.calculated_rating);
-  const roleMeta = getRoleMeta(player?.primary_role);
+  const rm = getRoleMeta(player?.primary_role);
 
-  const borderClass = legend
-    ? 'border-[#E6BD70]/70 shadow-[0_0_24px_rgba(230,189,112,0.22)]'
-    : 'border-white/15 shadow-[0_8px_20px_rgba(0,0,0,0.4)]';
+  const borderCls = legend
+    ? 'border-2 border-[#111827] shadow-[3px_3px_0_#111827] bg-[#FEF08A]'
+    : 'border-2 border-[#111827] shadow-[2px_2px_0_#111827] bg-[#DCFCE7]';
 
   if (player?.image_url && !imgFailed) {
     return (
-      <div className={`${sizeClasses} relative overflow-hidden border ${borderClass} bg-[#101C2C] shrink-0 ${className}`}>
+      <div className={`${sizeClasses} relative overflow-hidden ${borderCls} shrink-0 ${className}`}>
         <img
           src={player.image_url}
-          alt={player.name || 'Player portrait'}
+          alt={player.name || 'Cricketer'}
           loading={eager ? 'eager' : 'lazy'}
           onError={() => setImgFailed(true)}
           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -41,34 +41,31 @@ export default function PlayerAvatar({ player, size = 'md', eager = false, class
 
   return (
     <div
-      className={`${sizeClasses} relative overflow-hidden border ${borderClass} bg-gradient-to-br from-[#1B2A3D] via-[#101C2C] to-[#080F1C] flex items-center justify-center shrink-0 select-none ${className}`}
+      className={`${sizeClasses} relative overflow-hidden ${borderCls} flex items-center justify-center shrink-0 select-none ${className}`}
     >
-      {/* Clean Athlete Silhouette Vector */}
+      {/* Crisp Comic Athlete Silhouette */}
       <svg
         viewBox="0 0 64 64"
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 w-full h-[88%] opacity-25"
-        fill={legend ? '#E6BD70' : roleMeta.accentHex}
+        className="absolute inset-x-0 bottom-0 w-full h-[86%] opacity-25"
+        fill={legend ? '#B91C1C' : '#166534'}
       >
         <circle cx="32" cy="21" r="10" />
         <path d="M13 58c1.5-11.5 9-18 19-18s17.5 6.5 19 18H13z" />
       </svg>
 
-      {/* Subtle Corner Accent Light */}
-      <div
-        className="absolute inset-0 opacity-20"
-        style={{
-          background: `radial-gradient(circle at 25% 20%, ${legend ? '#E6BD70' : roleMeta.accentHex}, transparent 65%)`,
-        }}
-      />
-
       <span
-        className={`relative z-10 font-display font-extrabold tracking-wide ${
-          legend ? 'text-[#E6BD70]' : 'text-[#F4F7FC]'
+        className={`relative z-10 font-comic tracking-wider ${
+          legend ? 'text-[#991B1B]' : 'text-[#14532D]'
         }`}
+        style={{ textShadow: '1px 1px 0 rgba(255,255,255,0.85)' }}
       >
         {getInitials(player?.name)}
       </span>
+      <span
+        className="sr-only"
+        data-role={rm.short}
+      />
     </div>
   );
 }

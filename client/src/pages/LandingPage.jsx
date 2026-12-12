@@ -1,28 +1,19 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Gavel, Trophy, Users, Shield, Sparkles, ChevronRight } from 'lucide-react';
+import { Gavel, Users, Trophy, Database, ArrowRight, Zap, Globe, PlusCircle } from 'lucide-react';
 import { apiFetch, formatCr } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
 export default function LandingPage() {
-  const { user } = useAuth();
+  const { user, login } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
 
   const [roomCode, setRoomCode] = useState('');
-  const [data, setData] = useState({ myRooms: [], previousResults: [] });
+  const [data, setData] = useState({ myRooms: [], openRooms: [], previousResults: [] });
   const [joining, setJoining] = useState(false);
-  const [allowVideo, setAllowVideo] = useState(true);
-
-  const joinSectionRef = useRef(null);
-  const codeInputRef = useRef(null);
-
-  useEffect(() => {
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const saveData = navigator.connection?.saveData;
-    if (reducedMotion || saveData) setAllowVideo(false);
-  }, []);
+  const [startingSolo, setStartingSolo] = useState(false);
 
   useEffect(() => {
     apiFetch('/api/rooms')
@@ -48,6 +39,49 @@ export default function LandingPage() {
     }
   };
 
+  // One-click simple Solo vs Intelligent AI launch
+  const handleQuickSoloVsAI = async () => {
+    setStartingSolo(true);
+    try {
+      let currentUser = user;
+      if (!currentUser) {
+        await login('host@iplauction.local', 'Host@123');
+        const me = await apiFetch('/api/auth/me');
+        currentUser = me.user;
+      }
+      const created = await apiFetch('/api/rooms', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: `${currentUser?.username || 'Solo'}'s Quick XI Cup`,
+          purse: 100,
+          squad_size: 11,
+          auction_player_limit: 64,
+          min_base_price: 0.25,
+          bid_timer_seconds: 12,
+          anti_snipe_seconds: 4,
+          bid_increment: 0.25,
+          enforce_overseas_limit: true,
+          max_overseas_xi: 4,
+          ai_fill: true,
+        }),
+      });
+      await apiFetch(`/api/rooms/${created.room.id}/pool`, {
+        method: 'POST',
+        body: JSON.stringify({ autoCurate: true, limit: 64 }),
+      });
+      await apiFetch(`/api/rooms/${created.room.id}/join`, {
+        method: 'POST',
+        body: JSON.stringify({ displayName: currentUser?.username || 'Player 1' }),
+      });
+      toast.success(`Room #${created.room.room_code} ready! Pick your team or hit Start.`);
+      navigate(`/room/${created.room.id}/lobby`);
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setStartingSolo(false);
+    }
+  };
+
   const getRoomLink = (r) => {
     if (r.status === 'live' || r.status === 'paused') return `/room/${r.id}/auction`;
     if (r.status === 'xi_selection') return `/room/${r.id}/xi`;
@@ -55,258 +89,233 @@ export default function LandingPage() {
     return `/room/${r.id}/lobby`;
   };
 
-  const scrollToJoin = () => {
-    joinSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(() => codeInputRef.current?.focus(), 420);
-  };
-
   return (
-    <div className="space-y-16 pb-16">
-      {/* Immersive Full-Screen Midnight Stadium Hero */}
-      <section className="relative min-h-[82vh] flex items-center overflow-hidden border-b border-white/10">
-        <div className="absolute inset-0 -z-10 overflow-hidden bg-[#080F1C]">
-          {allowVideo ? (
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              poster="/assets/stadium-night.webp"
-              className="w-full h-full object-cover scale-105 opacity-70"
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-8 comic-animate-in">
+      {/* Comic Cover Double-Panel Hero (50/30/10/10 Green Cricket Field Theme) */}
+      <section className="grid lg:grid-cols-12 gap-6 items-stretch">
+        {/* Left 7 Cols: Green Outfield Comic Cover */}
+        <div className="lg:col-span-7 comic-card-green comic-halftone p-6 sm:p-8 flex flex-col justify-between gap-6 relative overflow-hidden">
+          <div className="space-y-4 relative z-10">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="comic-burst bg-[#FACC15] text-[#111827] text-xs">
+                <Gavel className="w-3.5 h-3.5" /> COMIC CRICKET DRAFT
+              </span>
+              <span className="comic-burst bg-white text-[#111827] text-xs">
+                SOLO VS SMART AI OR 8-PLAYER MULTIPLAYER
+              </span>
+            </div>
+
+            <h1
+              className="font-comic text-5xl sm:text-6xl lg:text-7xl text-[#FACC15] leading-[0.95]"
+              style={{ textShadow: '3px 3px 0 #111827' }}
             >
-              <source src="/assets/stadium-hero.webm" type="video/webm" />
-              <source src="/assets/stadium-hero.mp4" type="video/mp4" />
-            </video>
-          ) : (
-            <img
-              src="/assets/stadium-night.webp"
-              alt="Night cricket stadium illuminated by floodlights"
-              className="w-full h-full object-cover opacity-65"
-            />
-          )}
-          {/* Broadcast Vignette & Depth Overlays */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(180deg, rgba(8,15,28,0.68) 0%, rgba(8,15,28,0.52) 45%, rgba(8,15,28,0.96) 100%)',
-            }}
-          />
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(circle at 22% 42%, rgba(8,15,28,0.82) 0%, transparent 65%)',
-            }}
-          />
-        </div>
+              IPL AUCTION GAME
+            </h1>
 
-        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-16 md:py-24">
-          <div className="max-w-3xl space-y-7 ms-animate-fade-up">
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#101C2C]/90 border border-[#4DD6C8]/35 text-[#4DD6C8] text-xs font-semibold tracking-wide backdrop-blur-md">
-              <span className="w-2 h-2 rounded-full bg-[#4DD6C8] animate-pulse" />
-              MIDNIGHT STADIUM · REAL-TIME FRANCHISE DRAFT
-            </div>
-
-            <div className="space-y-4">
-              <h1 className="font-display font-extrabold text-5xl sm:text-6xl lg:text-7xl text-[#F4F7FC] leading-[1.02] tracking-tight">
-                BUILD YOUR{' '}
-                <span className="bg-gradient-to-r from-[#B8F36B] via-[#E6BD70] to-[#4DD6C8] bg-clip-text text-transparent">
-                  ALL-TIME XI.
-                </span>
-              </h1>
-              <p className="font-display font-bold text-base sm:text-xl tracking-widest text-[#E6BD70] uppercase">
-                ONE AUCTION. 1200 LEGENDS. ONE CHAMPION.
-              </p>
-              <p className="text-[#91A0B3] text-sm sm:text-base max-w-2xl leading-relaxed">
-                Step onto the floodlit floor with a ₹100 Crore purse. Outsmart rivals across live anti-snipe
-                bidding wars, draft a balanced 16-player squad from two decades of Cricsheet cricket history,
-                and let our 5-pillar statistical rating engine crown the ultimate franchise.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <button
-                onClick={() => navigate(user ? '/host' : '/auth')}
-                className="ms-btn-primary px-7 py-3.5 text-sm sm:text-base cursor-pointer"
-              >
-                <Gavel className="w-4.5 h-4.5" />
-                CREATE AUCTION
-              </button>
-              <button
-                onClick={scrollToJoin}
-                className="ms-btn-secondary px-7 py-3.5 text-sm sm:text-base cursor-pointer"
-              >
-                <Users className="w-4.5 h-4.5 text-[#4DD6C8]" />
-                JOIN ROOM
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Key Broadcast Metrics Strip */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 -mt-12 relative z-20">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 ms-animate-fade-up">
-          {[
-            { label: 'Era-Spanning Legends', value: '1,150+', sub: 'Cricsheet 2000–Present', color: 'text-[#B8F36B]' },
-            { label: 'Franchise Purse', value: '₹100 Cr', sub: 'Real-Time Reserve Cap', color: 'text-[#E6BD70]' },
-            { label: 'Squad / Playing XI', value: '16 / 11', sub: 'Max 4 Overseas Rule', color: 'text-[#4DD6C8]' },
-            { label: 'Rating Pillars', value: '5 Metrics', sub: 'Bat · Bowl · AR · WK · Bal', color: 'text-[#F4F7FC]' },
-          ].map((stat) => (
-            <div key={stat.label} className="ms-surface ms-card-interactive rounded-2xl p-5 space-y-1">
-              <div className="text-xs font-medium text-[#91A0B3]">{stat.label}</div>
-              <div className={`font-num text-3xl sm:text-4xl font-extrabold ${stat.color}`}>{stat.value}</div>
-              <div className="text-[11px] text-[#91A0B3]/80">{stat.sub}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Visual Stadium Journey & Room Entry */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-7 grid sm:grid-cols-3 gap-4">
-          {[
-            {
-              step: '01',
-              title: 'Scout The Vault',
-              desc: 'Explore 1,150+ IPL & T20 greats with verified batting, bowling, and era-normalized scores.',
-              img: '/assets/stadium-aerial.webp',
-              alt: 'Aerial view of cricket stadium and central pitch',
-              accent: 'text-[#4DD6C8]',
-            },
-            {
-              step: '02',
-              title: 'Master The Hammer',
-              desc: 'Dynamic 20s timers, +5s anti-snipe extensions, Round 2 unsold steals, and solo or group play.',
-              img: '/assets/stadium-pitch.webp',
-              alt: 'Cricket pitch view inside illuminated stadium',
-              accent: 'text-[#B8F36B]',
-            },
-            {
-              step: '03',
-              title: 'Claim The Crown',
-              desc: 'Drag-and-drop your Playing XI, lock Captain & Keeper, and audit transparent 100-point ratings.',
-              img: '/assets/trophy-gold.webp',
-              alt: 'Golden championship trophy under dark stadium lights',
-              accent: 'text-[#E6BD70]',
-            },
-          ].map((card) => (
-            <div key={card.step} className="ms-surface ms-card-interactive rounded-2xl overflow-hidden flex flex-col group">
-              <div className="relative h-36 overflow-hidden bg-[#101C2C]">
-                <img
-                  src={card.img}
-                  alt={card.alt}
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-80"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#101C2C] via-[#101C2C]/35 to-transparent" />
-                <span className={`absolute top-3 left-3 text-xs font-extrabold px-2.5 py-1 rounded-lg bg-[#080F1C]/85 border border-white/10 ${card.accent}`}>
-                  STAGE {card.step}
-                </span>
-              </div>
-              <div className="p-4 space-y-2 flex-1 flex flex-col">
-                <h3 className="font-display font-bold text-base text-[#F4F7FC]">{card.title}</h3>
-                <p className="text-xs text-[#91A0B3] leading-relaxed flex-1">{card.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Join Room Console */}
-        <div ref={joinSectionRef} className="lg:col-span-5 ms-card-gold rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-5 relative overflow-hidden">
-          <img
-            src="/assets/stadium-floodlights.webp"
-            alt="Stadium floodlights"
-            loading="lazy"
-            className="absolute inset-0 w-full h-full object-cover opacity-15 pointer-events-none"
-          />
-          <div className="relative z-10 space-y-2">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E6BD70]">
-              <Shield className="w-4 h-4" /> DIRECT ARENA ACCESS
-            </div>
-            <h2 className="font-display font-extrabold text-2xl text-[#F4F7FC]">
-              Enter Existing Room
-            </h2>
-            <p className="text-xs sm:text-sm text-[#91A0B3]">
-              Have a 6-character room code? Jump straight into the lobby, live auction stage, or championship standings.
+            <p className="text-emerald-50 text-sm sm:text-base max-w-xl font-medium leading-relaxed">
+              Grab a franchise, manage your ₹100 Crore purse, outbid friends or intelligent AI
+              team bosses on real cricket legends, chat live in your room, and crown the strongest XI!
             </p>
           </div>
 
-          <form onSubmit={handleJoinByCode} className="relative z-10 space-y-3">
-            <div className="flex items-stretch gap-2.5">
+          {/* Dead-Simple Primary Play Actions */}
+          <div className="relative z-10 space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                onClick={handleQuickSoloVsAI}
+                disabled={startingSolo}
+                className="comic-btn-red px-5 py-3.5 text-sm cursor-pointer"
+              >
+                <Zap className="w-4 h-4" />
+                {startingSolo ? 'Setting Up Pitch...' : 'Quick Play (11-Player vs AI)'}
+              </button>
+
+              <button
+                onClick={() => navigate(user ? '/host' : '/auth')}
+                className="comic-btn-gold px-5 py-3.5 text-sm cursor-pointer"
+              >
+                <PlusCircle className="w-4 h-4" /> Create Custom Room
+              </button>
+
+              <button
+                onClick={() => navigate('/players')}
+                className="comic-btn-white px-4 py-3.5 text-sm cursor-pointer"
+              >
+                <Database className="w-4 h-4 text-[#166534]" /> Player Database
+              </button>
+            </div>
+
+            {/* 3 Simple Rules Strip */}
+            <div className="grid grid-cols-3 gap-2.5 pt-2">
+              {[
+                ['1. Claim Team', 'Solo or invite friends in room chat'],
+                ['2. Win Bids', 'Smart AI fills any empty seats'],
+                ['3. Auto or Pick XI', 'Best 11 scored out of 100 pts'],
+              ].map(([title, sub]) => (
+                <div
+                  key={title}
+                  className="rounded-xl bg-[#14532D]/90 border-2 border-[#111827] px-3 py-2 text-xs"
+                >
+                  <div className="font-display font-bold text-[#FACC15]">{title}</div>
+                  <div className="text-[11px] text-emerald-100 leading-snug mt-0.5">{sub}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Right 5 Cols: AI-Generated Australia & England Comic Stadium Cards + Join Code */}
+        <div className="lg:col-span-5 flex flex-col gap-5">
+          <div className="grid grid-cols-2 gap-4">
+            <div className="comic-card overflow-hidden group">
+              <div className="relative h-36 sm:h-40 overflow-hidden bg-[#DCFCE7]">
+                <img
+                  src="/assets/mcg-comic.webp"
+                  alt="Comic illustration of Australian Melbourne-style green cricket stadium"
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#FACC15] border-2 border-[#111827] text-[10px] font-display font-bold text-[#111827]">
+                  🇦🇺 MELBOURNE
+                </span>
+              </div>
+              <div className="px-3 py-2 bg-[#F4FBF7] border-t-2 border-[#111827] text-xs font-display font-bold text-[#166534]">
+                Australian Mega Oval
+              </div>
+            </div>
+
+            <div className="comic-card overflow-hidden group">
+              <div className="relative h-36 sm:h-40 overflow-hidden bg-[#DCFCE7]">
+                <img
+                  src="/assets/lords-comic.webp"
+                  alt="Comic illustration of English Lord's-style green cricket ground"
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#FACC15] border-2 border-[#111827] text-[10px] font-display font-bold text-[#111827]">
+                  🏴󠁧󠁢󠁥󠁮󠁧󠁿 LONDON
+                </span>
+              </div>
+              <div className="px-3 py-2 bg-[#F4FBF7] border-t-2 border-[#111827] text-xs font-display font-bold text-[#166534]">
+                English Pavilion Ground
+              </div>
+            </div>
+          </div>
+
+          {/* Join by Room Code Box */}
+          <div className="comic-card-gold p-5 flex-1 flex flex-col justify-between gap-4">
+            <div>
+              <h2 className="font-comic text-2xl text-[#111827] flex items-center gap-2">
+                <Users className="w-5 h-5 text-[#B91C1C]" /> JOIN A FRIEND&apos;S ROOM
+              </h2>
+              <p className="text-xs text-[#374151] font-medium mt-0.5">
+                Enter a 6-character code to jump straight into the multiplayer lobby, chat &amp; live bidding.
+              </p>
+            </div>
+            <form onSubmit={handleJoinByCode} className="flex items-stretch gap-2.5">
               <input
-                ref={codeInputRef}
                 type="text"
                 value={roomCode}
                 onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
-                placeholder="ENTER CODE (E.G. A4F9B2)"
+                placeholder="ROOM CODE"
                 maxLength={10}
-                className="flex-1 min-w-0 px-4 py-3 rounded-xl bg-[#080F1C]/90 border border-white/15 text-[#F4F7FC] font-num font-bold text-sm tracking-widest uppercase focus:outline-none focus:border-[#B8F36B]"
+                className="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#111827] font-mono text-sm font-bold tracking-widest uppercase focus:outline-none focus:border-[#166534]"
               />
               <button
                 type="submit"
                 disabled={joining || !roomCode.trim()}
-                className="ms-btn-gold px-5 py-3 text-sm shrink-0 cursor-pointer"
+                className="comic-btn-green px-5 py-2.5 text-xs shrink-0 cursor-pointer"
               >
-                <span>{joining ? 'Joining...' : 'Join'}</span>
-                <ArrowRight className="w-4 h-4" />
+                {joining ? 'Joining...' : 'Join'} <ArrowRight className="w-4 h-4" />
               </button>
-            </div>
-          </form>
-
-          <div className="relative z-10 flex items-center justify-between pt-3 border-t border-white/10 text-xs text-[#91A0B3]">
-            <button
-              type="button"
-              onClick={() => navigate('/players')}
-              className="text-[#4DD6C8] hover:text-[#B8F36B] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
-            >
-              Browse 1,150+ Player Database <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-            <span className="inline-flex items-center gap-1 text-[#E6BD70]">
-              <Sparkles className="w-3.5 h-3.5" /> Solo or Multiplayer
-            </span>
+            </form>
           </div>
         </div>
       </section>
 
-      {/* Active & Recent Rooms */}
-      {user && data.myRooms?.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display font-extrabold text-2xl text-[#F4F7FC]">Your Ongoing & Past Rooms</h2>
-            <button
-              onClick={() => navigate('/host')}
-              className="text-xs font-semibold text-[#B8F36B] hover:underline cursor-pointer"
-            >
-              Open Full Dashboard →
+      {/* Open Multiplayer Room Browser */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Globe className="w-5 h-5 text-[#166534]" />
+            <h2 className="font-comic text-3xl text-[#111827]">LIVE MULTIPLAYER ROOMS</h2>
+          </div>
+          <button
+            onClick={() => navigate(user ? '/host' : '/auth')}
+            className="text-xs font-display font-bold text-[#B91C1C] hover:underline cursor-pointer uppercase"
+          >
+            + Open New Room
+          </button>
+        </div>
+
+        {(data.openRooms || []).length === 0 ? (
+          <div className="comic-card p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="text-sm font-medium text-[#374151]">
+              No open lobbies right now. Launch a <strong>Quick Play vs AI</strong> room or create a custom room!
+            </div>
+            <button onClick={handleQuickSoloVsAI} className="comic-btn-green px-4 py-2 text-xs cursor-pointer">
+              Launch Room Now
             </button>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {data.openRooms.map((r) => (
+              <div
+                key={r.id}
+                onClick={() => navigate(getRoomLink(r))}
+                className="comic-card comic-interactive p-4 cursor-pointer space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-display font-bold text-[#111827] text-base">{r.name}</div>
+                    <div className="text-xs text-[#4B5563]">
+                      Host: <strong>{r.host_username}</strong> ·{' '}
+                      <span className="font-mono font-bold text-[#166534]">#{r.room_code}</span>
+                    </div>
+                  </div>
+                  <span
+                    className={`px-2 py-0.5 rounded-md border-2 border-[#111827] text-[10px] font-display font-bold uppercase ${
+                      r.status === 'live' ? 'bg-[#B91C1C] text-white' : 'bg-[#FACC15] text-[#111827]'
+                    }`}
+                  >
+                    {r.status}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs pt-2 border-t-2 border-[#111827]/10">
+                  <span className="font-mono font-semibold text-[#374151]">
+                    {r.joined_teams}/8 Franchises · {r.squad_size} Players
+                  </span>
+                  <span className="font-display font-bold text-[#166534] uppercase">
+                    {r.status === 'lobby' ? 'Join Lobby →' : 'Watch Live →'}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* User's Ongoing / Past Rooms */}
+      {user && data.myRooms?.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="font-comic text-3xl text-[#166534]">YOUR ROOMS</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {data.myRooms.slice(0, 6).map((r) => (
               <div
                 key={r.id}
                 onClick={() => navigate(getRoomLink(r))}
-                className="ms-surface ms-card-interactive rounded-2xl p-5 cursor-pointer space-y-3 hover:border-[#B8F36B]/45"
+                className="comic-card-turf comic-interactive p-4 cursor-pointer space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="font-display font-bold text-[#F4F7FC] text-base">{r.name}</div>
-                    <div className="text-xs text-[#91A0B3] mt-0.5 font-num">Code: {r.room_code}</div>
+                    <div className="font-display font-bold text-[#111827] text-sm">{r.name}</div>
+                    <div className="text-xs font-mono text-[#4B5563]">#{r.room_code}</div>
                   </div>
-                  <span
-                    className={`text-[11px] px-2.5 py-0.5 rounded-full uppercase font-bold border ${
-                      r.status === 'live'
-                        ? 'bg-[#4DD6C8]/15 text-[#4DD6C8] border-[#4DD6C8]/40'
-                        : 'bg-[#E6BD70]/15 text-[#E6BD70] border-[#E6BD70]/35'
-                    }`}
-                  >
+                  <span className="text-[10px] px-2 py-0.5 rounded bg-[#166534] text-[#FACC15] font-bold uppercase border border-[#111827]">
                     {r.status.replace('_', ' ')}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs text-[#91A0B3] pt-3 border-t border-white/10">
-                  <span className="font-num">{r.joined_teams}/8 Franchises · {formatCr(r.purse)}</span>
-                  <span className="text-[#B8F36B] font-bold">{r.is_host ? 'Host Room' : 'Enter'} →</span>
+                <div className="flex items-center justify-between text-xs pt-2 border-t border-[#111827]/10">
+                  <span>{r.joined_teams}/8 Teams · {formatCr(r.purse)}</span>
+                  <span className="text-[#B91C1C] font-bold uppercase">Resume →</span>
                 </div>
               </div>
             ))}
@@ -314,53 +323,58 @@ export default function LandingPage() {
         </section>
       )}
 
-      {/* Championship Hall of Fame */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Trophy className="w-5 h-5 text-[#E6BD70]" />
-            <h2 className="font-display font-extrabold text-2xl text-[#F4F7FC]">Championship Hall of Fame</h2>
-          </div>
+      {/* Hall of Fame with AI-Generated Trophy Art */}
+      <section className="space-y-3">
+        <div className="flex items-center gap-2">
+          <Trophy className="w-5 h-5 text-[#B91C1C]" />
+          <h2 className="font-comic text-3xl text-[#111827]">CHAMPIONSHIP HALL OF FAME</h2>
         </div>
         {data.previousResults?.length === 0 ? (
-          <div className="ms-surface rounded-2xl p-8 text-center space-y-3">
+          <div className="comic-card p-6 flex flex-wrap items-center gap-5">
             <img
-              src="/assets/trophy-gold.webp"
-              alt="Championship Trophy"
+              src="/assets/trophy-comic.webp"
+              alt="Golden Cricket Trophy comic artwork"
               loading="lazy"
-              className="w-16 h-16 rounded-2xl object-cover mx-auto border border-[#E6BD70]/40"
+              className="w-20 h-20 rounded-xl border-2 border-[#111827] shadow-[3px_3px_0_#111827] object-cover shrink-0"
             />
-            <div className="font-display font-bold text-lg text-[#F4F7FC]">Inaugural Trophy Awaits</div>
-            <p className="text-sm text-[#91A0B3] max-w-md mx-auto">
-              Complete a live auction and lock Playing XIs to immortalize the winning franchise here.
-            </p>
+            <div className="space-y-1">
+              <div className="font-display font-bold text-base text-[#111827]">No Champions Crowned Yet!</div>
+              <p className="text-xs text-[#4B5563]">
+                Start a Quick Play room or invite friends, complete the auction, and claim the inaugural comic trophy.
+              </p>
+            </div>
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 gap-5">
+          <div className="grid md:grid-cols-2 gap-4">
             {data.previousResults.map((r) => {
               const champs = (r.standings || []).filter((s) => s.rank === 1);
               return (
                 <div
                   key={r.id}
                   onClick={() => navigate(`/room/${r.id}/results`)}
-                  className="ms-card-gold ms-card-interactive rounded-2xl p-5 cursor-pointer space-y-4"
+                  className="comic-card comic-interactive p-4 cursor-pointer flex items-center gap-4"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="font-display font-bold text-lg text-[#F4F7FC]">{r.name}</div>
-                      <div className="text-xs text-[#91A0B3]">Host: {r.host_username} · #{r.room_code}</div>
+                  <img
+                    src="/assets/trophy-comic.webp"
+                    alt="Trophy"
+                    loading="lazy"
+                    className="w-16 h-16 rounded-xl border-2 border-[#111827] object-cover shrink-0"
+                  />
+                  <div className="flex-1 min-w-0 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-display font-bold text-[#111827] truncate">{r.name}</div>
+                      <span className="px-2 py-0.5 rounded bg-[#FACC15] border border-[#111827] text-[11px] font-bold shrink-0">
+                        {champs.map((c) => c.team_name).join(' & ')}
+                      </span>
                     </div>
-                    <span className="text-xs px-3 py-1 rounded-full bg-[#E6BD70] text-[#080F1C] font-bold shrink-0">
-                      {champs.map((c) => c.team_name).join(' & ')}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-4 gap-2 pt-3 border-t border-white/10">
-                    {(r.standings || []).slice(0, 4).map((s) => (
-                      <div key={s.short_name} className="rounded-xl bg-[#080F1C]/60 px-2.5 py-2 text-xs">
-                        <div className="text-[#91A0B3] font-medium">#{s.rank} {s.short_name}</div>
-                        <div className="font-num font-bold text-sm text-[#F4F7FC]">{Number(s.final_score).toFixed(1)}</div>
-                      </div>
-                    ))}
+                    <div className="grid grid-cols-4 gap-2 text-xs">
+                      {(r.standings || []).slice(0, 4).map((s) => (
+                        <div key={s.short_name} className="bg-[#F4FBF7] rounded px-2 py-1 border border-[#111827]/15">
+                          <div className="text-[10px] text-[#4B5563]">#{s.rank} {s.short_name}</div>
+                          <div className="font-mono font-bold text-[#166534]">{Number(s.final_score).toFixed(1)}</div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               );

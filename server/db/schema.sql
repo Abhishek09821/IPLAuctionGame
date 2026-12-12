@@ -92,7 +92,7 @@ CREATE TABLE IF NOT EXISTS auction_rooms (
     CHECK (status IN ('lobby', 'live', 'paused', 'round1_done', 'completed', 'xi_selection', 'xi_locked', 'finished')),
   purse NUMERIC(6, 2) NOT NULL DEFAULT 100.00,
   squad_size INTEGER NOT NULL DEFAULT 16 CHECK (squad_size BETWEEN 11 AND 25),
-  auction_player_limit INTEGER NOT NULL DEFAULT 150 CHECK (auction_player_limit BETWEEN 128 AND 300),
+  auction_player_limit INTEGER NOT NULL DEFAULT 150 CHECK (auction_player_limit BETWEEN 30 AND 300),
   min_base_price NUMERIC(6, 2) NOT NULL DEFAULT 0.25,
   bid_timer_seconds INTEGER NOT NULL DEFAULT 20 CHECK (bid_timer_seconds BETWEEN 5 AND 120),
   anti_snipe_seconds INTEGER NOT NULL DEFAULT 5 CHECK (anti_snipe_seconds BETWEEN 0 AND 30),
@@ -105,6 +105,7 @@ CREATE TABLE IF NOT EXISTS auction_rooms (
   paused_remaining_ms INTEGER,
   round_number INTEGER NOT NULL DEFAULT 1,
   auto_advance BOOLEAN NOT NULL DEFAULT TRUE,
+  ai_fill BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -228,4 +229,18 @@ CREATE TABLE IF NOT EXISTS auction_events (
 );
 
 CREATE INDEX IF NOT EXISTS idx_events_room ON auction_events (room_id, created_at DESC);
+
+-- 13. Real-Time Room Chat Messages
+CREATE TABLE IF NOT EXISTS room_messages (
+  id SERIAL PRIMARY KEY,
+  room_id UUID NOT NULL REFERENCES auction_rooms(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  sender_name VARCHAR(80) NOT NULL,
+  team_short VARCHAR(10),
+  team_color VARCHAR(16),
+  message TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_room_messages_room ON room_messages (room_id, created_at DESC);
 

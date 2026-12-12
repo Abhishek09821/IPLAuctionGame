@@ -25,7 +25,7 @@ export default function AuthPage() {
     try {
       if (mode === 'login') {
         await login(identifier, password);
-        toast.success('Welcome to Midnight Stadium.');
+        toast.success('Signed in! Welcome to IPL Auction Game.');
         navigate('/host');
       } else {
         await register(username, email, password);
@@ -55,41 +55,41 @@ export default function AuthPage() {
 
   if (user) {
     return (
-      <div className="max-w-lg mx-auto px-4 py-14 ms-animate-fade-up">
-        <div className="ms-card-gold rounded-2xl p-6 sm:p-8 space-y-6">
+      <div className="max-w-lg mx-auto px-4 py-12 comic-animate-in">
+        <div className="comic-card p-6 sm:p-8 space-y-5">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[#B8F36B]/15 border border-[#B8F36B]/40 flex items-center justify-center text-[#B8F36B]">
+            <div className="w-11 h-11 rounded-xl bg-[#166534] text-[#FACC15] border-2 border-[#111827] flex items-center justify-center">
               <UserCheck className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="font-display font-extrabold text-2xl text-[#F4F7FC]">Franchise Manager Profile</h1>
-              <p className="text-xs text-[#91A0B3]">{user.email} · Role: {user.role}</p>
+              <h1 className="font-comic text-3xl text-[#111827]">OWNER PROFILE</h1>
+              <p className="text-xs text-[#4B5563]">{user.email} · Role: {user.role}</p>
             </div>
           </div>
 
           <form onSubmit={handleProfileSave} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#91A0B3] mb-1.5">Display Username</label>
+              <label className="block text-xs font-bold text-[#374151] mb-1">Display Username</label>
               <input
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#080F1C] border border-white/15 text-[#F4F7FC] text-sm focus:outline-none focus:border-[#B8F36B]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#111827] text-sm focus:outline-none focus:border-[#166534]"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#91A0B3] mb-1.5">Profile Image URL (optional)</label>
+              <label className="block text-xs font-bold text-[#374151] mb-1">Profile Image URL (optional)</label>
               <input
                 type="url"
                 value={profileImage}
                 onChange={(e) => setProfileImage(e.target.value)}
                 placeholder="https://..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#080F1C] border border-white/15 text-[#F4F7FC] text-sm focus:outline-none focus:border-[#B8F36B]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#111827] text-sm focus:outline-none focus:border-[#166534]"
               />
             </div>
-            {error && <p className="text-xs text-red-400 font-semibold">{error}</p>}
-            <button type="submit" disabled={busy} className="ms-btn-primary px-6 py-2.5 text-sm cursor-pointer">
+            {error && <p className="text-xs text-[#B91C1C] font-bold">{error}</p>}
+            <button type="submit" disabled={busy} className="comic-btn-green px-6 py-2.5 text-sm cursor-pointer">
               {busy ? 'Saving...' : 'Save Profile'}
             </button>
           </form>
@@ -99,18 +99,18 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-4 py-12 ms-animate-fade-up">
-      <div className="ms-surface rounded-2xl p-6 sm:p-7 space-y-6">
-        <div className="space-y-1 text-center">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4DD6C8]">
-            <ShieldCheck className="w-4 h-4" /> MIDNIGHT STADIUM ACCESS
-          </div>
-          <h1 className="font-display font-extrabold text-2xl text-[#F4F7FC]">
-            {mode === 'login' ? 'Sign In to Draft' : 'Create Owner Account'}
+    <div className="max-w-md mx-auto px-4 py-12 comic-animate-in">
+      <div className="comic-card p-6 sm:p-7 space-y-5">
+        <div className="text-center space-y-1">
+          <span className="comic-burst bg-[#FACC15] text-[#111827] text-xs">
+            <ShieldCheck className="w-3.5 h-3.5" /> PLAYER ACCESS
+          </span>
+          <h1 className="font-comic text-4xl text-[#166534] pt-1">
+            {mode === 'login' ? 'ENTER THE STADIUM' : 'NEW FRANCHISE OWNER'}
           </h1>
         </div>
 
-        <div className="grid grid-cols-2 p-1 rounded-xl bg-[#080F1C] border border-white/10">
+        <div className="grid grid-cols-2 p-1 rounded-xl bg-[#ECFDF5] border-2 border-[#111827]">
           {[
             ['login', 'Sign In'],
             ['register', 'Register'],
@@ -122,8 +122,8 @@ export default function AuthPage() {
                 setMode(m);
                 setError('');
               }}
-              className={`py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
-                mode === m ? 'bg-[#1B2A3D] text-[#B8F36B]' : 'text-[#91A0B3] hover:text-[#F4F7FC]'
+              className={`py-2 rounded-lg text-xs font-display font-bold uppercase cursor-pointer ${
+                mode === m ? 'bg-[#166534] text-[#FACC15]' : 'text-[#374151] hover:text-[#111827]'
               }`}
             >
               {label}
@@ -134,45 +134,45 @@ export default function AuthPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'login' ? (
             <div>
-              <label className="block text-xs font-semibold text-[#91A0B3] mb-1.5">Email or Username</label>
+              <label className="block text-xs font-bold text-[#374151] mb-1">Email or Username</label>
               <input
                 type="text"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 required
                 placeholder="host@iplauction.local"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#080F1C] border border-white/15 text-[#F4F7FC] text-sm focus:outline-none focus:border-[#B8F36B]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#111827] text-sm focus:outline-none focus:border-[#166534]"
               />
             </div>
           ) : (
             <>
               <div>
-                <label className="block text-xs font-semibold text-[#91A0B3] mb-1.5">Username</label>
+                <label className="block text-xs font-bold text-[#374151] mb-1">Username</label>
                 <input
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
-                  placeholder="franchise_owner"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#080F1C] border border-white/15 text-[#F4F7FC] text-sm focus:outline-none focus:border-[#B8F36B]"
+                  placeholder="cricket_boss"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#111827] text-sm focus:outline-none focus:border-[#166534]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#91A0B3] mb-1.5">Email</label>
+                <label className="block text-xs font-bold text-[#374151] mb-1">Email</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   placeholder="owner@example.com"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#080F1C] border border-white/15 text-[#F4F7FC] text-sm focus:outline-none focus:border-[#B8F36B]"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#111827] text-sm focus:outline-none focus:border-[#166534]"
                 />
               </div>
             </>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-[#91A0B3] mb-1.5">Password</label>
+            <label className="block text-xs font-bold text-[#374151] mb-1">Password</label>
             <input
               type="password"
               value={password}
@@ -180,20 +180,20 @@ export default function AuthPage() {
               required
               minLength={6}
               placeholder="••••••"
-              className="w-full px-3.5 py-2.5 rounded-xl bg-[#080F1C] border border-white/15 text-[#F4F7FC] text-sm focus:outline-none focus:border-[#B8F36B]"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white border-2 border-[#111827] text-sm focus:outline-none focus:border-[#166534]"
             />
           </div>
 
-          {error && <p className="text-xs text-red-400 font-semibold">{error}</p>}
+          {error && <p className="text-xs text-[#B91C1C] font-bold">{error}</p>}
 
-          <button type="submit" disabled={busy} className="ms-btn-primary w-full py-3 text-sm cursor-pointer">
-            {busy ? 'Authenticating...' : mode === 'login' ? 'Enter Stadium' : 'Create Account'}
+          <button type="submit" disabled={busy} className="comic-btn-red w-full py-3 text-sm cursor-pointer">
+            {busy ? 'Please wait...' : mode === 'login' ? 'Sign In & Play' : 'Create Account'}
           </button>
         </form>
 
-        <div className="pt-4 border-t border-white/10 space-y-2.5">
-          <div className="text-[11px] uppercase tracking-wider text-[#91A0B3] font-semibold flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-[#E6BD70]" /> Quick Demo Access
+        <div className="pt-4 border-t-2 border-[#111827]/15 space-y-2.5">
+          <div className="text-[11px] uppercase tracking-wider text-[#4B5563] font-bold flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-[#B91C1C]" /> 1-Click Demo Accounts
           </div>
           <div className="grid grid-cols-2 gap-2.5">
             <button
@@ -210,10 +210,10 @@ export default function AuthPage() {
                   setBusy(false);
                 }
               }}
-              className="p-3 rounded-xl bg-[#080F1C] hover:bg-[#1B2A3D] border border-white/10 hover:border-[#E6BD70]/50 text-xs text-left transition-colors cursor-pointer"
+              className="p-3 rounded-xl bg-[#FEF9C3] hover:bg-[#FACC15] border-2 border-[#111827] text-xs text-left cursor-pointer"
             >
-              <div className="font-bold text-[#E6BD70]">Demo Host</div>
-              <div className="text-[#91A0B3] truncate">auctioneer</div>
+              <div className="font-display font-bold text-[#111827]">Demo Host</div>
+              <div className="text-[#4B5563] truncate">auctioneer</div>
             </button>
             <button
               type="button"
@@ -229,10 +229,10 @@ export default function AuthPage() {
                   setBusy(false);
                 }
               }}
-              className="p-3 rounded-xl bg-[#080F1C] hover:bg-[#1B2A3D] border border-white/10 hover:border-[#4DD6C8]/50 text-xs text-left transition-colors cursor-pointer"
+              className="p-3 rounded-xl bg-[#DCFCE7] hover:bg-[#BBF7D0] border-2 border-[#111827] text-xs text-left cursor-pointer"
             >
-              <div className="font-bold text-[#4DD6C8]">Demo Admin</div>
-              <div className="text-[#91A0B3] truncate">admin</div>
+              <div className="font-display font-bold text-[#166534]">Demo Admin</div>
+              <div className="text-[#4B5563] truncate">admin</div>
             </button>
           </div>
         </div>

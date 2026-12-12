@@ -57,8 +57,8 @@ export default function AdminPlayers() {
         sort,
       });
       const res = await apiFetch(`/api/players?${params.toString()}`);
-      setPlayers(res.players);
-      setPagination(res.pagination);
+      setPlayers(res.players || []);
+      setPagination(res.pagination || { page: 1, totalPages: 1, total: 0 });
     } catch (e) {
       toast.error(e.message);
     } finally {
@@ -124,7 +124,7 @@ export default function AdminPlayers() {
       const res = await apiFetch(`/api/players/${playerId}/image`, { method: 'POST', body: form });
       setSelectedPlayer((prev) => (prev ? { ...prev, image_url: res.player.image_url } : prev));
       fetchPlayers();
-      toast.success('Player photograph uploaded.');
+      toast.success('Player photograph updated.');
     } catch (e2) {
       toast.error(e2.message);
     }
@@ -163,29 +163,26 @@ export default function AdminPlayers() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6 ms-animate-fade-up">
-      {/* Database Header */}
-      <div className="relative rounded-2xl overflow-hidden ms-surface p-6 sm:p-7 flex flex-wrap items-end justify-between gap-4">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-6 comic-animate-in">
+      {/* Header Banner */}
+      <div className="comic-card-green relative overflow-hidden p-6 flex flex-wrap items-end justify-between gap-4">
         <img
-          src="/assets/stadium-aerial.webp"
-          alt="Cricket Ground Aerial View"
-          loading="lazy"
-          className="absolute inset-0 w-full h-full object-cover opacity-15 pointer-events-none"
+          src="/assets/mcg-comic.webp"
+          alt="Australian Cricket Ground Illustration"
+          className="absolute inset-0 w-full h-full object-cover opacity-18 pointer-events-none"
         />
-        <div className="relative z-10 space-y-1">
-          <div className="text-xs font-bold uppercase tracking-wider text-[#B8F36B]">
-            Scouting Registry · Collectible Cards
-          </div>
-          <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-[#F4F7FC]">
-            Player Database
+        <div className="relative z-10">
+          <span className="comic-burst bg-[#FACC15] text-[#111827] text-[11px]">PLAYER ALMANAC</span>
+          <h1 className="font-comic text-4xl text-white mt-1.5" style={{ textShadow: '2px 2px 0 #111827' }}>
+            CRICKET PLAYER DATABASE ({pagination.total.toLocaleString()})
           </h1>
-          <p className="text-sm text-[#91A0B3]">
-            {pagination.total.toLocaleString()} era-spanning cricketers · Gold highlights indicate Legend-tier ratings (75+).
+          <p className="text-xs sm:text-sm text-emerald-100">
+            Cricsheet stats (2000–present) · Gold comic frames mark Legend-tier stars (75+ rating).
           </p>
         </div>
 
         {user && (
-          <div className="relative z-10 flex flex-wrap items-center gap-2.5">
+          <div className="relative z-10 flex flex-wrap items-center gap-2">
             <button
               onClick={() =>
                 setEditModal({
@@ -202,29 +199,29 @@ export default function AdminPlayers() {
                   image_url: '',
                 })
               }
-              className="ms-btn-primary px-4 py-2 text-xs cursor-pointer"
+              className="comic-btn-gold px-3.5 py-2 text-xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" /> Add Player
             </button>
-            <button onClick={() => setCsvModal(true)} className="ms-btn-secondary px-4 py-2 text-xs cursor-pointer">
-              <Upload className="w-3.5 h-3.5 text-[#4DD6C8]" /> CSV Import
+            <button onClick={() => setCsvModal(true)} className="comic-btn-white px-3.5 py-2 text-xs cursor-pointer">
+              <Upload className="w-3.5 h-3.5 text-[#166534]" /> CSV Import
             </button>
-            <button onClick={openDuplicates} className="ms-btn-secondary px-3.5 py-2 text-xs cursor-pointer">
-              <AlertTriangle className="w-3.5 h-3.5 text-[#E6BD70]" /> Duplicates
+            <button onClick={openDuplicates} className="comic-btn-white px-3.5 py-2 text-xs cursor-pointer">
+              <AlertTriangle className="w-3.5 h-3.5 text-[#B91C1C]" /> Duplicates
             </button>
             {user.role === 'admin' && (
-              <button onClick={openWeights} className="ms-btn-secondary px-3.5 py-2 text-xs cursor-pointer">
-                <Sliders className="w-3.5 h-3.5 text-[#4DD6C8]" /> Weights
+              <button onClick={openWeights} className="comic-btn-white px-3.5 py-2 text-xs cursor-pointer">
+                <Sliders className="w-3.5 h-3.5 text-[#166534]" /> Weights
               </button>
             )}
           </div>
         )}
       </div>
 
-      {/* Filter Console */}
-      <div className="ms-surface grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 rounded-2xl p-4">
+      {/* Filters */}
+      <div className="comic-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 p-4">
         <div className="lg:col-span-2 relative">
-          <Search className="w-4 h-4 text-[#91A0B3] absolute left-3.5 top-3" />
+          <Search className="w-4 h-4 text-[#4B5563] absolute left-3 top-2.5" />
           <input
             type="text"
             value={search}
@@ -233,7 +230,7 @@ export default function AdminPlayers() {
               setPage(1);
             }}
             placeholder="Search player name or ID..."
-            className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-[#080F1C] border border-white/15 text-sm text-[#F4F7FC] focus:outline-none focus:border-[#B8F36B]"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-white border-2 border-[#111827] text-sm focus:outline-none focus:border-[#166534]"
           />
         </div>
         <select
@@ -242,7 +239,7 @@ export default function AdminPlayers() {
             setCountry(e.target.value);
             setPage(1);
           }}
-          className="px-3 py-2.5 rounded-xl bg-[#080F1C] border border-white/15 text-sm text-[#F4F7FC] focus:outline-none focus:border-[#B8F36B]"
+          className="px-3 py-2 rounded-xl bg-white border-2 border-[#111827] text-sm"
         >
           <option value="All">All Countries</option>
           {filters.countries.map((c) => (
@@ -255,7 +252,7 @@ export default function AdminPlayers() {
             setRole(e.target.value);
             setPage(1);
           }}
-          className="px-3 py-2.5 rounded-xl bg-[#080F1C] border border-white/15 text-sm text-[#F4F7FC] focus:outline-none focus:border-[#B8F36B]"
+          className="px-3 py-2 rounded-xl bg-white border-2 border-[#111827] text-sm"
         >
           <option value="All">All Roles</option>
           <option value="Batter">Batter</option>
@@ -271,7 +268,7 @@ export default function AdminPlayers() {
             setStatus(e.target.value);
             setPage(1);
           }}
-          className="px-3 py-2.5 rounded-xl bg-[#080F1C] border border-white/15 text-sm text-[#F4F7FC] focus:outline-none focus:border-[#B8F36B]"
+          className="px-3 py-2 rounded-xl bg-white border-2 border-[#111827] text-sm"
         >
           <option value="All">Active &amp; Retired</option>
           <option value="Active">Active</option>
@@ -283,7 +280,7 @@ export default function AdminPlayers() {
             setSort(e.target.value);
             setPage(1);
           }}
-          className="px-3 py-2.5 rounded-xl bg-[#080F1C] border border-white/15 text-sm text-[#F4F7FC] focus:outline-none focus:border-[#B8F36B]"
+          className="px-3 py-2 rounded-xl bg-white border-2 border-[#111827] text-sm"
         >
           <option value="rating_desc">Rating: High → Low</option>
           <option value="rating_asc">Rating: Low → High</option>
@@ -292,7 +289,7 @@ export default function AdminPlayers() {
         </select>
       </div>
 
-      {/* Collectible Player Grid */}
+      {/* Player Cards */}
       {loading ? (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {Array.from({ length: 12 }).map((_, i) => (
@@ -301,7 +298,7 @@ export default function AdminPlayers() {
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {players.map((p, idx) => {
+          {players.map((p) => {
             const primaryStat = p.stats?.[0];
             const legend = isLegendRating(p.calculated_rating);
             const rm = getRoleMeta(p.primary_role);
@@ -309,61 +306,51 @@ export default function AdminPlayers() {
               <div
                 key={p.id}
                 onClick={() => openDetail(p.id)}
-                style={{ animationDelay: `${Math.min(idx * 25, 250)}ms` }}
-                className={`group ms-card-interactive ms-animate-fade-up rounded-2xl p-4 cursor-pointer flex flex-col justify-between gap-3.5 ${
-                  legend ? 'ms-card-gold' : 'ms-surface hover:border-[#4DD6C8]/45'
+                className={`group comic-interactive p-4 cursor-pointer flex flex-col justify-between gap-3 ${
+                  legend ? 'comic-card-gold' : 'comic-card'
                 }`}
               >
                 <div className="flex items-start gap-3">
                   <PlayerAvatar player={p} size="md" />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      {legend && <Crown className="w-3.5 h-3.5 text-[#E6BD70] shrink-0" />}
-                      <div className="font-display font-bold text-[#F4F7FC] text-sm truncate group-hover:text-[#B8F36B] transition-colors">
+                    <div className="flex items-center gap-1">
+                      {legend && <Crown className="w-3.5 h-3.5 text-[#B91C1C] shrink-0" />}
+                      <div className="font-display font-bold text-[#111827] text-sm truncate group-hover:text-[#166534]">
                         {p.name}
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px]">
-                      <span className="text-[#91A0B3]">
+                      <span className="font-semibold text-[#374151]">
                         {getCountryFlag(p.country)} {p.country}
                       </span>
-                      <span className={`px-1.5 py-0.5 rounded-md border font-semibold ${rm.badgeClass}`}>
-                        {rm.short}
-                      </span>
+                      <span className={`px-1.5 py-0.5 rounded border font-bold ${rm.badgeClass}`}>{rm.short}</span>
                     </div>
-                    <div className="flex items-center gap-2 mt-1 text-[11px] text-[#91A0B3]">
-                      <span className={p.status === 'Active' ? 'text-[#4DD6C8] font-semibold' : ''}>{p.status}</span>
-                      <span>· {p.career_start || '?'}–{p.career_end || '?'}</span>
+                    <div className="text-[11px] text-[#4B5563] mt-1">
+                      {p.status} · {p.career_start || '?'}–{p.career_end || '?'}
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div
-                      className={`inline-block px-2 py-0.5 rounded-lg font-num text-base font-extrabold ${
-                        legend
-                          ? 'bg-[#E6BD70]/20 text-[#E6BD70] border border-[#E6BD70]/45'
-                          : 'bg-[#080F1C] text-[#4DD6C8] border border-white/10'
-                      }`}
-                    >
+                    <div className="inline-block px-2 py-0.5 rounded-lg bg-[#166534] text-[#FACC15] border-2 border-[#111827] font-mono text-sm font-bold">
                       {p.calculated_rating !== null ? Number(p.calculated_rating).toFixed(1) : 'N/A'}
                     </div>
-                    <div className="text-[10px] text-[#91A0B3] uppercase mt-0.5">OVR</div>
+                    <div className="text-[10px] text-[#4B5563] uppercase font-bold mt-0.5">OVR</div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-xs">
+                <div className="grid grid-cols-3 gap-2 pt-2.5 border-t-2 border-[#111827]/10 text-xs">
                   <div>
-                    <div className="text-[10px] text-[#91A0B3] uppercase">{primaryStat?.format || 'Stats'} M</div>
-                    <div className="font-num font-bold text-[#F4F7FC]">{formatNum(primaryStat?.matches)}</div>
+                    <div className="text-[10px] text-[#4B5563] uppercase font-bold">{primaryStat?.format || 'Stats'} M</div>
+                    <div className="font-mono font-bold text-[#111827]">{formatNum(primaryStat?.matches)}</div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-[#91A0B3] uppercase">Runs / Wkts</div>
-                    <div className="font-num font-bold text-[#F4F7FC]">
+                    <div className="text-[10px] text-[#4B5563] uppercase font-bold">Runs / Wkts</div>
+                    <div className="font-mono font-bold text-[#111827]">
                       {primaryStat ? `${formatNum(primaryStat.runs)} / ${formatNum(primaryStat.wickets)}` : 'N/A'}
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[10px] text-[#91A0B3] uppercase">Base</div>
-                    <div className="font-num font-bold text-[#B8F36B]">{formatCr(p.base_price)}</div>
+                    <div className="text-[10px] text-[#4B5563] uppercase font-bold">Base</div>
+                    <div className="font-mono font-bold text-[#B91C1C]">{formatCr(p.base_price)}</div>
                   </div>
                 </div>
               </div>
@@ -374,145 +361,133 @@ export default function AdminPlayers() {
 
       {/* Pagination */}
       <div className="flex items-center justify-between pt-2">
-        <div className="text-xs text-[#91A0B3] font-num font-semibold">
-          Page {pagination.page} of {pagination.totalPages} · {pagination.total} players
+        <div className="text-xs font-bold text-[#374151]">
+          Page {pagination.page} of {pagination.totalPages} ({pagination.total} total)
         </div>
         <div className="flex items-center gap-2.5">
           <button
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="ms-btn-secondary px-3.5 py-2 text-xs cursor-pointer"
+            className="comic-btn-white px-3.5 py-1.5 text-xs cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4" /> Prev
           </button>
           <button
             disabled={page >= pagination.totalPages}
             onClick={() => setPage((p) => p + 1)}
-            className="ms-btn-secondary px-3.5 py-2 text-xs cursor-pointer"
+            className="comic-btn-white px-3.5 py-1.5 text-xs cursor-pointer"
           >
             Next <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* Player Profile Modal */}
+      {/* Player Detail Modal */}
       {selectedPlayer && (
-        <div className="fixed inset-0 z-50 bg-[#080F1C]/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto ms-animate-fade-in">
-          <div className="ms-card-gold w-full max-w-3xl rounded-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-[#111827]/75 flex items-center justify-center p-4 overflow-y-auto">
+          <div className="comic-card w-full max-w-3xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-4">
                 <PlayerAvatar player={selectedPlayer} size="lg" />
                 <div>
-                  <div className="text-xs text-[#91A0B3] font-num">{selectedPlayer.external_id}</div>
-                  <h2 className="font-display font-extrabold text-3xl text-[#F4F7FC]">{selectedPlayer.name}</h2>
-                  <div className="text-sm text-[#91A0B3]">
-                    {getCountryFlag(selectedPlayer.country)} {selectedPlayer.country} ·{' '}
-                    <span className="text-[#4DD6C8] font-semibold">{selectedPlayer.primary_role}</span>
-                    {selectedPlayer.secondary_role ? ` / ${selectedPlayer.secondary_role}` : ''} ·{' '}
-                    {selectedPlayer.status} ({selectedPlayer.career_start || '?'}–{selectedPlayer.career_end || '?'})
+                  <div className="text-xs font-mono text-[#4B5563]">{selectedPlayer.external_id}</div>
+                  <h2 className="font-comic text-4xl text-[#166534]">{selectedPlayer.name}</h2>
+                  <div className="text-sm font-semibold text-[#374151]">
+                    {getCountryFlag(selectedPlayer.country)} {selectedPlayer.country} · {selectedPlayer.primary_role}
+                    {selectedPlayer.secondary_role ? ` / ${selectedPlayer.secondary_role}` : ''} · {selectedPlayer.status} (
+                    {selectedPlayer.career_start || '?'}–{selectedPlayer.career_end || '?'})
                   </div>
-                  <div className="text-xs text-[#91A0B3] mt-1">
+                  <div className="text-xs text-[#4B5563] mt-1">
                     Bat: {selectedPlayer.batting_style || 'N/A'} · Bowl: {selectedPlayer.bowling_style || 'N/A'} · Base:{' '}
-                    <span className="text-[#B8F36B] font-num font-bold">{formatCr(selectedPlayer.base_price)}</span>
+                    <span className="text-[#B91C1C] font-bold font-mono">{formatCr(selectedPlayer.base_price)}</span>
                   </div>
                 </div>
               </div>
-              <button
-                onClick={() => setSelectedPlayer(null)}
-                className="p-2 rounded-xl text-[#91A0B3] hover:text-white hover:bg-[#1B2A3D] cursor-pointer"
-              >
+              <button onClick={() => setSelectedPlayer(null)} className="comic-btn-white p-1.5 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 rounded-xl bg-[#080F1C]/80 border border-white/10 p-4">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 rounded-xl bg-[#ECFDF5] border-2 border-[#111827] p-4">
               <div>
-                <div className="text-[10px] text-[#91A0B3] uppercase font-semibold">Overall Rating</div>
-                <div className="font-num text-2xl font-extrabold text-[#B8F36B] mt-0.5">
+                <div className="text-[10px] text-[#4B5563] uppercase font-bold">Overall Rating</div>
+                <div className="inline-block mt-0.5 px-2.5 py-0.5 rounded-lg bg-[#166534] font-mono text-xl font-bold text-[#FACC15]">
                   {selectedPlayer.calculated_rating ?? 'N/A'}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#91A0B3] uppercase font-semibold">Confidence</div>
-                <div className="text-sm font-bold text-[#F4F7FC] mt-1">
+                <div className="text-[10px] text-[#4B5563] uppercase font-bold">Confidence</div>
+                <div className="text-sm font-bold text-[#111827] mt-1">
                   {selectedPlayer.rating_breakdown?.confidenceLabel || 'N/A'} ({selectedPlayer.rating_confidence ?? 0}%)
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#91A0B3] uppercase font-semibold">Batting</div>
-                <div className="font-num text-base font-bold text-[#E6BD70] mt-1">
+                <div className="text-[10px] text-[#4B5563] uppercase font-bold">Batting</div>
+                <div className="font-mono text-sm font-bold text-[#111827] mt-1">
                   {selectedPlayer.rating_breakdown?.battingScore ?? 'N/A'}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#91A0B3] uppercase font-semibold">Bowling</div>
-                <div className="font-num text-base font-bold text-[#4DD6C8] mt-1">
+                <div className="text-[10px] text-[#4B5563] uppercase font-bold">Bowling</div>
+                <div className="font-mono text-sm font-bold text-[#111827] mt-1">
                   {selectedPlayer.rating_breakdown?.bowlingScore ?? 'N/A'}
                 </div>
               </div>
               <div>
-                <div className="text-[10px] text-[#91A0B3] uppercase font-semibold">All-Round</div>
-                <div className="font-num text-base font-bold text-[#F4F7FC] mt-1">
+                <div className="text-[10px] text-[#4B5563] uppercase font-bold">All-Round</div>
+                <div className="font-mono text-sm font-bold text-[#111827] mt-1">
                   {selectedPlayer.rating_breakdown?.allrounderScore ?? 'N/A'}
                 </div>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#91A0B3]">
-                Career Statistics by Format (Unavailable fields remain N/A)
-              </h3>
-              <div className="overflow-x-auto rounded-xl border border-white/10">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-[#080F1C] text-[#E6BD70] uppercase border-b border-white/10">
+            <div className="overflow-x-auto rounded-xl border-2 border-[#111827]">
+              <table className="w-full text-xs text-left">
+                <thead className="bg-[#166534] text-[#FACC15] uppercase border-b-2 border-[#111827]">
+                  <tr>
+                    <th className="px-3 py-2">Format</th>
+                    <th className="px-3 py-2">Mat</th>
+                    <th className="px-3 py-2">Runs</th>
+                    <th className="px-3 py-2">Bat Avg</th>
+                    <th className="px-3 py-2">SR</th>
+                    <th className="px-3 py-2">50/100</th>
+                    <th className="px-3 py-2">Wkts</th>
+                    <th className="px-3 py-2">Bowl Avg</th>
+                    <th className="px-3 py-2">Econ</th>
+                    <th className="px-3 py-2">Dot%</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#111827]/15 bg-white">
+                  {(selectedPlayer.stats || []).length === 0 ? (
                     <tr>
-                      <th className="px-3 py-2.5">Format</th>
-                      <th className="px-3 py-2.5">Mat</th>
-                      <th className="px-3 py-2.5">Runs</th>
-                      <th className="px-3 py-2.5">Bat Avg</th>
-                      <th className="px-3 py-2.5">SR</th>
-                      <th className="px-3 py-2.5">50/100</th>
-                      <th className="px-3 py-2.5">Wkts</th>
-                      <th className="px-3 py-2.5">Bowl Avg</th>
-                      <th className="px-3 py-2.5">Econ</th>
-                      <th className="px-3 py-2.5">Dot%</th>
+                      <td colSpan={10} className="px-3 py-4 text-center text-[#4B5563]">
+                        No statistics recorded for this player.
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/5 bg-[#101C2C]/70 text-[#F4F7FC]">
-                    {(selectedPlayer.stats || []).length === 0 ? (
-                      <tr>
-                        <td colSpan={10} className="px-3 py-5 text-center text-[#91A0B3]">
-                          No statistics recorded for this player.
-                        </td>
+                  ) : (
+                    selectedPlayer.stats.map((s) => (
+                      <tr key={s.id} className="hover:bg-[#ECFDF5]">
+                        <td className="px-3 py-2 font-bold">{s.format}</td>
+                        <td className="px-3 py-2 font-mono">{formatNum(s.matches)}</td>
+                        <td className="px-3 py-2 font-mono">{formatNum(s.runs)}</td>
+                        <td className="px-3 py-2 font-mono">{formatNum(s.batting_average, 2)}</td>
+                        <td className="px-3 py-2 font-mono">{formatNum(s.strike_rate, 2)}</td>
+                        <td className="px-3 py-2 font-mono">{s.fifties !== null ? `${s.fifties}/${s.hundreds ?? 0}` : 'N/A'}</td>
+                        <td className="px-3 py-2 font-mono">{formatNum(s.wickets)}</td>
+                        <td className="px-3 py-2 font-mono">{formatNum(s.bowling_average, 2)}</td>
+                        <td className="px-3 py-2 font-mono">{formatNum(s.economy, 2)}</td>
+                        <td className="px-3 py-2 font-mono">{formatNum(s.dot_ball_pct, 1)}</td>
                       </tr>
-                    ) : (
-                      selectedPlayer.stats.map((s) => (
-                        <tr key={s.id} className="hover:bg-[#1B2A3D]/60">
-                          <td className="px-3 py-2 font-bold">{s.format}</td>
-                          <td className="px-3 py-2 font-num">{formatNum(s.matches)}</td>
-                          <td className="px-3 py-2 font-num">{formatNum(s.runs)}</td>
-                          <td className="px-3 py-2 font-num">{formatNum(s.batting_average, 2)}</td>
-                          <td className="px-3 py-2 font-num">{formatNum(s.strike_rate, 2)}</td>
-                          <td className="px-3 py-2 font-num">{s.fifties !== null ? `${s.fifties}/${s.hundreds ?? 0}` : 'N/A'}</td>
-                          <td className="px-3 py-2 font-num">{formatNum(s.wickets)}</td>
-                          <td className="px-3 py-2 font-num">{formatNum(s.bowling_average, 2)}</td>
-                          <td className="px-3 py-2 font-num">{formatNum(s.economy, 2)}</td>
-                          <td className="px-3 py-2 font-num">{formatNum(s.dot_ball_pct, 1)}</td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              <div className="text-[11px] text-[#91A0B3]">
-                Source: {selectedPlayer.data_source || 'N/A'} · Updated: {new Date(selectedPlayer.last_updated).toLocaleDateString()}
-              </div>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
 
             {user && (
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
-                <label className="ms-btn-secondary px-4 py-2 text-xs cursor-pointer">
-                  <ImageIcon className="w-3.5 h-3.5 text-[#4DD6C8]" /> Upload Verified Photo
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t-2 border-[#111827]/15">
+                <label className="comic-btn-white px-3.5 py-2 text-xs cursor-pointer">
+                  <ImageIcon className="w-3.5 h-3.5 text-[#166534]" /> Upload Player Photo
                   <input
                     type="file"
                     accept="image/*"
@@ -525,7 +500,7 @@ export default function AdminPlayers() {
                     setEditModal({ ...selectedPlayer });
                     setSelectedPlayer(null);
                   }}
-                  className="ms-btn-gold px-4 py-2 text-xs cursor-pointer"
+                  className="comic-btn-gold px-4 py-2 text-xs cursor-pointer"
                 >
                   <Edit3 className="w-3.5 h-3.5" /> Edit Player Record
                 </button>
@@ -535,43 +510,41 @@ export default function AdminPlayers() {
         </div>
       )}
 
-      {/* Edit/Add Player Modal */}
+      {/* Edit/Add Modal */}
       {editModal && (
-        <div className="fixed inset-0 z-50 bg-[#080F1C]/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto ms-animate-fade-in">
-          <form onSubmit={handleSavePlayer} className="ms-surface w-full max-w-lg rounded-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#111827]/75 flex items-center justify-center p-4 overflow-y-auto">
+          <form onSubmit={handleSavePlayer} className="comic-card w-full max-w-lg p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-display font-extrabold text-2xl text-[#E6BD70]">
-                {editModal.id ? 'Edit Player' : 'Add New Player'}
-              </h2>
-              <button type="button" onClick={() => setEditModal(null)} className="text-[#91A0B3] hover:text-white cursor-pointer">
+              <h2 className="font-comic text-3xl text-[#166534]">{editModal.id ? 'EDIT PLAYER' : 'ADD PLAYER'}</h2>
+              <button type="button" onClick={() => setEditModal(null)} className="comic-btn-white p-1.5 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div className="col-span-2">
-                <label className="text-xs text-[#91A0B3] font-semibold">Full Name</label>
+                <label className="text-xs font-bold">Full Name</label>
                 <input
                   required
                   value={editModal.name}
                   onChange={(e) => setEditModal({ ...editModal, name: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-xl bg-[#080F1C] border border-white/15 text-[#F4F7FC] focus:outline-none focus:border-[#B8F36B]"
+                  className="w-full mt-1 px-3 py-2 rounded-xl bg-white border-2 border-[#111827]"
                 />
               </div>
               <div>
-                <label className="text-xs text-[#91A0B3] font-semibold">Country</label>
+                <label className="text-xs font-bold">Country</label>
                 <input
                   required
                   value={editModal.country}
                   onChange={(e) => setEditModal({ ...editModal, country: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-xl bg-[#080F1C] border border-white/15 text-[#F4F7FC] focus:outline-none focus:border-[#B8F36B]"
+                  className="w-full mt-1 px-3 py-2 rounded-xl bg-white border-2 border-[#111827]"
                 />
               </div>
               <div>
-                <label className="text-xs text-[#91A0B3] font-semibold">Primary Role</label>
+                <label className="text-xs font-bold">Primary Role</label>
                 <select
                   value={editModal.primary_role}
                   onChange={(e) => setEditModal({ ...editModal, primary_role: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-xl bg-[#080F1C] border border-white/15 text-[#F4F7FC] focus:outline-none focus:border-[#B8F36B]"
+                  className="w-full mt-1 px-3 py-2 rounded-xl bg-white border-2 border-[#111827]"
                 >
                   <option>Batter</option>
                   <option>Wicketkeeper</option>
@@ -582,59 +555,59 @@ export default function AdminPlayers() {
                 </select>
               </div>
               <div>
-                <label className="text-xs text-[#91A0B3] font-semibold">Status</label>
+                <label className="text-xs font-bold">Status</label>
                 <select
                   value={editModal.status}
                   onChange={(e) => setEditModal({ ...editModal, status: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-xl bg-[#080F1C] border border-white/15 text-[#F4F7FC] focus:outline-none focus:border-[#B8F36B]"
+                  className="w-full mt-1 px-3 py-2 rounded-xl bg-white border-2 border-[#111827]"
                 >
                   <option>Active</option>
                   <option>Retired</option>
                 </select>
               </div>
               <div>
-                <label className="text-xs text-[#91A0B3] font-semibold">Base Price (₹ Cr)</label>
+                <label className="text-xs font-bold">Base Price (₹ Cr)</label>
                 <input
                   type="number"
                   step="0.05"
                   min="0.1"
                   value={editModal.base_price}
                   onChange={(e) => setEditModal({ ...editModal, base_price: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-xl bg-[#080F1C] border border-white/15 text-[#F4F7FC] font-num focus:outline-none focus:border-[#B8F36B]"
+                  className="w-full mt-1 px-3 py-2 rounded-xl bg-white border-2 border-[#111827]"
                 />
               </div>
               <div>
-                <label className="text-xs text-[#91A0B3] font-semibold">Career Start Year</label>
+                <label className="text-xs font-bold">Career Start</label>
                 <input
                   type="number"
                   value={editModal.career_start || ''}
                   onChange={(e) => setEditModal({ ...editModal, career_start: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-xl bg-[#080F1C] border border-white/15 text-[#F4F7FC] font-num focus:outline-none focus:border-[#B8F36B]"
+                  className="w-full mt-1 px-3 py-2 rounded-xl bg-white border-2 border-[#111827]"
                 />
               </div>
               <div>
-                <label className="text-xs text-[#91A0B3] font-semibold">Career End Year</label>
+                <label className="text-xs font-bold">Career End</label>
                 <input
                   type="number"
                   value={editModal.career_end || ''}
                   onChange={(e) => setEditModal({ ...editModal, career_end: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-xl bg-[#080F1C] border border-white/15 text-[#F4F7FC] font-num focus:outline-none focus:border-[#B8F36B]"
+                  className="w-full mt-1 px-3 py-2 rounded-xl bg-white border-2 border-[#111827]"
                 />
               </div>
               <div className="col-span-2">
-                <label className="text-xs text-[#91A0B3] font-semibold">Verified Image URL (optional)</label>
+                <label className="text-xs font-bold">Image URL (optional)</label>
                 <input
                   value={editModal.image_url || ''}
                   onChange={(e) => setEditModal({ ...editModal, image_url: e.target.value })}
-                  className="w-full mt-1 px-3 py-2 rounded-xl bg-[#080F1C] border border-white/15 text-[#F4F7FC] focus:outline-none focus:border-[#B8F36B]"
+                  className="w-full mt-1 px-3 py-2 rounded-xl bg-white border-2 border-[#111827]"
                 />
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setEditModal(null)} className="ms-btn-secondary px-4 py-2 text-xs cursor-pointer">
+              <button type="button" onClick={() => setEditModal(null)} className="comic-btn-white px-4 py-2 text-xs cursor-pointer">
                 Cancel
               </button>
-              <button type="submit" className="ms-btn-primary px-5 py-2 text-xs cursor-pointer">
+              <button type="submit" className="comic-btn-green px-5 py-2 text-xs cursor-pointer">
                 Save Player
               </button>
             </div>
@@ -644,29 +617,23 @@ export default function AdminPlayers() {
 
       {/* CSV Modal */}
       {csvModal && (
-        <div className="fixed inset-0 z-50 bg-[#080F1C]/85 backdrop-blur-md flex items-center justify-center p-4 ms-animate-fade-in">
-          <form onSubmit={handleCsvUpload} className="ms-surface w-full max-w-md rounded-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#111827]/75 flex items-center justify-center p-4">
+          <form onSubmit={handleCsvUpload} className="comic-card w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-display font-extrabold text-xl text-[#E6BD70]">Import Players via CSV</h2>
-              <button type="button" onClick={() => setCsvModal(false)} className="text-[#91A0B3] hover:text-white cursor-pointer">
-                <X className="w-5 h-5" />
+              <h2 className="font-comic text-2xl text-[#166534]">IMPORT CSV</h2>
+              <button type="button" onClick={() => setCsvModal(false)} className="comic-btn-white p-1.5 cursor-pointer">
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-xs text-[#91A0B3]">
-              Columns: <code className="text-[#4DD6C8] font-semibold">name, country, primary_role, status, base_price, format, matches, runs, batting_average, strike_rate, wickets, bowling_average, economy</code>. Duplicates are skipped automatically.
+            <p className="text-xs text-[#374151]">
+              Columns: <code className="font-bold text-[#B91C1C]">name, country, primary_role, status, base_price, format, matches, runs, batting_average, strike_rate, wickets, bowling_average, economy</code>.
             </p>
-            <input
-              type="file"
-              name="file"
-              accept=".csv,text/csv"
-              required
-              className="w-full text-xs text-[#91A0B3] file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border file:border-white/15 file:bg-[#080F1C] file:text-[#F4F7FC]"
-            />
+            <input type="file" name="file" accept=".csv,text/csv" required className="w-full text-xs" />
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setCsvModal(false)} className="ms-btn-secondary px-4 py-2 text-xs cursor-pointer">
+              <button type="button" onClick={() => setCsvModal(false)} className="comic-btn-white px-4 py-2 text-xs cursor-pointer">
                 Cancel
               </button>
-              <button type="submit" className="ms-btn-primary px-4 py-2 text-xs cursor-pointer">
+              <button type="submit" className="comic-btn-green px-4 py-2 text-xs cursor-pointer">
                 Upload &amp; Import
               </button>
             </div>
@@ -676,22 +643,22 @@ export default function AdminPlayers() {
 
       {/* Duplicates Modal */}
       {dupModal && (
-        <div className="fixed inset-0 z-50 bg-[#080F1C]/85 backdrop-blur-md flex items-center justify-center p-4 ms-animate-fade-in">
-          <div className="ms-surface w-full max-w-lg rounded-2xl p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-[#111827]/75 flex items-center justify-center p-4">
+          <div className="comic-card w-full max-w-lg p-6 space-y-4 max-h-[80vh] overflow-y-auto">
             <div className="flex items-center justify-between">
-              <h2 className="font-display font-extrabold text-xl text-[#E6BD70]">Duplicate Record Check</h2>
-              <button onClick={() => setDupModal(null)} className="text-[#91A0B3] hover:text-white cursor-pointer">
-                <X className="w-5 h-5" />
+              <h2 className="font-comic text-2xl text-[#B91C1C]">DUPLICATE CHECK</h2>
+              <button onClick={() => setDupModal(null)} className="comic-btn-white p-1.5 cursor-pointer">
+                <X className="w-4 h-4" />
               </button>
             </div>
             {dupModal.length === 0 ? (
-              <p className="text-sm text-[#4DD6C8] font-semibold">No duplicate player names detected in the database.</p>
+              <p className="text-sm font-bold text-[#166534]">No duplicate player names found.</p>
             ) : (
               <div className="space-y-2">
                 {dupModal.map((d) => (
-                  <div key={d.normalized_name} className="p-3 rounded-xl bg-[#080F1C]/80 border border-white/10 text-xs">
-                    <div className="font-bold text-[#E6BD70] capitalize">{d.normalized_name} ({d.count} records)</div>
-                    <div className="text-[#91A0B3] mt-1 space-y-0.5">
+                  <div key={d.normalized_name} className="p-3 rounded-xl bg-[#ECFDF5] border-2 border-[#111827] text-xs">
+                    <div className="font-bold capitalize text-[#B91C1C]">{d.normalized_name} ({d.count})</div>
+                    <div className="text-[#374151] mt-1">
                       {d.records.map((r) => (
                         <div key={r.id}>#{r.id} · {r.external_id} · {r.country} · {r.primary_role}</div>
                       ))}
@@ -704,19 +671,19 @@ export default function AdminPlayers() {
         </div>
       )}
 
-      {/* Rating Weights Modal */}
+      {/* Weights Modal */}
       {weightsModal && (
-        <div className="fixed inset-0 z-50 bg-[#080F1C]/85 backdrop-blur-md flex items-center justify-center p-4 ms-animate-fade-in">
-          <form onSubmit={saveWeights} className="ms-surface w-full max-w-md rounded-2xl p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#111827]/75 flex items-center justify-center p-4">
+          <form onSubmit={saveWeights} className="comic-card w-full max-w-md p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-display font-extrabold text-xl text-[#E6BD70]">Default Rating Weights</h2>
-              <button type="button" onClick={() => setWeightsModal(null)} className="text-[#91A0B3] hover:text-white cursor-pointer">
-                <X className="w-5 h-5" />
+              <h2 className="font-comic text-2xl text-[#166534]">RATING WEIGHTS</h2>
+              <button type="button" onClick={() => setWeightsModal(null)} className="comic-btn-white p-1.5 cursor-pointer">
+                <X className="w-4 h-4" />
               </button>
             </div>
             {['batting', 'bowling', 'allrounder', 'wicketkeeping', 'balance'].map((k) => (
               <div key={k} className="flex items-center justify-between gap-4 text-sm">
-                <label className="capitalize text-[#F4F7FC] font-semibold">{k}</label>
+                <label className="capitalize font-bold">{k}</label>
                 <input
                   type="number"
                   step="0.05"
@@ -724,15 +691,15 @@ export default function AdminPlayers() {
                   max="1"
                   value={weightsModal[k]}
                   onChange={(e) => setWeightsModal({ ...weightsModal, [k]: Number(e.target.value) })}
-                  className="w-24 px-3 py-1.5 rounded-xl bg-[#080F1C] border border-white/15 text-[#F4F7FC] font-num text-right focus:outline-none focus:border-[#B8F36B]"
+                  className="w-24 px-2.5 py-1.5 rounded-xl bg-white border-2 border-[#111827] font-mono text-right"
                 />
               </div>
             ))}
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setWeightsModal(null)} className="ms-btn-secondary px-4 py-2 text-xs cursor-pointer">
+              <button type="button" onClick={() => setWeightsModal(null)} className="comic-btn-white px-4 py-2 text-xs cursor-pointer">
                 Cancel
               </button>
-              <button type="submit" className="ms-btn-primary px-4 py-2 text-xs cursor-pointer">
+              <button type="submit" className="comic-btn-green px-4 py-2 text-xs cursor-pointer">
                 Save Weights
               </button>
             </div>

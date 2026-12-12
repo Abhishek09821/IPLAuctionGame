@@ -149,11 +149,22 @@ router.get('/', optionalAuth, async (req, res) => {
        LIMIT 10`
     );
 
+    const { rows: openRooms } = await query(
+      `SELECT r.id, r.room_code, r.name, r.status, r.purse, r.squad_size, r.auction_player_limit,
+              r.bid_timer_seconds, r.ai_fill, r.created_at, u.username AS host_username,
+              (SELECT COUNT(*)::int FROM teams t WHERE t.room_id = r.id AND (t.owner_id IS NOT NULL OR t.is_auto = TRUE)) AS joined_teams
+       FROM auction_rooms r
+       JOIN users u ON u.id = r.host_id
+       WHERE r.status IN ('lobby', 'live')
+       ORDER BY r.created_at DESC
+       LIMIT 12`
+    );
+
     let myRooms = [];
     if (req.user) {
       const { rows } = await query(
         `SELECT DISTINCT r.id, r.room_code, r.name, r.status, r.purse, r.squad_size,
-                r.auction_player_limit, r.created_at, r.host_id,
+                r.auction_player_limit, r.ai_fill, r.created_at, r.host_id,
                 (r.host_id = $1) AS is_host,
                 (SELECT COUNT(*)::int FROM teams t WHERE t.room_id = r.id AND (t.owner_id IS NOT NULL OR t.is_auto = TRUE)) AS joined_teams
          FROM auction_rooms r
@@ -166,7 +177,7 @@ router.get('/', optionalAuth, async (req, res) => {
       myRooms = rows;
     }
 
-    res.json({ myRooms, previousResults: publicFinished });
+    res.json({ myRooms, openRooms, previousResults: publicFinished });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -185,6 +196,7 @@ router.post('/', requireAuth, async (req, res) => {
     const bidIncrement = Number(b.bid_increment || 0.25);
     const enforceOverseasLimit = b.enforce_overseas_limit !== false;
     const maxOverseasXi = parseInt(b.max_overseas_xi || '4', 10);
+    const aiFill = b.ai_fill !== false;
 
     const settingsRes = await query(`SELECT value FROM platform_settings WHERE key = 'rating_weights'`);
     const ratingWeights = b.rating_weights || settingsRes.rows[0]?.value || DEFAULT_WEIGHTS;
@@ -201,8 +213,8 @@ router.post('/', requireAuth, async (req, res) => {
         `INSERT INTO auction_rooms (
           room_code, name, host_id, purse, squad_size, auction_player_limit,
           min_base_price, bid_timer_seconds, anti_snipe_seconds, bid_increment,
-          enforce_overseas_limit, max_overseas_xi, rating_weights
-        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb)
+          enforce_overseas_limit, max_overseas_xi, rating_weights, ai_fill
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb,$14)
         RETURNING *`,
         [
           code,
@@ -218,6 +230,7 @@ router.post('/', requireAuth, async (req, res) => {
           enforceOverseasLimit,
           maxOverseasXi,
           JSON.stringify(ratingWeights),
+          aiFill,
         ]
       );
       const created = rows[0];
@@ -338,7 +351,7 @@ router.post('/:roomId/pool', requireAuth, async (req, res) => {
 
       let poolItems = [];
       if (autoCurate) {
-        const targetCount = Math.min(200, Math.max(128, parseInt(limit || room.auction_player_limit || 150, 10)));
+        const targetCount = Math.min(200, Math.max(30, parseInt(limit || room.auction_player_limit || 150, 10)));
         // Balanced selection across roles, eras, and countries sorted by rating
         const roleTargets = [
           { roles: ['Batter'], take: Math.round(targetCount * 0.34) },
@@ -625,6 +638,50 @@ router.post('/:roomId/auto-advance', requireAuth, async (req, res) => {
     await auctionEngine.toggleAutoAdvance(req.params.roomId, req.user.id, req.body?.enabled);
     const state = await auctionEngine.getFullRoomState(req.params.roomId);
     res.json(state);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/:roomId/ai-mode', requireAuth, async (req, res) => {
+  try {
+    await auctionEngine.toggleAiFill(req.params.roomId, req.user.id, req.body?.enabled);
+    const state = await auctionEngine.getFullRoomState(req.params.roomId);
+    res.json(state);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/:roomId/leave-team', requireAuth, async (req, res) => {
+  try {
+    await withTransaction(async (client) => {
+      const { rows } = await client.query('SELECT * FROM auction_rooms WHERE id = $1 FOR UPDATE', [req.params.roomId]);
+      const room = rows[0];
+      if (!room) throw new Error('Room not found');
+      if (room.status !== 'lobby') throw new Error('Cannot release franchise once auction has started');
+      await client.query(
+        `UPDATE teams SET owner_id = NULL, owner_display_name = NULL, is_ready = FALSE WHERE room_id = $1 AND owner_id = $2`,
+        [room.id, req.user.id]
+      );
+    });
+    await auctionEngine.broadcastRoomState(req.params.roomId);
+    const state = await auctionEngine.getFullRoomState(req.params.roomId);
+    res.json(state);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.post('/:roomId/chat', requireAuth, async (req, res) => {
+  try {
+    const saved = await auctionEngine.postChatMessage({
+      roomId: req.params.roomId,
+      userId: req.user.id,
+      username: req.user.username,
+      message: req.body?.message,
+    });
+    res.json({ message: saved });
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

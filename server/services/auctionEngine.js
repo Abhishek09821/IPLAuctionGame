@@ -6,8 +6,24 @@ let ioInstance = null;
 
 async function ensureSchemaExtensions() {
   await query(`ALTER TABLE auction_rooms ADD COLUMN IF NOT EXISTS auto_advance BOOLEAN NOT NULL DEFAULT TRUE`);
+  await query(`ALTER TABLE auction_rooms ADD COLUMN IF NOT EXISTS ai_fill BOOLEAN NOT NULL DEFAULT TRUE`);
+  await query(`ALTER TABLE auction_rooms DROP CONSTRAINT IF EXISTS auction_rooms_auction_player_limit_check`);
+  await query(`ALTER TABLE auction_rooms ADD CONSTRAINT auction_rooms_auction_player_limit_check CHECK (auction_player_limit BETWEEN 30 AND 300)`);
   await query(`ALTER TABLE teams ADD COLUMN IF NOT EXISTS is_auto BOOLEAN NOT NULL DEFAULT FALSE`);
   await query(`ALTER TABLE teams ADD COLUMN IF NOT EXISTS auto_profile JSONB`);
+  await query(`
+    CREATE TABLE IF NOT EXISTS room_messages (
+      id SERIAL PRIMARY KEY,
+      room_id UUID NOT NULL REFERENCES auction_rooms(id) ON DELETE CASCADE,
+      user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+      sender_name VARCHAR(80) NOT NULL,
+      team_short VARCHAR(10),
+      team_color VARCHAR(16),
+      message TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  await query(`CREATE INDEX IF NOT EXISTS idx_room_messages_room ON room_messages (room_id, created_at DESC)`);
 }
 
 function setIO(io) {
@@ -157,6 +173,15 @@ async function getFullRoomState(roomId, { includeInternal = false } = {}) {
     [roomId]
   );
 
+  const messagesRes = await query(
+    `SELECT id, room_id, user_id, sender_name, team_short, team_color, message, created_at
+     FROM (
+       SELECT * FROM room_messages WHERE room_id = $1 ORDER BY created_at DESC, id DESC LIMIT 60
+     ) sub
+     ORDER BY created_at ASC, id ASC`,
+    [roomId]
+  );
+
   const rawTeams = teamsRes.rows;
   const allSlotsFilled = rawTeams.length === 8 && teams.every((t) => t.purchased_count === squadSize);
   const totalSlotsRemaining = teams.reduce((acc, t) => acc + t.remaining_slots, 0);
@@ -180,6 +205,7 @@ async function getFullRoomState(roomId, { includeInternal = false } = {}) {
       sold_price: l.sold_price !== null ? Number(l.sold_price) : null,
     })),
     events: eventsRes.rows,
+    messages: messagesRes.rows,
     checklist: {
       joinedCount,
       humanJoinedCount: humanJoinedTeams.length,
@@ -298,8 +324,14 @@ async function startAuction(roomId, hostUserId) {
       [roomId, hostUserId]
     );
 
-    // Fill any remaining open franchise seats seamlessly
-    await autoManager.assignOpenFranchiseManagers(client, roomId);
+    const openSlotsCount = tRows.filter((t) => !t.owner_id).length;
+    if (openSlotsCount > 0) {
+      if (room.ai_fill === false) {
+        throw new Error(`Waiting for ${openSlotsCount} more player(s) to join — or enable AI Fill Mode to start now`);
+      }
+      // Fill any remaining open franchise seats seamlessly with Smart AI managers
+      await autoManager.assignOpenFranchiseManagers(client, roomId);
+    }
 
     const { rows: lRows } = await client.query('SELECT COUNT(*)::int AS cnt FROM auction_lots WHERE room_id = $1', [roomId]);
     if (lRows[0].cnt < 1) {
@@ -702,6 +734,46 @@ async function toggleAutoAdvance(roomId, hostUserId, enabled) {
   await broadcastRoomState(roomId);
 }
 
+async function toggleAiFill(roomId, hostUserId, enabled) {
+  await withTransaction(async (client) => {
+    const { rows } = await client.query('SELECT * FROM auction_rooms WHERE id = $1 FOR UPDATE', [roomId]);
+    const room = rows[0];
+    if (!room) throw new Error('Room not found');
+    if (room.host_id !== hostUserId) throw new Error('Only host can change AI mode');
+    if (room.status !== 'lobby') throw new Error('AI mode can only be changed in lobby');
+    const nextVal = enabled !== undefined ? Boolean(enabled) : !room.ai_fill;
+    await client.query(`UPDATE auction_rooms SET ai_fill = $1, updated_at = NOW() WHERE id = $2`, [
+      nextVal,
+      roomId,
+    ]);
+  });
+  await broadcastRoomState(roomId);
+}
+
+async function postChatMessage({ roomId, userId, username, message }) {
+  const clean = String(message || '').trim().slice(0, 400);
+  if (!clean) throw new Error('Message cannot be empty');
+
+  const { rows: teamRows } = await query(
+    `SELECT owner_display_name, short_name, color FROM teams WHERE room_id = $1 AND owner_id = $2 LIMIT 1`,
+    [roomId, userId]
+  );
+  const team = teamRows[0];
+  const senderName = (team?.owner_display_name || username || 'Owner').trim();
+
+  const { rows } = await query(
+    `INSERT INTO room_messages (room_id, user_id, sender_name, team_short, team_color, message)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING *`,
+    [roomId, userId, senderName, team?.short_name || 'HOST', team?.color || '#15803D', clean]
+  );
+  const saved = rows[0];
+  if (ioInstance) {
+    ioInstance.to(`room:${roomId}`).emit('room:chat_message', saved);
+  }
+  return saved;
+}
+
 async function finalizeAuction(roomId, hostUserId) {
   autoManager.clearRoomAutoState(roomId);
   await withTransaction(async (client) => {
@@ -773,6 +845,8 @@ module.exports = {
   pauseAuction,
   resumeAuction,
   toggleAutoAdvance,
+  toggleAiFill,
+  postChatMessage,
   startRound2Unsold,
   nominateExtraPlayers,
   finalizeAuction,

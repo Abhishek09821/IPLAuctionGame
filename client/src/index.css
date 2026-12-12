@@ -1,15 +1,12 @@
 @import "tailwindcss";
 
-:root {
-  --ms-bg-primary: #080F1C;
-  --ms-bg-secondary: #101C2C;
-  --ms-bg-elevated: #1B2A3D;
-  --ms-accent: #B8F36B;
-  --ms-gold: #E6BD70;
-  --ms-live: #4DD6C8;
-  --ms-text-primary: #F4F7FC;
-  --ms-text-secondary: #91A0B3;
-}
+/*
+  50 / 30 / 10 / 10 Color Theory — Green Cricket Field Comic Theme
+  50% Dominant:  Light Turf Cream / Mint Paper (#ECFDF5 / #F4FBF7 / #FFFFFF)
+  30% Secondary: Lush Emerald Cricket Field Green (#166534 / #15803D)
+  10% Accent 1:  Leather Cricket Ball Crimson (#B91C1C)
+  10% Accent 2:  English Willow & Stumps Gold (#FACC15 / #FDE68A)
+*/
 
 @layer base {
   html {
@@ -18,19 +15,23 @@
 
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #080F1C;
-    color: #F4F7FC;
+    background-color: #ECFDF5;
+    color: #111827;
     overflow-x: hidden;
   }
 
-  h1, h2, h3, h4, .font-display {
-    font-family: 'Manrope', 'Inter', sans-serif;
-    letter-spacing: -0.02em;
+  .font-comic {
+    font-family: 'Bangers', 'Chakra Petch', cursive, sans-serif;
+    letter-spacing: 0.04em;
   }
 
-  .font-num {
-    font-family: 'Manrope', 'Inter', sans-serif;
-    font-variant-numeric: tabular-nums;
+  .font-display {
+    font-family: 'Chakra Petch', 'Inter', sans-serif;
+    letter-spacing: 0.01em;
+  }
+
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
   }
 
   .tabular-nums {
@@ -38,294 +39,303 @@
   }
 }
 
-/* Midnight Stadium Surfaces */
-.ms-surface {
-  background: rgba(16, 28, 44, 0.88);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(244, 247, 252, 0.08);
-  box-shadow: 0 16px 36px rgba(3, 7, 16, 0.55), inset 0 1px 0 rgba(244, 247, 252, 0.05);
+/* Crisp Mowed Cricket Outfield Stripes */
+.comic-pitch-bg {
+  background-color: #ECFDF5;
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(22, 101, 52, 0.045) 0px,
+      rgba(22, 101, 52, 0.045) 56px,
+      transparent 56px,
+      transparent 112px
+    ),
+    radial-gradient(rgba(17, 24, 39, 0.04) 1px, transparent 1px);
+  background-size: auto, 18px 18px;
 }
 
-.ms-elevated {
-  background: rgba(27, 42, 61, 0.85);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(244, 247, 252, 0.12);
-  box-shadow: 0 12px 28px rgba(3, 7, 16, 0.45), inset 0 1px 0 rgba(244, 247, 252, 0.07);
+.comic-halftone {
+  background-image: radial-gradient(rgba(17, 24, 39, 0.08) 1.25px, transparent 1.25px);
+  background-size: 10px 10px;
 }
 
-.ms-card-gold {
-  background: linear-gradient(160deg, rgba(27, 42, 61, 0.92) 0%, rgba(16, 28, 44, 0.95) 100%);
-  border: 1px solid rgba(230, 189, 112, 0.45);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 32px rgba(230, 189, 112, 0.10), inset 0 1px 0 rgba(230, 189, 112, 0.22);
+/* Comic Book Panels */
+.comic-card {
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid #111827;
+  box-shadow: 4px 4px 0 #111827;
+  border-radius: 14px;
 }
 
-.ms-card-live {
-  background: linear-gradient(160deg, rgba(16, 28, 44, 0.94) 0%, rgba(8, 15, 28, 0.96) 100%);
-  border: 1px solid rgba(77, 214, 200, 0.42);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 28px rgba(77, 214, 200, 0.10), inset 0 1px 0 rgba(77, 214, 200, 0.18);
+.comic-card-turf {
+  background: rgba(244, 251, 247, 0.96);
+  border: 2px solid #111827;
+  box-shadow: 4px 4px 0 #111827;
+  border-radius: 14px;
 }
 
-/* Interactive Card Hover */
-.ms-card-interactive {
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+.comic-card-green {
+  background: #166534;
+  color: #F8FAFC;
+  border: 2px solid #111827;
+  box-shadow: 5px 5px 0 #111827;
+  border-radius: 14px;
 }
 
-.ms-card-interactive:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 20px 42px rgba(3, 7, 16, 0.65);
+.comic-card-gold {
+  background: #FEF9C3;
+  border: 2px solid #111827;
+  box-shadow: 5px 5px 0 #111827;
+  border-radius: 14px;
 }
 
-/* Premium Broadcast Buttons */
-.ms-btn-primary,
-.ms-btn-gold,
-.ms-btn-secondary,
-.ms-btn-danger,
-.ms-btn-ghost {
+.comic-interactive {
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.comic-interactive:hover {
+  transform: translate(-1px, -2px);
+  box-shadow: 6px 6px 0 #111827;
+}
+
+/*
+  Cricket Equipment Buttons (ZERO glow — pure tactile Bat, Leather Ball, Wicket Stumps & Chalk Crease)
+*/
+.comic-btn-red,
+.comic-btn-ball,
+.comic-btn-green,
+.comic-btn-wickets,
+.comic-btn-gold,
+.comic-btn-bat,
+.comic-btn-white,
+.comic-btn-crease {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  font-family: 'Manrope', sans-serif;
+  gap: 0.45rem;
+  font-family: 'Chakra Petch', sans-serif;
   font-weight: 700;
-  border-radius: 0.75rem;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border: 2px solid #111827;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 #111827;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.12s ease;
   user-select: none;
+  overflow: hidden;
 }
 
-.ms-btn-primary {
-  background: #B8F36B;
-  color: #080F1C;
-  border: 1px solid #D4FA9B;
-  box-shadow: 0 8px 24px rgba(184, 243, 107, 0.24);
+/* Red Leather Cricket Ball Button (with stitched seam stripe) */
+.comic-btn-red,
+.comic-btn-ball {
+  background-color: #B91C1C;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    transparent 45%,
+    rgba(255, 255, 255, 0.16) 46%,
+    rgba(255, 255, 255, 0.16) 54%,
+    transparent 55%
+  );
+  color: #FFFFFF;
 }
 
-.ms-btn-primary:hover:not(:disabled) {
-  background: #C6F785;
+.comic-btn-red::after,
+.comic-btn-ball::after {
+  content: '';
+  position: absolute;
+  inset: 2px 3px auto 3px;
+  height: 2px;
+  border-top: 2px dashed rgba(254, 240, 138, 0.55);
+  pointer-events: none;
+}
+
+.comic-btn-red:hover:not(:disabled),
+.comic-btn-ball:hover:not(:disabled) {
+  background-color: #991B1B;
   transform: translateY(-1px);
-  box-shadow: 0 12px 28px rgba(184, 243, 107, 0.34);
+  box-shadow: 0 4px 0 #111827;
 }
 
-.ms-btn-gold {
-  background: linear-gradient(135deg, #E6BD70 0%, #CFA04B 100%);
-  color: #080F1C;
-  border: 1px solid rgba(255, 243, 214, 0.5);
-  box-shadow: 0 8px 22px rgba(230, 189, 112, 0.22);
+/* Green Wicket / Outfield Button (subtle timber bail top stripe) */
+.comic-btn-green,
+.comic-btn-wickets {
+  background-color: #15803D;
+  color: #FFFFFF;
 }
 
-.ms-btn-gold:hover:not(:disabled) {
-  filter: brightness(1.06);
+.comic-btn-green::after,
+.comic-btn-wickets::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 14%;
+  right: 14%;
+  height: 3px;
+  background: #FACC15;
+  border-bottom: 1px solid #111827;
+  pointer-events: none;
+}
+
+.comic-btn-green:hover:not(:disabled),
+.comic-btn-wickets:hover:not(:disabled) {
+  background-color: #166534;
   transform: translateY(-1px);
-  box-shadow: 0 12px 26px rgba(230, 189, 112, 0.32);
+  box-shadow: 0 4px 0 #111827;
 }
 
-.ms-btn-secondary {
-  background: #1B2A3D;
-  color: #F4F7FC;
-  border: 1px solid rgba(244, 247, 252, 0.14);
+/* English Willow Cricket Bat Button (warm willow wood grain + handle grip stripe) */
+.comic-btn-gold,
+.comic-btn-bat {
+  background-color: #FDE68A;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(180, 83, 9, 0.05) 0px,
+    rgba(180, 83, 9, 0.05) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  color: #111827;
+  border-left-width: 5px;
+  border-left-color: #166534;
 }
 
-.ms-btn-secondary:hover:not(:disabled) {
-  background: #23354D;
-  border-color: rgba(77, 214, 200, 0.5);
+.comic-btn-gold:hover:not(:disabled),
+.comic-btn-bat:hover:not(:disabled) {
+  background-color: #FCD34D;
   transform: translateY(-1px);
+  box-shadow: 0 4px 0 #111827;
 }
 
-.ms-btn-danger {
-  background: rgba(239, 68, 68, 0.16);
-  color: #FCA5A5;
-  border: 1px solid rgba(239, 68, 68, 0.4);
+/* Crisp Chalk Crease Button */
+.comic-btn-white,
+.comic-btn-crease {
+  background-color: #FFFFFF;
+  color: #111827;
 }
 
-.ms-btn-danger:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.26);
-  border-color: rgba(248, 113, 113, 0.7);
+.comic-btn-white:hover:not(:disabled),
+.comic-btn-crease:hover:not(:disabled) {
+  background-color: #ECFDF5;
   transform: translateY(-1px);
+  box-shadow: 0 4px 0 #111827;
 }
 
-.ms-btn-ghost {
-  background: transparent;
-  color: #91A0B3;
-  border: 1px solid transparent;
+.comic-btn-red:active:not(:disabled),
+.comic-btn-ball:active:not(:disabled),
+.comic-btn-green:active:not(:disabled),
+.comic-btn-wickets:active:not(:disabled),
+.comic-btn-gold:active:not(:disabled),
+.comic-btn-bat:active:not(:disabled),
+.comic-btn-white:active:not(:disabled),
+.comic-btn-crease:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #111827;
 }
 
-.ms-btn-ghost:hover:not(:disabled) {
-  color: #F4F7FC;
-  background: rgba(27, 42, 61, 0.55);
-}
-
-.ms-btn-primary:active:not(:disabled),
-.ms-btn-gold:active:not(:disabled),
-.ms-btn-secondary:active:not(:disabled),
-.ms-btn-danger:active:not(:disabled) {
-  transform: translateY(0px) scale(0.98);
-}
-
-.ms-btn-primary:disabled,
-.ms-btn-gold:disabled,
-.ms-btn-secondary:disabled,
-.ms-btn-danger:disabled {
-  opacity: 0.4;
+.comic-btn-red:disabled,
+.comic-btn-ball:disabled,
+.comic-btn-green:disabled,
+.comic-btn-wickets:disabled,
+.comic-btn-gold:disabled,
+.comic-btn-bat:disabled,
+.comic-btn-white:disabled,
+.comic-btn-crease:disabled {
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
+/* Comic Burst Tag */
+.comic-burst {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.7rem;
+  border: 2px solid #111827;
+  box-shadow: 2px 2px 0 #111827;
+  border-radius: 9999px;
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 700;
+}
+
 /* Animations */
-@keyframes ms-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@keyframes comic-pop-in {
+  0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@keyframes ms-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes comic-stamp {
+  0% { opacity: 0; transform: scale(1.45) rotate(-4deg); }
+  70% { opacity: 1; transform: scale(0.97) rotate(-1deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
 
-@keyframes ms-stadium-drift {
-  0%, 100% {
-    transform: scale(1.03) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: scale(1.07) translate3d(-1%, -0.8%, 0);
-  }
+@keyframes comic-bid-bounce {
+  0% { transform: scale(0.92); }
+  55% { transform: scale(1.07); }
+  100% { transform: scale(1); }
 }
 
-@keyframes ms-bid-pop {
-  0% {
-    transform: scale(0.92);
-    opacity: 0.5;
-  }
-  55% {
-    transform: scale(1.06);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
+@keyframes wicket-bail-hop {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-6px) rotate(-8deg); }
+  75% { transform: translateY(-2px) rotate(4deg); }
 }
 
-@keyframes ms-leader-flash {
-  0% {
-    box-shadow: 0 0 0 0 rgba(77, 214, 200, 0.55);
-  }
-  100% {
-    box-shadow: 0 0 0 14px rgba(77, 214, 200, 0);
-  }
+@keyframes wicket-ball-spin {
+  0% { transform: translateX(-16px) rotate(0deg); }
+  50% { transform: translateX(16px) rotate(180deg); }
+  100% { transform: translateX(-16px) rotate(360deg); }
 }
 
-@keyframes ms-stamp-slam {
-  0% {
-    opacity: 0;
-    transform: scale(1.7) rotate(-6deg);
-  }
-  65% {
-    opacity: 1;
-    transform: scale(0.96) rotate(-1deg);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
+@keyframes comic-confetti {
+  0% { transform: translateY(-16px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(250px) rotate(380deg); opacity: 0; }
 }
 
-@keyframes ms-trophy-reveal {
-  0% {
-    opacity: 0;
-    transform: translateY(20px) scale(0.94);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes ms-confetti-fall {
-  0% {
-    transform: translateY(-20px) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(260px) rotate(420deg);
-    opacity: 0;
-  }
-}
-
-@keyframes ms-shimmer {
+@keyframes comic-shimmer {
   0% { background-position: -400px 0; }
   100% { background-position: 400px 0; }
 }
 
-@keyframes ms-toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+.comic-animate-in {
+  animation: comic-pop-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.ms-animate-fade-up {
-  animation: ms-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+.comic-animate-stamp {
+  animation: comic-stamp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.ms-animate-fade-in {
-  animation: ms-fade-in 0.35s ease-out both;
+.comic-animate-bid {
+  animation: comic-bid-bounce 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.ms-animate-stadium-drift {
-  animation: ms-stadium-drift 22s ease-in-out infinite;
+.comic-bail-hop {
+  animation: wicket-bail-hop 1.1s ease-in-out infinite;
 }
 
-.ms-animate-bid-pop {
-  animation: ms-bid-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+.comic-ball-spin {
+  animation: wicket-ball-spin 1.4s ease-in-out infinite;
 }
 
-.ms-animate-leader-flash {
-  animation: ms-leader-flash 0.85s ease-out;
-}
-
-.ms-animate-stamp {
-  animation: ms-stamp-slam 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.ms-animate-trophy {
-  animation: ms-trophy-reveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.ms-animate-toast {
-  animation: ms-toast-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.ms-confetti-piece {
-  animation: ms-confetti-fall linear infinite;
+.comic-confetti-piece {
+  animation: comic-confetti linear infinite;
 }
 
 .ms-skeleton {
-  background: linear-gradient(90deg, rgba(27, 42, 61, 0.6) 25%, rgba(42, 63, 91, 0.8) 50%, rgba(27, 42, 61, 0.6) 75%);
+  background: linear-gradient(90deg, #DCFCE7 25%, #BBF7D0 50%, #DCFCE7 75%);
   background-size: 800px 100%;
-  animation: ms-shimmer 1.6s infinite linear;
+  animation: comic-shimmer 1.4s infinite linear;
 }
 
-/* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .ms-animate-fade-up,
-  .ms-animate-fade-in,
-  .ms-animate-stadium-drift,
-  .ms-animate-bid-pop,
-  .ms-animate-leader-flash,
-  .ms-animate-stamp,
-  .ms-animate-trophy,
-  .ms-animate-toast,
-  .ms-confetti-piece,
+  .comic-animate-in,
+  .comic-animate-stamp,
+  .comic-animate-bid,
+  .comic-bail-hop,
+  .comic-ball-spin,
+  .comic-confetti-piece,
   .ms-skeleton {
     animation: none !important;
     transition: none !important;
@@ -333,15 +343,15 @@
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #080F1C;
+  background: #DCFCE7;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1B2A3D;
+  background: #166534;
   border-radius: 4px;
 }

@@ -63,35 +63,34 @@ export function getRoleMeta(role) {
     case 'Batter':
       return {
         short: 'BAT',
-        badgeClass: 'bg-[#B8F36B]/15 text-[#B8F36B] border-[#B8F36B]/35',
-        accentHex: '#B8F36B',
+        badgeClass: 'bg-[#DCFCE7] text-[#166534] border-[#111827]',
+        accentHex: '#166534',
       };
     case 'Wicketkeeper':
       return {
         short: 'WK',
-        badgeClass: 'bg-[#E6BD70]/15 text-[#E6BD70] border-[#E6BD70]/40',
-        accentHex: '#E6BD70',
+        badgeClass: 'bg-[#FEF08A] text-[#111827] border-[#111827]',
+        accentHex: '#D97706',
       };
     case 'All-Rounder':
       return {
         short: 'AR',
-        badgeClass: 'bg-[#4DD6C8]/15 text-[#4DD6C8] border-[#4DD6C8]/40',
-        accentHex: '#4DD6C8',
+        badgeClass: 'bg-[#FEE2E2] text-[#991B1B] border-[#111827]',
+        accentHex: '#B91C1C',
       };
     case 'Fast Bowler':
     case 'Spin Bowler':
     case 'Bowler':
       return {
         short: role === 'Spin Bowler' ? 'SPIN' : 'PACE',
-        badgeClass: 'bg-sky-400/15 text-sky-300 border-sky-400/35',
-        accentHex: '#38BDF8',
+        badgeClass: 'bg-[#E0F2FE] text-[#075985] border-[#111827]',
+        accentHex: '#0369A1',
       };
     default:
       return {
         short: 'CRK',
-        badgeClass: 'bg-[#1B2A3D] text-[#91A0B3] border-white/15',
-        accentHex: '#91A0B3',
+        badgeClass: 'bg-white text-[#111827] border-[#111827]',
+        accentHex: '#374151',
       };
   }
 }
-

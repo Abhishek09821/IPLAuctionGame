@@ -10,7 +10,7 @@ export function ToastProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const addToast = useCallback((message, type = 'info', duration = 3600) => {
+  const addToast = useCallback((message, type = 'info', duration = 3400) => {
     const id = `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     setToasts((prev) => [...prev.slice(-3), { id, message, type }]);
     if (duration > 0) {
@@ -31,26 +31,26 @@ export function ToastProvider({ children }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`ms-animate-toast pointer-events-auto rounded-xl px-4 py-3 shadow-2xl border backdrop-blur-md flex items-start gap-3 text-xs font-medium ${
+            className={`comic-animate-in pointer-events-auto rounded-xl px-4 py-3 border-2 border-[#111827] shadow-[4px_4px_0_#111827] flex items-start gap-3 text-xs font-bold ${
               t.type === 'success'
-                ? 'bg-[#101C2C]/95 border-[#B8F36B]/45 text-[#F4F7FC]'
+                ? 'bg-[#DCFCE7] text-[#14532D]'
                 : t.type === 'error'
-                  ? 'bg-[#101C2C]/95 border-red-400/50 text-red-200'
-                  : 'bg-[#101C2C]/95 border-[#4DD6C8]/45 text-[#F4F7FC]'
+                  ? 'bg-[#FEE2E2] text-[#991B1B]'
+                  : 'bg-[#FEF9C3] text-[#111827]'
             }`}
           >
             {t.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-[#B8F36B] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-[#166534] shrink-0 mt-0.5" />
             ) : t.type === 'error' ? (
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+              <AlertCircle className="w-4 h-4 text-[#B91C1C] shrink-0 mt-0.5" />
             ) : (
-              <Info className="w-4 h-4 text-[#4DD6C8] shrink-0 mt-0.5" />
+              <Info className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" />
             )}
             <span className="flex-1 leading-relaxed">{t.message}</span>
             <button
               onClick={() => removeToast(t.id)}
-              className="text-[#91A0B3] hover:text-white cursor-pointer shrink-0"
-              aria-label="Close notification"
+              className="text-[#111827]/70 hover:text-[#111827] cursor-pointer shrink-0"
+              aria-label="Close"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -68,4 +68,3 @@ export function useToast() {
   }
   return ctx;
 }
-

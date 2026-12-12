@@ -7,9 +7,10 @@ export function getSocket() {
   if (!socket) {
     socket = io({
       autoConnect: true,
+      transports: ['websocket', 'polling'],
       reconnection: true,
       reconnectionAttempts: Infinity,
-      reconnectionDelay: 800,
+      reconnectionDelay: 600,
       auth: () => ({ token: getToken() }),
     });
   }
