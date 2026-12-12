@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { getRoleMeta, isLegendRating } from '../utils/playerMeta';
+import { getRoleMeta, isLegendPlayer } from '../utils/playerMeta';
 
 function getInitials(name = '') {
   const parts = String(name).trim().split(/\s+/);
@@ -18,7 +18,7 @@ export default function PlayerAvatar({ player, size = 'md', eager = false, class
     xl: 'w-28 h-28 md:w-32 md:h-32 text-2xl rounded-2xl',
   };
   const sizeClasses = sizeMap[size] || sizeMap.md;
-  const legend = isLegendRating(player?.calculated_rating);
+  const legend = isLegendPlayer(player);
   const rm = getRoleMeta(player?.primary_role);
 
   const borderCls = legend

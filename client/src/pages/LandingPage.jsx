@@ -275,8 +275,8 @@ export default function LandingPage() {
             <div className="text-sm font-medium text-[#374151]">
               No open lobbies right now. Start a <strong>Quick Play vs AI</strong> match or create a room for friends!
             </div>
-            <button onClick={handleQuickSoloVsAI} className="comic-btn-wickets px-4 py-2 text-xs cursor-pointer">
-              Launch Room Now
+            <button onClick={() => handleQuickPlay('solo')} className="comic-btn-wickets px-4 py-2 text-xs cursor-pointer">
+              Play Solo vs AI
             </button>
           </div>
         ) : (
