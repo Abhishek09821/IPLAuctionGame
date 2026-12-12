@@ -1187,6 +1187,26 @@ async function openVotingPhase(roomId) {
   await broadcastRoomState(roomId);
 }
 
+async function deleteRoom(roomId, userId, isAdmin = false) {
+  clearRoomTimer(roomId);
+  autoManager.clearRoomAutoState(roomId);
+  const outcome = await withTransaction(async (client) => {
+    const { rows } = await client.query('SELECT * FROM auction_rooms WHERE id = $1 FOR UPDATE', [roomId]);
+    const room = rows[0];
+    if (!room) throw new Error('Room not found');
+    if (room.host_id === userId || isAdmin) {
+      await client.query('DELETE FROM auction_rooms WHERE id = $1', [roomId]);
+      return { deleted: true, unlinked: false };
+    }
+    await client.query(
+      'UPDATE teams SET owner_id = NULL, owner_display_name = NULL, is_ready = FALSE WHERE room_id = $1 AND owner_id = $2',
+      [roomId, userId]
+    );
+    return { deleted: false, unlinked: true };
+  });
+  return outcome;
+}
+
 async function restoreActiveTimers() {
   const { rows } = await query(
     `SELECT id, current_lot_id, lot_ends_at FROM auction_rooms WHERE status = 'live' AND current_lot_id IS NOT NULL`
@@ -1227,6 +1247,7 @@ module.exports = {
   toggleMyAutoMode,
   skipDeckAutoComplete,
   quitRoom,
+  deleteRoom,
   openVotingPhase,
   postChatMessage,
   startRound2Unsold,

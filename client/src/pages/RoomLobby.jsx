@@ -168,6 +168,7 @@ export default function RoomLobby() {
   const myTeam = user ? teams.find((t) => t.owner_id === user.id) : null;
   const canLaunch =
     checklist.poolCount >= 1 &&
+    checklist.humanJoinedCount >= 1 &&
     (room.ai_fill ? checklist.allJoinedReady : checklist.allTeamsReady && checklist.humanJoinedCount === 8);
 
   const handleQuitLobby = async () => {
@@ -326,13 +327,15 @@ export default function RoomLobby() {
                           <LogOut className="w-3.5 h-3.5 text-[#B91C1C]" />
                         </button>
                       </div>
-                    ) : !t.owner_id && !myTeam ? (
+                    ) : !t.owner_id ? (
                       <button
                         onClick={() => handleJoinSlot(t.id)}
                         disabled={busy}
-                        className="comic-btn-red w-full py-2 text-[11px] cursor-pointer"
+                        className={`w-full py-2 text-[11px] cursor-pointer ${
+                          myTeam ? 'comic-btn-bat' : 'comic-btn-ball'
+                        }`}
                       >
-                        {user ? 'Claim Team' : 'Sign In'}
+                        {user ? (myTeam ? 'Switch Here' : 'Claim Team') : 'Sign In'}
                       </button>
                     ) : (
                       <div className="text-[11px] font-mono font-bold text-[#4B5563] text-center py-1.5 bg-[#ECFDF5] rounded-lg border border-[#111827]/20">
@@ -395,7 +398,7 @@ export default function RoomLobby() {
                   disabled={busy || !canLaunch}
                   className="comic-btn-ball px-5 py-2.5 text-sm cursor-pointer"
                 >
-                  <Play className="w-4 h-4" /> Start Match
+                  <Play className="w-4 h-4" /> {!myTeam && room.is_auto_room ? 'Claim a Team First' : 'Start Match'}
                 </button>
               ) : (
                 <div className="text-xs font-bold text-[#166534]">

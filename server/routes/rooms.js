@@ -490,6 +490,7 @@ router.post('/quick-play', requireAuth, async (req, res) => {
     const playerLimit = squadSize === 16 ? 150 : 104;
     const roomName = (req.body?.name || `${req.user.username}'s ${mode === 'friends' ? 'Friends Arena' : 'Solo Cup'}`).trim();
     const aiFill = req.body?.ai_fill !== false;
+    const requestedSlot = req.body?.teamSlot ? parseInt(req.body.teamSlot, 10) : null;
 
     const settingsRes = await query(`SELECT value FROM platform_settings WHERE key = 'rating_weights'`);
     const ratingWeights = settingsRes.rows[0]?.value || DEFAULT_WEIGHTS;
@@ -513,7 +514,7 @@ router.post('/quick-play', requireAuth, async (req, res) => {
       );
       const room = rows[0];
 
-      let firstTeamId = null;
+      let chosenTeamId = null;
       for (let i = 0; i < 8; i++) {
         const tm = DEFAULT_FRANCHISES[i];
         const ins = await client.query(
@@ -522,14 +523,16 @@ router.post('/quick-play', requireAuth, async (req, res) => {
           ) VALUES ($1,$2,$3,$4,$5,100,100,0) RETURNING id`,
           [room.id, i + 1, tm.team_name, tm.short_name, tm.color]
         );
-        if (i === 0) firstTeamId = ins.rows[0].id;
+        if (requestedSlot && i + 1 === requestedSlot) chosenTeamId = ins.rows[0].id;
       }
 
-      // Auto-claim Franchise #1 for the initiating player
-      await client.query(
-        `UPDATE teams SET owner_id = $1, owner_display_name = $2, is_ready = TRUE WHERE id = $3`,
-        [req.user.id, req.user.username, firstTeamId]
-      );
+      // Only claim a seat upfront if caller explicitly chose a slot; otherwise let player pick any franchise in Lobby
+      if (chosenTeamId) {
+        await client.query(
+          `UPDATE teams SET owner_id = $1, owner_display_name = $2, is_ready = TRUE WHERE id = $3`,
+          [req.user.id, req.user.username, chosenTeamId]
+        );
+      }
 
       // Build shuffled deck with fixed quota of Legends
       const deck = await buildCuratedShuffledPool(client, playerLimit, 0.25);
@@ -549,7 +552,7 @@ router.post('/quick-play', requireAuth, async (req, res) => {
       return room;
     });
 
-    if (mode === 'solo') {
+    if (mode === 'solo' && requestedSlot) {
       await auctionEngine.startAuction(createdRoom.id, req.user.id);
     }
 
@@ -696,15 +699,23 @@ router.post('/:roomId/join', requireAuth, async (req, res) => {
         [room.id, req.user.id]
       );
       if (already[0]) {
-        if (displayName || customTeamName) {
+        // Allow 1-click franchise switching in lobby when clicking a different open team
+        if (room.status === 'lobby' && teamId && already[0].id !== teamId) {
           await client.query(
-            `UPDATE teams SET owner_display_name = COALESCE($1, owner_display_name),
-                              team_name = COALESCE($2, team_name)
-             WHERE id = $3`,
-            [displayName || null, customTeamName || null, already[0].id]
+            `UPDATE teams SET owner_id = NULL, owner_display_name = NULL, is_ready = FALSE WHERE id = $1`,
+            [already[0].id]
           );
+        } else {
+          if (displayName || customTeamName) {
+            await client.query(
+              `UPDATE teams SET owner_display_name = COALESCE($1, owner_display_name),
+                                team_name = COALESCE($2, team_name)
+               WHERE id = $3`,
+              [displayName || null, customTeamName || null, already[0].id]
+            );
+          }
+          return;
         }
-        return;
       }
 
       if (room.status !== 'lobby') {
@@ -736,9 +747,15 @@ router.post('/:roomId/join', requireAuth, async (req, res) => {
          SET owner_id = $1,
              owner_display_name = $2,
              team_name = COALESCE($3, team_name),
-             is_ready = FALSE
-         WHERE id = $4`,
-        [req.user.id, (displayName || req.user.username).trim(), customTeamName?.trim() || null, targetTeam.id]
+             is_ready = $4
+         WHERE id = $5`,
+        [
+          req.user.id,
+          (displayName || req.user.username).trim(),
+          customTeamName?.trim() || null,
+          Boolean(room.is_auto_room),
+          targetTeam.id,
+        ]
       );
 
       await client.query(
@@ -927,6 +944,15 @@ router.post('/:roomId/quit', requireAuth, async (req, res) => {
   try {
     await auctionEngine.quitRoom(req.params.roomId, req.user.id, req.user.username);
     res.json({ quit: true });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+router.delete('/:roomId', requireAuth, async (req, res) => {
+  try {
+    const out = await auctionEngine.deleteRoom(req.params.roomId, req.user.id, req.user.role === 'admin');
+    res.json(out);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }

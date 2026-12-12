@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Gavel, Users, Trophy, Database, ArrowRight, Zap, Globe, PlusCircle } from 'lucide-react';
+import { Gavel, Users, Trophy, Database, ArrowRight, Zap, Globe, PlusCircle, Trash2 } from 'lucide-react';
 import { apiFetch, formatCr } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -68,17 +68,48 @@ export default function LandingPage() {
           squad_size: 11,
         }),
       });
-      if (mode === 'solo') {
-        toast.success(`Solo Match #${created.room.room_code} is LIVE! Let the bidding begin.`);
-        navigate(`/room/${created.room.id}/auction`);
-      } else {
-        toast.success(`Friend Room #${created.room.room_code} created! Share this code with friends.`);
-        navigate(`/room/${created.room.id}/lobby`);
-      }
+      toast.success(
+        mode === 'solo'
+          ? `Solo Room #${created.room.room_code} ready! Choose your team & start.`
+          : `Friend Room #${created.room.room_code} created! Choose your team & share code.`
+      );
+      navigate(`/room/${created.room.id}/lobby`);
     } catch (err) {
       toast.error(err.message);
     } finally {
       setStartingSolo(false);
+    }
+  };
+
+  const handleRemoveRoom = async (e, id) => {
+    e.stopPropagation();
+    try {
+      await apiFetch(`/api/rooms/${id}`, { method: 'DELETE' });
+      setData((prev) => ({
+        ...prev,
+        myRooms: (prev.myRooms || []).filter((r) => r.id !== id),
+        openRooms: (prev.openRooms || []).filter((r) => r.id !== id),
+      }));
+      toast.info('Room removed');
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  const handleClearMyRooms = async () => {
+    const roomsToClear = data.myRooms || [];
+    if (roomsToClear.length === 0) return;
+    try {
+      await Promise.all(roomsToClear.map((r) => apiFetch(`/api/rooms/${r.id}`, { method: 'DELETE' })));
+      const clearedIds = new Set(roomsToClear.map((r) => r.id));
+      setData((prev) => ({
+        ...prev,
+        myRooms: [],
+        openRooms: (prev.openRooms || []).filter((r) => !clearedIds.has(r.id)),
+      }));
+      toast.info('Cleared recent rooms');
+    } catch (err) {
+      toast.error(err.message);
     }
   };
 
@@ -320,22 +351,41 @@ export default function LandingPage() {
       {/* User's Ongoing / Past Rooms */}
       {user && !loadingRooms && data.myRooms?.length > 0 && (
         <section className="space-y-3">
-          <h2 className="font-comic text-3xl text-[#166534]">YOUR ROOMS</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-comic text-3xl text-[#166534]">YOUR ROOMS</h2>
+            <button
+              onClick={handleClearMyRooms}
+              className="comic-btn-crease px-3 py-1.5 text-xs cursor-pointer text-[#B91C1C]"
+            >
+              <Trash2 className="w-3.5 h-3.5" /> Remove All
+            </button>
+          </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {data.myRooms.slice(0, 6).map((r) => (
+            {data.myRooms.slice(0, 9).map((r) => (
               <div
                 key={r.id}
                 onClick={() => navigate(getRoomLink(r))}
                 className="comic-card-turf comic-interactive p-4 cursor-pointer space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <div className="font-display font-bold text-[#111827] text-sm">{r.name}</div>
+                  <div className="min-w-0">
+                    <div className="font-display font-bold text-[#111827] text-sm truncate">{r.name}</div>
                     <div className="text-xs font-mono text-[#4B5563]">#{r.room_code}</div>
                   </div>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-[#166534] text-[#FACC15] font-bold uppercase border border-[#111827]">
-                    {r.status.replace('_', ' ')}
-                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="text-[10px] px-2 py-0.5 rounded bg-[#166534] text-[#FACC15] font-bold uppercase border border-[#111827]">
+                      {r.status.replace('_', ' ')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => handleRemoveRoom(e, r.id)}
+                      className="p-1 rounded-lg bg-white border border-[#111827] text-[#B91C1C] hover:bg-[#FEE2E2] cursor-pointer"
+                      title="Remove room"
+                      aria-label="Remove room"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
                 <div className="flex items-center justify-between text-xs pt-2 border-t border-[#111827]/10">
                   <span>{r.joined_teams}/8 Teams · {formatCr(r.purse)}</span>

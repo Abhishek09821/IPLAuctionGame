@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Check, ArrowRight, Search, Zap, Trophy, SlidersHorizontal, Bot } from 'lucide-react';
+import { Plus, Check, ArrowRight, Search, Zap, Trophy, SlidersHorizontal, Bot, Trash2 } from 'lucide-react';
 import { apiFetch, formatCr } from '../api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -417,9 +417,24 @@ export default function HostDashboard() {
                       )}
                       <button
                         onClick={() => openRoomRoute(r)}
-                        className="comic-btn-green px-3.5 py-1.5 text-xs cursor-pointer"
+                        className="comic-btn-wickets px-3.5 py-1.5 text-xs cursor-pointer"
                       >
                         Enter <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={async () => {
+                          try {
+                            await apiFetch(`/api/rooms/${r.id}`, { method: 'DELETE' });
+                            setMyRooms((prev) => prev.filter((x) => x.id !== r.id));
+                            toast.info('Room deleted');
+                          } catch (err) {
+                            toast.error(err.message);
+                          }
+                        }}
+                        className="comic-btn-crease p-1.5 text-[#B91C1C] cursor-pointer"
+                        title="Delete room"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
