@@ -2,8 +2,8 @@
 ## Product Requirements Document (PRD)
 
 **Version:** 1.0  
-**Product Type:** Multiplayer Real-Time Cricket Auction & Fantasy Team Competition  
-**Platform:** Responsive Web Application
+**Product Type:** Multiplayer Real-Time Cricket Auction and Point Team Competition  
+**Platform:** Responsive Web Application Game.
 
 ---
 
@@ -24,7 +24,7 @@ The winner is determined by a transparent, statistics-based team rating engine.
 | Number of teams | 8 |
 | Players per team | 16 |
 | Total squad positions | 128 |
-| Purse per team | ₹100 Crore |
+| Purse per team | ₹100 Crore or more |
 | Master player database | 1,000–1,200 |
 | Main auction pool | 150–160 |
 | Playing XI | 11 players |
@@ -59,7 +59,7 @@ Every player should have:
 
 - Unique player ID.
 - Full name.
-- Profile image.
+- Profile.
 - Country.
 - Primary role.
 - Secondary role.
