@@ -4,11 +4,15 @@ const autoManager = require('./autoManagerEngine');
 const roomTimers = new Map();
 let ioInstance = null;
 
+const WAIT_FOR_FIRST_BID_MS = 10000;   // 10s quiet wait before final call timer starts
+const FINAL_CALL_NO_BID_MS = 30000;    // 30s final call countdown if nobody bids in the 10s wait
+
 async function ensureSchemaExtensions() {
   await query(`ALTER TABLE players ADD COLUMN IF NOT EXISTS is_legend BOOLEAN NOT NULL DEFAULT FALSE`);
   await query(`ALTER TABLE auction_rooms ADD COLUMN IF NOT EXISTS auto_advance BOOLEAN NOT NULL DEFAULT TRUE`);
   await query(`ALTER TABLE auction_rooms ADD COLUMN IF NOT EXISTS ai_fill BOOLEAN NOT NULL DEFAULT TRUE`);
   await query(`ALTER TABLE auction_rooms ADD COLUMN IF NOT EXISTS is_auto_room BOOLEAN NOT NULL DEFAULT FALSE`);
+  await query(`ALTER TABLE auction_rooms ADD COLUMN IF NOT EXISTS timer_phase VARCHAR(16) NOT NULL DEFAULT 'idle'`);
   await query(`ALTER TABLE auction_rooms DROP CONSTRAINT IF EXISTS auction_rooms_status_check`);
   await query(`ALTER TABLE auction_rooms ADD CONSTRAINT auction_rooms_status_check CHECK (status IN ('lobby', 'live', 'paused', 'round1_done', 'completed', 'xi_selection', 'voting', 'xi_locked', 'finished'))`);
   await query(`ALTER TABLE auction_rooms DROP CONSTRAINT IF EXISTS auction_rooms_auction_player_limit_check`);
@@ -65,19 +69,59 @@ function clearRoomTimer(roomId) {
   }
 }
 
-function scheduleRoomTimer(roomId, lotId, endsAt) {
+function scheduleRoomTimer(roomId, lotId, endsAt, phase = 'bidding') {
   clearRoomTimer(roomId);
   if (!endsAt) return;
   const delayMs = Math.max(50, new Date(endsAt).getTime() - Date.now());
   const handle = setTimeout(async () => {
     roomTimers.delete(roomId);
     try {
-      await resolveCurrentLot(roomId, lotId);
+      if (phase === 'waiting') {
+        await startFinalCallTimer(roomId, lotId);
+      } else {
+        await resolveCurrentLot(roomId, lotId);
+      }
     } catch (err) {
-      console.error(`Auto-resolve error for room ${roomId}:`, err);
+      console.error(`Auto-timer (${phase}) error for room ${roomId}:`, err);
     }
   }, delayMs);
   roomTimers.set(roomId, handle);
+}
+
+/**
+ * After 10 seconds with zero bids on a newly introduced lot, transitions from 'waiting'
+ * into a 30-second 'final_call' countdown. If nobody bids in those 30s, player goes UNSOLD.
+ */
+async function startFinalCallTimer(roomId, expectedLotId) {
+  const transitioned = await withTransaction(async (client) => {
+    const { rows: rRows } = await client.query('SELECT * FROM auction_rooms WHERE id = $1 FOR UPDATE', [roomId]);
+    const room = rRows[0];
+    if (!room || room.status !== 'live' || room.current_lot_id !== expectedLotId) return null;
+    if (room.timer_phase !== 'waiting') return null;
+
+    const { rows: lRows } = await client.query('SELECT * FROM auction_lots WHERE id = $1 FOR UPDATE', [expectedLotId]);
+    const lot = lRows[0];
+    if (!lot || lot.status !== 'active' || lot.current_bid !== null) return null;
+
+    const finalCallEndsAt = new Date(Date.now() + FINAL_CALL_NO_BID_MS);
+    await client.query(
+      `UPDATE auction_rooms SET timer_phase = 'final_call', lot_ends_at = $1, updated_at = NOW() WHERE id = $2`,
+      [finalCallEndsAt, roomId]
+    );
+    await client.query(
+      `INSERT INTO auction_events (room_id, event_type, event_payload) VALUES ($1, 'FINAL_CALL_STARTED', $2::jsonb)`,
+      [roomId, JSON.stringify({ lotId: expectedLotId, durationSec: 30 })]
+    );
+    return { lotId: expectedLotId, endsAt: finalCallEndsAt };
+  });
+
+  if (transitioned) {
+    scheduleRoomTimer(roomId, transitioned.lotId, transitioned.endsAt, 'final_call');
+    await broadcastRoomState(roomId, {
+      name: 'auction:final_call',
+      payload: { lotId: transitioned.lotId, endsAt: transitioned.endsAt, durationSec: 30 },
+    });
+  }
 }
 
 async function getFullRoomState(roomId, { includeInternal = false } = {}) {
@@ -295,22 +339,23 @@ async function introduceNextLot(roomId, actorUserId, { systemAdvance = false } =
     }
 
     const lot = nextLots[0];
-    const endsAt = new Date(Date.now() + room.bid_timer_seconds * 1000);
+    // New lot starts in 'waiting' phase (NO bidding countdown yet — waits 10s for first bid, then 30s final call!)
+    const waitEndsAt = new Date(Date.now() + WAIT_FOR_FIRST_BID_MS);
 
     await client.query(
       `UPDATE auction_lots SET status = 'active', current_bid = NULL, current_bidder_team_id = NULL WHERE id = $1`,
       [lot.id]
     );
     await client.query(
-      `UPDATE auction_rooms SET current_lot_id = $1, lot_ends_at = $2, paused_remaining_ms = NULL, status = 'live', updated_at = NOW() WHERE id = $3`,
-      [lot.id, endsAt, roomId]
+      `UPDATE auction_rooms SET current_lot_id = $1, lot_ends_at = $2, timer_phase = 'waiting', paused_remaining_ms = NULL, status = 'live', updated_at = NOW() WHERE id = $3`,
+      [lot.id, waitEndsAt, roomId]
     );
     await client.query(
       `INSERT INTO auction_events (room_id, event_type, event_payload) VALUES ($1, 'LOT_STARTED', $2::jsonb)`,
-      [roomId, JSON.stringify({ lotId: lot.id, playerName: lot.name, basePrice: Number(lot.base_price) })]
+      [roomId, JSON.stringify({ lotId: lot.id, playerName: lot.name, basePrice: Number(lot.base_price), timerPhase: 'waiting' })]
     );
 
-    return { lotId: lot.id, endsAt, playerName: lot.name };
+    return { lotId: lot.id, endsAt: waitEndsAt, playerName: lot.name };
   });
 
   if (result.finishedQueue) {
@@ -318,10 +363,10 @@ async function introduceNextLot(roomId, actorUserId, { systemAdvance = false } =
     return { finishedQueue: true };
   }
 
-  scheduleRoomTimer(roomId, result.lotId, result.endsAt);
+  scheduleRoomTimer(roomId, result.lotId, result.endsAt, 'waiting');
   await broadcastRoomState(roomId, {
     name: 'auction:lot_started',
-    payload: { lotId: result.lotId, playerName: result.playerName },
+    payload: { lotId: result.lotId, playerName: result.playerName, timerPhase: 'waiting' },
   });
   autoManager.onLotActivated(roomId, result.lotId);
   return result;
@@ -380,20 +425,22 @@ async function startAuction(roomId, hostUserId) {
   return introduceNextLot(roomId, hostUserId);
 }
 
-async function shortenLotTimer(roomId, expectedLotId, newEndsAt) {
+async function shortenLotTimer(roomId, expectedLotId, newEndsAt, forcePhase = null) {
   const updated = await withTransaction(async (client) => {
     const { rows } = await client.query('SELECT * FROM auction_rooms WHERE id = $1 FOR UPDATE', [roomId]);
     const room = rows[0];
-    if (!room || room.status !== 'live' || room.current_lot_id !== expectedLotId) return false;
-    if (room.lot_ends_at && new Date(room.lot_ends_at).getTime() <= newEndsAt.getTime()) return false;
-    await client.query(`UPDATE auction_rooms SET lot_ends_at = $1, updated_at = NOW() WHERE id = $2`, [
+    if (!room || room.status !== 'live' || room.current_lot_id !== expectedLotId) return null;
+    if (!forcePhase && room.lot_ends_at && new Date(room.lot_ends_at).getTime() <= newEndsAt.getTime()) return null;
+    const nextPhase = forcePhase || room.timer_phase || 'bidding';
+    await client.query(`UPDATE auction_rooms SET lot_ends_at = $1, timer_phase = $2, updated_at = NOW() WHERE id = $3`, [
       newEndsAt,
+      nextPhase,
       roomId,
     ]);
-    return true;
+    return { nextPhase };
   });
   if (updated) {
-    scheduleRoomTimer(roomId, expectedLotId, newEndsAt);
+    scheduleRoomTimer(roomId, expectedLotId, newEndsAt, updated.nextPhase);
     await broadcastRoomState(roomId);
   }
 }
@@ -406,7 +453,7 @@ async function placeBid({ roomId, teamId, userId, requestedAmount = null, isAuto
     if (room.status !== 'live') throw new Error('Auction is not currently live');
     if (!room.current_lot_id) throw new Error('No active player on the block');
 
-    if (room.lot_ends_at && new Date(room.lot_ends_at).getTime() <= Date.now()) {
+    if (room.timer_phase !== 'waiting' && room.lot_ends_at && new Date(room.lot_ends_at).getTime() <= Date.now()) {
       throw new Error('Bidding time has expired for this player');
     }
 
@@ -469,6 +516,8 @@ async function placeBid({ roomId, teamId, userId, requestedAmount = null, isAuto
       );
     }
 
+    const isOpeningBid = lot.current_bid === null;
+
     await client.query(
       `UPDATE auction_lots SET current_bid = $1, current_bidder_team_id = $2 WHERE id = $3`,
       [bidAmount, team.id, lot.id]
@@ -478,18 +527,28 @@ async function placeBid({ roomId, teamId, userId, requestedAmount = null, isAuto
       [lot.id, roomId, team.id, bidAmount]
     );
 
-    // Anti-sniping extension
-    let newEndsAt = room.lot_ends_at ? new Date(room.lot_ends_at) : new Date(Date.now() + room.bid_timer_seconds * 1000);
-    const remainingMs = newEndsAt.getTime() - Date.now();
-    const antiSnipeMs = Number(room.anti_snipe_seconds) * 1000;
+    // Bid-triggered timer: opening bid STARTS the bidding countdown; subsequent bids extend when running low
+    let newEndsAt;
     let extended = false;
-    if (antiSnipeMs > 0 && remainingMs < antiSnipeMs) {
-      newEndsAt = new Date(Date.now() + antiSnipeMs);
-      extended = true;
-      await client.query(`UPDATE auction_rooms SET lot_ends_at = $1, updated_at = NOW() WHERE id = $2`, [
-        newEndsAt,
-        roomId,
-      ]);
+    if (isOpeningBid || room.timer_phase !== 'bidding') {
+      const startSec = Math.max(10, Number(room.bid_timer_seconds) || 15);
+      newEndsAt = new Date(Date.now() + startSec * 1000);
+      await client.query(
+        `UPDATE auction_rooms SET timer_phase = 'bidding', lot_ends_at = $1, updated_at = NOW() WHERE id = $2`,
+        [newEndsAt, roomId]
+      );
+    } else {
+      newEndsAt = room.lot_ends_at ? new Date(room.lot_ends_at) : new Date(Date.now() + room.bid_timer_seconds * 1000);
+      const remainingMs = newEndsAt.getTime() - Date.now();
+      const antiSnipeMs = Math.max(6000, Number(room.anti_snipe_seconds || 0) * 1000);
+      if (remainingMs < antiSnipeMs) {
+        newEndsAt = new Date(Date.now() + antiSnipeMs);
+        extended = true;
+        await client.query(`UPDATE auction_rooms SET timer_phase = 'bidding', lot_ends_at = $1, updated_at = NOW() WHERE id = $2`, [
+          newEndsAt,
+          roomId,
+        ]);
+      }
     }
 
     await client.query(
@@ -520,7 +579,7 @@ async function placeBid({ roomId, teamId, userId, requestedAmount = null, isAuto
     };
   });
 
-  scheduleRoomTimer(roomId, outcome.lotId, outcome.endsAt);
+  scheduleRoomTimer(roomId, outcome.lotId, outcome.endsAt, 'bidding');
   await broadcastRoomState(roomId, { name: 'auction:bid', payload: outcome });
   autoManager.onBidPlaced(roomId, outcome.lotId);
   return outcome;
@@ -606,7 +665,7 @@ async function resolveCurrentLot(roomId, expectedLotId = null, hostOverrideUserI
     }
 
     await client.query(
-      `UPDATE auction_rooms SET current_lot_id = NULL, lot_ends_at = NULL, paused_remaining_ms = NULL, updated_at = NOW() WHERE id = $1`,
+      `UPDATE auction_rooms SET current_lot_id = NULL, lot_ends_at = NULL, timer_phase = 'idle', paused_remaining_ms = NULL, updated_at = NOW() WHERE id = $1`,
       [roomId]
     );
     return resultPayload;
@@ -663,11 +722,11 @@ async function resumeAuction(roomId, hostUserId) {
       `INSERT INTO auction_events (room_id, event_type, event_payload) VALUES ($1, 'AUCTION_RESUMED', '{}'::jsonb)`,
       [roomId]
     );
-    return { lotId: room.current_lot_id, endsAt };
+    return { lotId: room.current_lot_id, endsAt, phase: room.timer_phase || 'bidding' };
   });
 
   if (res.lotId && res.endsAt) {
-    scheduleRoomTimer(roomId, res.lotId, res.endsAt);
+    scheduleRoomTimer(roomId, res.lotId, res.endsAt, res.phase);
   }
   await broadcastRoomState(roomId);
   if (res.lotId) {
@@ -1209,11 +1268,11 @@ async function deleteRoom(roomId, userId, isAdmin = false) {
 
 async function restoreActiveTimers() {
   const { rows } = await query(
-    `SELECT id, current_lot_id, lot_ends_at FROM auction_rooms WHERE status = 'live' AND current_lot_id IS NOT NULL`
+    `SELECT id, current_lot_id, lot_ends_at, timer_phase FROM auction_rooms WHERE status = 'live' AND current_lot_id IS NOT NULL`
   );
   for (const r of rows) {
     if (r.lot_ends_at) {
-      scheduleRoomTimer(r.id, r.current_lot_id, r.lot_ends_at);
+      scheduleRoomTimer(r.id, r.current_lot_id, r.lot_ends_at, r.timer_phase || 'bidding');
       autoManager.onLotActivated(r.id, r.current_lot_id);
     }
   }

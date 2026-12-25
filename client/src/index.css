@@ -329,6 +329,34 @@
   animation: comic-shimmer 1.4s infinite linear;
 }
 
+/* Premium Cricket Stadium Oval Auction Table */
+.auction-stadium-arena {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(22, 101, 52, 0.18) 0%, rgba(20, 83, 45, 0.94) 72%, rgba(11, 54, 29, 0.98) 100%);
+  border: 3px solid #111827;
+  box-shadow: 6px 6px 0 #111827;
+  border-radius: 22px;
+}
+
+.auction-pitch-strip {
+  background-image:
+    linear-gradient(90deg, rgba(254, 243, 199, 0.08) 0%, rgba(254, 243, 199, 0.14) 50%, rgba(254, 243, 199, 0.08) 100%);
+}
+
+@keyframes paddle-raise {
+  0% { transform: translateY(6px) scale(0.92) rotate(-3deg); opacity: 0; }
+  65% { transform: translateY(-2px) scale(1.04) rotate(1deg); opacity: 1; }
+  100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+}
+
+.paddle-up {
+  animation: paddle-raise 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auction-table-ring {
+  transition: stroke-dashoffset 0.22s linear, stroke 0.2s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .comic-animate-in,
   .comic-animate-stamp,

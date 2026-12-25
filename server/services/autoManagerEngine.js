@@ -474,16 +474,19 @@ async function evaluateRoomLot(roomId, expectedLotId) {
 
     // Natural human-like reaction delay clamped safely before lot expiration
     let delayMs;
-    if (msRemaining <= 5500) {
+    if (currentLot.current_bid === null) {
+      // Give human players a clear view before an AI places the opening bid
+      delayMs = room.timer_phase === 'final_call'
+        ? 1800 + Math.random() * 2400
+        : 2200 + Math.random() * 2800;
+    } else if (msRemaining <= 5500) {
       delayMs = Math.min(Math.max(450, msRemaining - 650), 750 + Math.random() * 850);
-    } else if (currentLot.current_bid === null) {
-      delayMs = 1100 + Math.random() * 1400;
     } else if (chosen.headroom >= inc * 6) {
       delayMs = 1150 + Math.random() * 1250;
     } else {
       delayMs = 1750 + Math.random() * 1750;
     }
-    delayMs = Math.max(400, Math.min(delayMs, Math.max(400, msRemaining - 600)));
+    delayMs = Math.max(450, Math.min(delayMs, Math.max(450, msRemaining - 600)));
 
     clearBidTimeout(roomId);
     st.activeLotId = currentLot.id;
@@ -517,7 +520,7 @@ async function maybeFastForwardIfDone(room, currentLot, teams, hasScheduledAutoB
   if (hasScheduledAutoBid || !engineHooks || !room.lot_ends_at) return;
   const st = getRoomAutoState(room.id);
   const msRemaining = new Date(room.lot_ends_at).getTime() - Date.now();
-  if (msRemaining <= 2700) return;
+  if (msRemaining <= 2100) return;
 
   const inc = Number(room.bid_increment);
   const minNextBid =
@@ -535,8 +538,14 @@ async function maybeFastForwardIfDone(room, currentLot, teams, hasScheduledAutoB
   });
 
   if (humanTeamsStillInPlay.length === 0) {
-    const shortenedEnd = new Date(Date.now() + 900);
-    await engineHooks.shortenLotTimer(room.id, currentLot.id, shortenedEnd);
+    // Only skip past 'waiting' into immediate resolve when every human explicitly passed/cannot bid
+    const shortenedEnd = new Date(Date.now() + 1100);
+    await engineHooks.shortenLotTimer(
+      room.id,
+      currentLot.id,
+      shortenedEnd,
+      room.timer_phase === 'waiting' ? 'final_call' : null
+    );
   }
 }
 

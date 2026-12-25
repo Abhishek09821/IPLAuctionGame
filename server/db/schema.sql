@@ -104,6 +104,7 @@ CREATE TABLE IF NOT EXISTS auction_rooms (
   rating_weights JSONB NOT NULL DEFAULT '{"batting":0.30,"bowling":0.30,"allrounder":0.15,"wicketkeeping":0.10,"balance":0.15}',
   current_lot_id INTEGER,
   lot_ends_at TIMESTAMPTZ,
+  timer_phase VARCHAR(16) NOT NULL DEFAULT 'idle',
   paused_remaining_ms INTEGER,
   round_number INTEGER NOT NULL DEFAULT 1,
   auto_advance BOOLEAN NOT NULL DEFAULT TRUE,
@@ -268,6 +269,7 @@ CREATE INDEX IF NOT EXISTS idx_room_messages_room ON room_messages (room_id, cre
 -- Idempotent column & constraint migrations for existing databases
 ALTER TABLE players ADD COLUMN IF NOT EXISTS is_legend BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE auction_rooms ADD COLUMN IF NOT EXISTS is_auto_room BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE auction_rooms ADD COLUMN IF NOT EXISTS timer_phase VARCHAR(16) NOT NULL DEFAULT 'idle';
 ALTER TABLE auction_rooms DROP CONSTRAINT IF EXISTS auction_rooms_status_check;
 ALTER TABLE auction_rooms ADD CONSTRAINT auction_rooms_status_check CHECK (status IN ('lobby', 'live', 'paused', 'round1_done', 'completed', 'xi_selection', 'voting', 'xi_locked', 'finished'));
 ALTER TABLE team_ratings ADD COLUMN IF NOT EXISTS rating_avg NUMERIC(5, 2) NOT NULL DEFAULT 0;
