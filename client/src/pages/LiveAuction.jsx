@@ -743,6 +743,11 @@ export default function LiveAuction() {
                   <h2 className="font-comic text-4xl sm:text-5xl text-[#111827] leading-none pt-1">
                     {banner.playerName}
                   </h2>
+                  {banner.isLegend && banner.nickname && (
+                    <div className="inline-block px-2.5 py-0.5 rounded-full bg-[#FEF08A] border border-[#111827] text-xs font-extrabold italic text-[#991B1B]">
+                      “{banner.nickname}”
+                    </div>
+                  )}
                   {banner.calculatedRating !== null && banner.calculatedRating !== undefined && (
                     <div className="text-xs font-mono font-bold text-[#4B5563]">
                       OVR <span className="text-[#166534] font-extrabold">{banner.calculatedRating}</span>
@@ -856,6 +861,11 @@ export default function LiveAuction() {
                       <h2 className="font-comic text-4xl sm:text-5xl text-[#111827] leading-[0.95] pt-0.5">
                         {currentLot.name}
                       </h2>
+                      {currentLegend && currentLot.nickname && (
+                        <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FEF08A] border border-[#111827] text-xs font-extrabold italic text-[#991B1B]">
+                          “{currentLot.nickname}”
+                        </div>
+                      )}
 
                       <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-1">
                         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#166534] border-2 border-[#111827] text-white">

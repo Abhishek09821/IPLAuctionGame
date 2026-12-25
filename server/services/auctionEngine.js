@@ -9,6 +9,7 @@ const FINAL_CALL_NO_BID_MS = 30000;    // 30s final call countdown if nobody bid
 
 async function ensureSchemaExtensions() {
   await query(`ALTER TABLE players ADD COLUMN IF NOT EXISTS is_legend BOOLEAN NOT NULL DEFAULT FALSE`);
+  await query(`ALTER TABLE players ADD COLUMN IF NOT EXISTS nickname VARCHAR(80)`);
   await query(`ALTER TABLE auction_rooms ADD COLUMN IF NOT EXISTS auto_advance BOOLEAN NOT NULL DEFAULT TRUE`);
   await query(`ALTER TABLE auction_rooms ADD COLUMN IF NOT EXISTS ai_fill BOOLEAN NOT NULL DEFAULT TRUE`);
   await query(`ALTER TABLE auction_rooms ADD COLUMN IF NOT EXISTS is_auto_room BOOLEAN NOT NULL DEFAULT FALSE`);
@@ -147,6 +148,7 @@ async function getFullRoomState(roomId, { includeInternal = false } = {}) {
                 'secondary_role', p.secondary_role,
                 'calculated_rating', p.calculated_rating,
                 'is_legend', p.is_legend,
+                'nickname', p.nickname,
                 'rating_breakdown', p.rating_breakdown,
                 'purchase_price', tr.purchase_price,
                 'image_url', p.image_url,
@@ -191,7 +193,7 @@ async function getFullRoomState(roomId, { includeInternal = false } = {}) {
       `SELECT l.*,
               p.name, p.short_name, p.country, p.primary_role, p.secondary_role,
               p.batting_style, p.bowling_style, p.career_start, p.career_end,
-              p.status AS player_status, p.image_url, p.is_legend, p.calculated_rating,
+              p.status AS player_status, p.image_url, p.is_legend, p.nickname, p.calculated_rating,
               p.rating_confidence, p.rating_breakdown, p.data_source,
               bt.team_name AS current_bidder_name, bt.short_name AS current_bidder_short,
               bt.color AS current_bidder_color,
@@ -227,7 +229,7 @@ async function getFullRoomState(roomId, { includeInternal = false } = {}) {
   const lotsRes = await query(
     `SELECT l.id, l.player_id, l.base_price, l.status, l.winning_team_id, l.sold_price,
             l.auction_order, l.round_number,
-            p.name, p.country, p.primary_role, p.is_legend, p.calculated_rating, p.image_url,
+            p.name, p.country, p.primary_role, p.is_legend, p.nickname, p.calculated_rating, p.image_url,
             wt.team_name AS winning_team_name, wt.short_name AS winning_team_short, wt.color AS winning_team_color
      FROM auction_lots l
      JOIN players p ON p.id = l.player_id
@@ -459,7 +461,7 @@ async function placeBid({ roomId, teamId, userId, requestedAmount = null, isAuto
 
     const { rows: lRows } = await client.query(
       `SELECT l.*,
-              p.name AS player_name, p.country, p.primary_role, p.is_legend,
+              p.name AS player_name, p.country, p.primary_role, p.is_legend, p.nickname,
               p.calculated_rating, p.image_url, p.career_start, p.career_end
        FROM auction_lots l
        JOIN players p ON p.id = l.player_id
@@ -599,7 +601,7 @@ async function resolveCurrentLot(roomId, expectedLotId = null, hostOverrideUserI
 
     const { rows: lRows } = await client.query(
       `SELECT l.*,
-              p.name AS player_name, p.country, p.primary_role, p.is_legend,
+              p.name AS player_name, p.country, p.primary_role, p.is_legend, p.nickname,
               p.calculated_rating, p.image_url, p.career_start, p.career_end
        FROM auction_lots l
        JOIN players p ON p.id = l.player_id
@@ -649,6 +651,7 @@ async function resolveCurrentLot(roomId, expectedLotId = null, hostOverrideUserI
         country: lot.country,
         primaryRole: lot.primary_role,
         isLegend: Boolean(lot.is_legend),
+        nickname: lot.is_legend ? (lot.nickname || null) : null,
         calculatedRating: lot.calculated_rating !== null ? Number(lot.calculated_rating) : null,
         careerStart: lot.career_start,
         careerEnd: lot.career_end,
@@ -673,6 +676,7 @@ async function resolveCurrentLot(roomId, expectedLotId = null, hostOverrideUserI
         country: lot.country,
         primaryRole: lot.primary_role,
         isLegend: Boolean(lot.is_legend),
+        nickname: lot.is_legend ? (lot.nickname || null) : null,
         calculatedRating: lot.calculated_rating !== null ? Number(lot.calculated_rating) : null,
         careerStart: lot.career_start,
         careerEnd: lot.career_end,

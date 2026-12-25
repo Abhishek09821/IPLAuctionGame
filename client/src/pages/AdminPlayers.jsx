@@ -348,6 +348,11 @@ export default function AdminPlayers() {
                         {p.name}
                       </div>
                     </div>
+                    {legend && p.nickname && (
+                      <div className="text-[11px] font-bold italic text-[#B91C1C] truncate mt-0.5">
+                        “{p.nickname}”
+                      </div>
+                    )}
                     <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px]">
                       <span className="font-semibold text-[#374151]">
                         {getCountryFlag(p.country)} {p.country}
@@ -428,6 +433,11 @@ export default function AdminPlayers() {
                     )}
                   </div>
                   <h2 className="font-comic text-4xl text-[#166534]">{selectedPlayer.name}</h2>
+                  {isLegendPlayer(selectedPlayer) && selectedPlayer.nickname && (
+                    <div className="text-sm font-extrabold italic text-[#B91C1C] -mt-0.5 mb-0.5">
+                      “{selectedPlayer.nickname}”
+                    </div>
+                  )}
                   <div className="text-sm font-semibold text-[#374151]">
                     {getCountryFlag(selectedPlayer.country)} {selectedPlayer.country} · {selectedPlayer.primary_role}
                     {selectedPlayer.secondary_role ? ` / ${selectedPlayer.secondary_role}` : ''} · {selectedPlayer.status} (
@@ -463,34 +473,45 @@ export default function AdminPlayers() {
                   </span>
                   {(selectedPlayer.rating_breakdown?.trophiesWon || 0) > 0 && (
                     <span className="px-2 py-0.5 rounded bg-[#FEF08A] border border-[#111827] text-[#B91C1C]">
-                      🏆 {selectedPlayer.rating_breakdown.trophiesWon} Trophies
+                      🏆 {selectedPlayer.rating_breakdown.trophiesWon} Player
+                    </span>
+                  )}
+                  {(selectedPlayer.rating_breakdown?.captainTrophiesWon || 0) > 0 && (
+                    <span className="px-2 py-0.5 rounded bg-[#FEE2E2] border border-[#111827] text-[#991B1B]">
+                      © {selectedPlayer.rating_breakdown.captainTrophiesWon} Captain
                     </span>
                   )}
                 </div>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs">
                 <div className="rounded-lg bg-white border border-[#111827]/30 px-3 py-2">
-                  <div className="text-[10px] text-[#4B5563] uppercase font-bold">Stats (45%)</div>
+                  <div className="text-[10px] text-[#4B5563] uppercase font-bold">Stats (38%)</div>
                   <div className="font-mono text-base font-extrabold text-[#166534]">
                     {selectedPlayer.rating_breakdown?.statsScore ?? 'N/A'}
                   </div>
                 </div>
                 <div className="rounded-lg bg-white border border-[#111827]/30 px-3 py-2">
-                  <div className="text-[10px] text-[#4B5563] uppercase font-bold">Impact (25%)</div>
+                  <div className="text-[10px] text-[#4B5563] uppercase font-bold">Impact (28%)</div>
                   <div className="font-mono text-base font-extrabold text-[#B91C1C]">
                     {selectedPlayer.rating_breakdown?.impactScore ?? 'N/A'}
                   </div>
                 </div>
                 <div className="rounded-lg bg-white border border-[#111827]/30 px-3 py-2">
-                  <div className="text-[10px] text-[#4B5563] uppercase font-bold">Clutch (20%)</div>
+                  <div className="text-[10px] text-[#4B5563] uppercase font-bold">Clutch (18%)</div>
                   <div className="font-mono text-base font-extrabold text-[#111827]">
                     {selectedPlayer.rating_breakdown?.clutchScore ?? 'N/A'}
                   </div>
                 </div>
                 <div className="rounded-lg bg-white border border-[#111827]/30 px-3 py-2">
-                  <div className="text-[10px] text-[#4B5563] uppercase font-bold">Trophies (10%)</div>
+                  <div className="text-[10px] text-[#4B5563] uppercase font-bold">Player Trophies (10%)</div>
                   <div className="font-mono text-base font-extrabold text-[#B45309]">
-                    {selectedPlayer.rating_breakdown?.trophyScore ?? 'N/A'}
+                    {selectedPlayer.rating_breakdown?.playerTrophyScore ?? 'N/A'}
+                  </div>
+                </div>
+                <div className="rounded-lg bg-white border border-[#111827]/30 px-3 py-2">
+                  <div className="text-[10px] text-[#4B5563] uppercase font-bold">Captain Trophies (6%)</div>
+                  <div className="font-mono text-base font-extrabold text-[#991B1B]">
+                    {selectedPlayer.rating_breakdown?.captainTrophyScore ?? 'N/A'}
                   </div>
                 </div>
               </div>

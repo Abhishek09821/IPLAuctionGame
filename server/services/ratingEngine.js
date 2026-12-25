@@ -39,205 +39,233 @@ function weightedAverage(items) {
   return sumV / sumW;
 }
 
-// Verified real-world IPL & T20 major championship trophy counts for famous icons (through IPL 2025 / T20 WC 2024)
-// Used purely as the 10% Trophy pedigree pillar; unlisted players default to 0 (baseline 22/100 so stars aren't unfairly dropped)
-const VERIFIED_T20_TROPHIES = {
-  'Rohit Sharma': 7,       // 6 IPL (5 MI + 1 Deccan) + 2 T20 WC (2007, 2024) -> capped cleanly
-  'MS Dhoni': 6,           // 5 IPL + 1 T20 WC (2007) (+ CLT20)
-  'Kieron Pollard': 5,     // 5 IPL (MI) + 1 T20 WC (2012)
+// Verified real-world IPL & T20 World Cup titles WON AS PLAYER (through IPL 2025 / T20 WC 2024)
+const VERIFIED_PLAYER_TROPHIES = {
+  'Rohit Sharma': 8,       // 6 IPL (Deccan 2009, MI 2013/15/17/19/20) + 2 T20 WC (2007, 2024)
+  'MS Dhoni': 6,           // 5 IPL (CSK) + 1 T20 WC (2007)
   'Ambati Rayudu': 6,      // 3 MI + 3 CSK
   'Hardik Pandya': 6,      // 4 MI + 1 GT + 1 T20 WC (2024)
   'Jasprit Bumrah': 6,     // 5 MI + 1 T20 WC (2024)
-  'Suryakumar Yadav': 4,   // 3 MI/KKR + 1 T20 WC (2024)
-  'Lasith Malinga': 5,     // 4 IPL (MI) + 1 T20 WC (2014)
-  'Suresh Raina': 4,       // 4 IPL (CSK)
-  'Ravindra Jadeja': 4,    // 3 CSK + 1 RR + 1 T20 WC (2024)
+  'Kieron Pollard': 6,     // 5 MI + 1 T20 WC (2012)
+  'Lasith Malinga': 5,     // 4 MI + 1 T20 WC (2014)
   'Harbhajan Singh': 5,    // 3 MI + 1 CSK + 1 T20 WC (2007)
   'Dwayne Bravo': 5,       // 3 CSK + 2 T20 WC (2012, 2016)
   'DJ Bravo': 5,
-  'Sunil Narine': 4,       // 3 IPL (KKR) + 1 T20 WC (2012)
-  'Andre Russell': 3,      // 2 IPL (KKR) + 2 T20 WC (2012, 2016)
-  'Gautam Gambhir': 3,     // 2 IPL (KKR) + 1 T20 WC (2007)
-  'Yuvraj Singh': 3,       // 2 IPL (SRH, MI) + 1 T20 WC (2007)
+  'Suresh Raina': 4,       // 4 CSK
+  'Ravindra Jadeja': 5,    // 1 RR + 3 CSK + 1 T20 WC (2024)
+  'Sunil Narine': 4,       // 3 KKR + 1 T20 WC (2012)
+  'Andre Russell': 4,      // 2 KKR + 2 T20 WC (2012, 2016)
+  'Suryakumar Yadav': 4,   // 3 MI/KKR + 1 T20 WC (2024)
+  'Krunal Pandya': 4,      // 3 MI + 1 RCB (2025)
+  'Gautam Gambhir': 3,     // 2 KKR + 1 T20 WC (2007)
+  'Yuvraj Singh': 3,       // 1 SRH + 1 MI + 1 T20 WC (2007)
+  'Yusuf Pathan': 4,       // 1 RR + 2 KKR + 1 T20 WC (2007)
+  'Shane Watson': 2,       // 1 RR + 1 CSK
+  'David Warner': 2,       // 1 SRH + 1 T20 WC (2021)
   'Chris Gayle': 2,        // 2 T20 WC (2012, 2016)
-  'David Warner': 2,       // 1 IPL (SRH) + 1 T20 WC (2021)
-  'Shane Watson': 3,       // 2 IPL (RR, CSK) + 1 CLT20
-  'Mitchell Starc': 2,     // 1 IPL (KKR 2024) + 1 T20 WC (2021)
+  'Mitchell Starc': 2,     // 1 KKR (2024) + 1 T20 WC (2021)
+  'MA Starc': 2,
+  'Josh Hazlewood': 3,     // 1 CSK (2021) + 1 T20 WC (2021) + 1 RCB (2025)
+  'Jos Buttler': 1,        // 1 T20 WC (2022)
+  'Bhuvneshwar Kumar': 2,  // 1 SRH (2016) + 1 RCB (2025)
+  'Virat Kohli': 2,        // 1 T20 WC (2024) + 1 RCB (2025)
+  'Ravichandran Ashwin': 2,// 2 CSK (2010, 2011)
+  'Quinton de Kock': 2,    // 2 MI (2019, 2020)
+  'Faf du Plessis': 2,     // 2 CSK (2018, 2021)
+  'Murali Vijay': 2,       // 2 CSK (2010, 2011)
+  'Moeen Ali': 2,          // 2 CSK (2021, 2023)
+  'Robin Uthappa': 3,      // 1 KKR + 1 CSK + 1 T20 WC (2007)
+  'Piyush Chawla': 2,      // 1 KKR + 1 T20 WC (2007)
+  'RP Singh': 2,           // 1 Deccan + 1 T20 WC (2007)
+  'Jacques Kallis': 2,     // 2 KKR (2012, 2014)
+  'Phil Salt': 2,          // 1 KKR (2024) + 1 RCB (2025)
+  'Albie Morkel': 2,
+  'Doug Bollinger': 2,
+  'Daren Sammy': 2,        // 2 T20 WC (2012, 2016)
+  'Marlon Samuels': 2,     // 2 T20 WC (2012, 2016)
+  'Samuel Badree': 2,      // 2 T20 WC (2012, 2016)
   'Pat Cummins': 1,        // 1 T20 WC (2021)
-  'Jos Buttler': 2,        // 2 T20 WC (2010/2022)
   'Ben Stokes': 1,         // 1 T20 WC (2022)
   'Eoin Morgan': 1,        // 1 T20 WC (2010)
-  'Rashid Khan': 1,        // 1 IPL (GT 2022)
-  'Mohammed Shami': 1,     // 1 IPL (GT 2022)
-  'Shubman Gill': 1,       // 1 IPL (GT 2022)
-  'Bhuvneshwar Kumar': 2,  // 1 IPL (SRH 2016) + 1 IPL (RCB 2025)
-  'Virat Kohli': 2,        // 1 T20 WC (2024) + 1 IPL (RCB 2025)
-  'Ravichandran Ashwin': 2,// 2 IPL (CSK 2010, 2011)
-  'Adam Gilchrist': 1,     // 1 IPL (Deccan 2009)
-  'Shane Warne': 1,        // 1 IPL (RR 2008)
-  'Trent Boult': 1,        // 1 IPL (MI 2020)
-  'Quinton de Kock': 2,    // 2 IPL (MI 2019, 2020)
-  'Faf du Plessis': 2,     // 2 IPL (CSK 2018, 2021)
-  'Shikhar Dhawan': 1,     // 1 IPL (SRH 2016)
-  'Murali Vijay': 2,       // 2 IPL (CSK 2010, 2011)
-  'Shreyas Iyer': 1,       // 1 IPL (KKR 2024)
+  'Rashid Khan': 1,        // 1 GT (2022)
+  'Mohammed Shami': 1,     // 1 GT (2022)
+  'Shubman Gill': 1,       // 1 GT (2022)
+  'Adam Gilchrist': 1,     // 1 Deccan (2009)
+  'Shane Warne': 1,        // 1 RR (2008)
+  'Trent Boult': 1,        // 1 MI (2020)
+  'Shikhar Dhawan': 1,     // 1 SRH (2016)
+  'Shreyas Iyer': 1,       // 1 KKR (2024)
   'Rishabh Pant': 1,       // 1 T20 WC (2024)
   'Axar Patel': 1,         // 1 T20 WC (2024)
   'Kuldeep Yadav': 1,      // 1 T20 WC (2024)
   'Arshdeep Singh': 1,     // 1 T20 WC (2024)
-  'David Miller': 1,       // 1 IPL (GT 2022)
-  'Kagiso Rabada': 1,
-  'Josh Hazlewood': 2,     // 1 IPL (CSK 2021) + 1 T20 WC (2021) + 1 IPL (RCB 2025)
+  'David Miller': 1,       // 1 GT (2022)
   'Glenn Maxwell': 1,      // 1 T20 WC (2021)
   'Mitchell Marsh': 1,     // 1 T20 WC (2021)
   'Adam Zampa': 1,
   'A Zampa': 1,
   'Matthew Wade': 1,
-  'Travis Head': 1,
-  'Moeen Ali': 2,          // 2 IPL (CSK 2021, 2023)
-  'Sam Curran': 1,         // 1 T20 WC (2022)
-  'Adil Rashid': 1,        // 1 T20 WC (2022)
+  'Sam Curran': 1,
+  'Adil Rashid': 1,
   'AU Rashid': 1,
   'Dawid Malan': 1,
   'Mark Wood': 1,
   'Liam Livingstone': 1,
-  'MA Starc': 2,
-  'KK Nair': 1,
-  'Dinesh Karthik': 1,     // 1 IPL (MI 2013) + 1 IPL (RCB 2025 mentor)
-  'Varun Chakaravarthy': 1,// 1 IPL (KKR 2024)
-  'Rinku Singh': 1,        // 1 IPL (KKR 2024)
-  'Venkatesh Iyer': 1,     // 1 IPL (KKR 2024)
-  'Harshit Rana': 1,       // 1 IPL (KKR 2024)
-  'Yusuf Pathan': 3,       // 1 RR + 2 KKR + 1 T20 WC
-  'Irfan Pathan': 1,       // 1 T20 WC (2007)
-  'RP Singh': 2,           // 1 Deccan + 1 T20 WC
-  'Robin Uthappa': 2,      // 1 KKR + 1 CSK + 1 T20 WC
-  'Piyush Chawla': 2,      // 1 KKR + 1 T20 WC
-  'Lakshmipathy Balaji': 1,
-  'Michael Hussey': 1,     // 1 CSK (2010)
-  'Brendon McCullum': 0,
-  'AB de Villiers': 0,
-  'Jacques Kallis': 2,     // 2 IPL (KKR 2012, 2014)
-  'Kumar Sangakkara': 1,   // 1 T20 WC (2014)
-  'Mahela Jayawardene': 1, // 1 T20 WC (2014)
-  'Tillakaratne Dilshan': 1,
-  'Shahid Afridi': 1,      // 1 T20 WC (2009)
-  'Younis Khan': 1,        // 1 T20 WC (2009)
-  'Shaun Pollock': 0,
-  'Dale Steyn': 0,
-  'Shoaib Akhtar': 0,
-  'Sachin Tendulkar': 1,   // 1 IPL (MI 2013)
-  'Matthew Hayden': 1,     // 1 IPL (CSK 2010)
-  'Zaheer Khan': 0,
-  'Anil Kumble': 0,
-  'Rahul Dravid': 0,
-  'Sourav Ganguly': 0,
-  'Virender Sehwag': 1,    // 1 T20 WC (2007)
-  'Albie Morkel': 2,
-  'Doug Bollinger': 2,
-  'Sandeep Sharma': 0,
-  'Yuzvendra Chahal': 0,
-  'KL Rahul': 0,
+  'Dinesh Karthik': 1,
+  'Varun Chakaravarthy': 1,
+  'Rinku Singh': 1,
+  'Venkatesh Iyer': 1,
+  'Harshit Rana': 1,
+  'Irfan Pathan': 1,
+  'Michael Hussey': 1,
+  'Kumar Sangakkara': 1,
+  'Mahela Jayawardene': 1,
+  'Shahid Afridi': 1,
+  'Younis Khan': 1,
+  'Sachin Tendulkar': 1,
+  'Matthew Hayden': 1,
+  'Virender Sehwag': 1,
   'Sanju Samson': 1,
-  'Phil Salt': 1,          // 1 IPL (KKR 2024) + 1 IPL (RCB 2025)
-  'Krunal Pandya': 4,      // 3 MI + 1 RCB (2025)
-  'Rajat Patidar': 1,      // 1 IPL (RCB 2025)
+  'Rajat Patidar': 1,
   'RM Patidar': 1,
   'Jitesh Sharma': 1,
-  'Tim David': 1,          // 1 IPL (RCB 2025)
+  'Tim David': 1,
 };
 
-// Verified Orange/Purple Cap, IPL Season MVP, Finals POTM clutch pedigree bonuses (0-18 pts)
-const VERIFIED_CLUTCH_AWARDS = {
-  'Virat Kohli': 16,         // 2x Orange Cap, 2016 MVP, T20 WC Final POTM 2024
-  'MS Dhoni': 16,            // Iconic finisher + 5 IPL titles captained
-  'Jasprit Bumrah': 17,      // Multiple Finals / T20 WC 2024 POTT
-  'Rohit Sharma': 14,        // 2015 Final POTM, 5 titles captained
-  'Sunil Narine': 16,        // 3x IPL MVP (2012, 2018, 2024)
-  'Andre Russell': 15,       // 2x IPL MVP (2015, 2019)
-  'Shane Watson': 15,        // 2x IPL MVP (2008, 2013) + 2018 Final 117*
-  'David Warner': 15,        // 3x Orange Cap (2015, 2017, 2019)
-  'AB de Villiers': 14,      // 25+ MOTMs in IPL
-  'Chris Gayle': 15,         // 2x Orange Cap, 2011 MVP
-  'Jos Buttler': 14,         // 2022 Orange Cap & MVP
-  'Hardik Pandya': 14,       // 2022 Final POTM, T20 WC 2024 Final overs
-  'Kieron Pollard': 14,      // 2013 Final POTM
-  'Lasith Malinga': 15,      // 2011 Purple Cap, 2019 Final last over
-  'Rashid Khan': 13,
-  'Bhuvneshwar Kumar': 13,   // 2x Purple Cap (2016, 2017)
-  'Suresh Raina': 13,        // Mr. IPL — playoff legend
-  'Ravindra Jadeja': 13,     // 2023 Final 10 off 2
-  'Dwayne Bravo': 13,        // 2x Purple Cap (2013, 2015)
-  'DJ Bravo': 13,
-  'Mitchell Starc': 13,      // 2024 Qualifier 1 & Final POTM
-  'Ben Stokes': 12,          // 2017 MVP, 2022 T20 WC Final 52*
-  'Sachin Tendulkar': 13,    // 2010 Orange Cap & MVP
-  'Shane Warne': 12,         // 2008 winning captain
-  'Suryakumar Yadav': 12,
-  'Yuzvendra Chahal': 11,    // 2022 Purple Cap
-  'Harshal Patel': 9,        // 2x Purple Cap (2021, 2024)
-  'HV Patel': 9,
-  'Kagiso Rabada': 10,       // 2020 Purple Cap
-  'Shubman Gill': 11,        // 2023 Orange Cap & MVP
-  'Imran Tahir': 10,         // 2019 Purple Cap
-  'Adam Gilchrist': 13,      // 2009 MVP & winning captain
-  'Jacques Kallis': 12,
-  'Glenn Maxwell': 11,       // 2014 MVP
-  'Gautam Gambhir': 11,      // 2x winning captain
-  'Yusuf Pathan': 10,
-  'KL Rahul': 10,            // 2020 Orange Cap
-  'Michael Hussey': 10,      // 2013 Orange Cap
-  'Matthew Hayden': 10,      // 2009 Orange Cap
-  'Ruturaj Gaikwad': 8,      // 2021 Orange Cap
-  'RD Gaikwad': 8,
-  'Dale Steyn': 11,
-  'Trent Boult': 10,         // 2020 Final POTM
-  'Krunal Pandya': 9,        // 2017 Final POTM
-  'Sam Curran': 10,          // 2022 T20 WC Final POTM & POTT
-  'Shaun Marsh': 8,          // 2008 Orange Cap
-  'SE Marsh': 8,
-  'Mohit Sharma': 6,
-  'Mohammed Shami': 10,      // 2023 Purple Cap
-  'Sohail Tanvir': 6,
-  'Pragyan Ojha': 7,
-  'PP Ojha': 7,
-  'Sanju Samson': 8,
-  'Rishabh Pant': 8,
-  'Shreyas Iyer': 8,
+// Verified real-world IPL & T20 World Cup titles WON AS CAPTAIN (through IPL 2025 / T20 WC 2024)
+const VERIFIED_CAPTAIN_TROPHIES = {
+  'MS Dhoni': 6,           // 5 IPL (CSK) + 1 T20 WC (2007)
+  'Rohit Sharma': 6,       // 5 IPL (MI) + 1 T20 WC (2024)
+  'Gautam Gambhir': 2,     // 2 IPL (KKR 2012, 2014)
+  'Daren Sammy': 2,        // 2 T20 WC (2012, 2016)
+  'Adam Gilchrist': 1,     // 1 IPL (Deccan 2009)
+  'Shane Warne': 1,        // 1 IPL (RR 2008)
+  'David Warner': 1,       // 1 IPL (SRH 2016)
+  'Hardik Pandya': 1,      // 1 IPL (GT 2022)
+  'Shreyas Iyer': 1,       // 1 IPL (KKR 2024)
+  'Rajat Patidar': 1,      // 1 IPL (RCB 2025)
+  'RM Patidar': 1,
+  'Jos Buttler': 1,        // 1 T20 WC (2022)
+  'Aaron Finch': 1,        // 1 T20 WC (2021)
+  'AJ Finch': 1,
+  'Lasith Malinga': 1,     // 1 T20 WC (2014)
+  'Younis Khan': 1,        // 1 T20 WC (2009)
+  'Paul Collingwood': 1,   // 1 T20 WC (2010)
+  'PD Collingwood': 1,
 };
 
-function getTrophyScore(playerName) {
-  const trophies = VERIFIED_T20_TROPHIES[playerName] || 0;
-  if (trophies >= 5) return { trophies, score: 100 };
-  if (trophies === 4) return { trophies, score: 90 };
-  if (trophies === 3) return { trophies, score: 78 };
-  if (trophies === 2) return { trophies, score: 64 };
-  if (trophies === 1) return { trophies, score: 48 };
-  return { trophies: 0, score: 22 };
+// Famous iconic nicknames — STRICTLY applied ONLY to tagged Legends (is_legend = TRUE)
+const LEGEND_NICKNAMES = {
+  'MS Dhoni': 'Captain Cool',
+  'Virat Kohli': 'King Kohli',
+  'Rohit Sharma': 'Hitman',
+  'Sachin Tendulkar': 'Master Blaster',
+  'AB de Villiers': 'Mr. 360',
+  'Chris Gayle': 'Universe Boss',
+  'Jasprit Bumrah': 'Boom Boom',
+  'Suresh Raina': 'Mr. IPL',
+  'Lasith Malinga': 'Slinga Malinga',
+  'Kieron Pollard': 'Polly',
+  'Andre Russell': 'Dre Russ',
+  'Sunil Narine': 'Mystery Man',
+  'Dwayne Bravo': 'Champion',
+  'DJ Bravo': 'Champion',
+  'Shane Watson': 'Watto',
+  'David Warner': 'Bull',
+  'Virender Sehwag': 'Nawab of Najafgarh',
+  'Yuvraj Singh': 'Yuvi',
+  'Rahul Dravid': 'The Wall',
+  'Sourav Ganguly': 'Dada',
+  'Anil Kumble': 'Jumbo',
+  'Harbhajan Singh': 'Turbanator',
+  'Zaheer Khan': 'Zak',
+  'Shane Warne': 'King of Spin',
+  'Muttiah Muralitharan': 'Murali',
+  'Adam Gilchrist': 'Gilly',
+  'Ricky Ponting': 'Punter',
+  'Brett Lee': 'Binga',
+  'Glenn McGrath': 'Pigeon',
+  'Michael Hussey': 'Mr. Cricket',
+  'Matthew Hayden': 'Haydos',
+  'Dale Steyn': 'Steyn Gun',
+  'Jacques Kallis': 'King Kallis',
+  'Shoaib Akhtar': 'Rawalpindi Express',
+  'Shahid Afridi': 'Boom Boom Afridi',
+  'Sanath Jayasuriya': 'Matara Mauler',
+  'Kumar Sangakkara': 'Sanga',
+  'Mahela Jayawardene': 'Mahela',
+  'Brendon McCullum': 'Baz',
+  'Ravindra Jadeja': 'Sir Jadeja',
+  'Hardik Pandya': 'Kung Fu Pandya',
+  'Suryakumar Yadav': 'SKY',
+  'Shikhar Dhawan': 'Gabbar',
+  'Gautam Gambhir': 'Gauti',
+  'Yuzvendra Chahal': 'Yuzi',
+  'Bhuvneshwar Kumar': 'Bhuvi',
+  'Mohammed Shami': 'Lala',
+  'Rashid Khan': 'Karamati Khan',
+  'Jos Buttler': 'Jos the Boss',
+  'Ben Stokes': 'Stokesy',
+  'Kevin Pietersen': 'KP',
+  'Andrew Flintoff': 'Freddie',
+  'Mitchell Starc': 'Starcy',
+  'Pat Cummins': 'Cummo',
+  'Trent Boult': 'Boulty',
+  'Steve Smith': 'Smudge',
+  'Kane Williamson': 'Steady the Ship',
+  'Glenn Maxwell': 'The Big Show',
+  'Quinton de Kock': 'Quinny',
+  'David Miller': 'Killer Miller',
+  'Graeme Smith': 'Biff',
+  'Inzamam-ul-Haq': 'Inzy',
+};
+
+function getLegendNickname(player) {
+  if (!player || !player.is_legend) return null;
+  return LEGEND_NICKNAMES[player.name] || LEGEND_NICKNAMES[player.short_name] || null;
 }
 
+function getTrophyScores(playerName) {
+  const playerTrophies = VERIFIED_PLAYER_TROPHIES[playerName] || 0;
+  const captainTrophies = VERIFIED_CAPTAIN_TROPHIES[playerName] || 0;
+
+  let playerScore = 20;
+  if (playerTrophies >= 5) playerScore = 100;
+  else if (playerTrophies === 4) playerScore = 88;
+  else if (playerTrophies === 3) playerScore = 76;
+  else if (playerTrophies === 2) playerScore = 62;
+  else if (playerTrophies === 1) playerScore = 46;
+
+  let captainScore = 15;
+  if (captainTrophies >= 5) captainScore = 100;
+  else if (captainTrophies >= 3) captainScore = 88;
+  else if (captainTrophies === 2) captainScore = 74;
+  else if (captainTrophies === 1) captainScore = 54;
+
+  return { playerTrophies, captainTrophies, playerScore, captainScore };
+}
+
+// Strict performance hierarchy: IPL primary (#1) -> Domestic T20 leagues (#2) -> T20I (#3) -> Career fallback only if <=10 T20s
 function getFormatWeightByMode(format, mode) {
   if (mode === 'ipl') {
     if (format === 'IPL') return 1.0;
-    if (format === 'T20I') return 0.42;
-    if (format === 'Domestic T20') return 0.30;
-    if (format === 'ODI' || format === 'Career') return 0.14;
-    return 0.2;
+    if (format === 'Domestic T20') return 0.36;
+    if (format === 'T20I') return 0.30;
+    return 0.0; // Strictly T20/IPL performance for proven IPL players
   }
   if (mode === 't20') {
     if (format === 'IPL') return 1.0;
-    if (format === 'T20I') return 0.96;
-    if (format === 'Domestic T20') return 0.85;
-    if (format === 'ODI' || format === 'Career') return 0.22;
-    return 0.3;
+    if (format === 'Domestic T20') return 0.72;
+    if (format === 'T20I') return 0.56;
+    return 0.0;
   }
-  // 'career' mode (only 1-10 T20s ever played -> rate using overall career stats)
-  if (format === 'Career') return 1.0;
-  if (format === 'ODI') return 0.96;
-  if (format === 'IPL') return 0.75;
-  if (format === 'T20I') return 0.70;
-  if (format === 'Domestic T20') return 0.60;
-  return 0.6;
+  // 'career' fallback ONLY for players with 1-10 total T20 matches
+  if (format === 'Career') return 0.95;
+  if (format === 'ODI') return 0.90;
+  if (format === 'IPL') return 0.85;
+  if (format === 'Domestic T20') return 0.70;
+  if (format === 'T20I') return 0.65;
+  return 0.5;
 }
 
 const FULL_MEMBER_COUNTRIES = new Set([
@@ -255,13 +283,29 @@ const FULL_MEMBER_COUNTRIES = new Set([
   'Ireland',
 ]);
 
+// High-tier IPL & major league opposition multiplier (prevents Associate T20I stat-padding from outranking IPL greats)
+const TOP_EIGHT_NATIONS = new Set([
+  'India',
+  'Australia',
+  'England',
+  'South Africa',
+  'New Zealand',
+  'Pakistan',
+  'Sri Lanka',
+  'West Indies',
+]);
+
 function getCompetitionTierFactor(format, country) {
-  if (format === 'Career') return FULL_MEMBER_COUNTRIES.has(country) ? 0.98 : 0.82;
   if (format === 'IPL') return 1.0;
-  if (format === 'Domestic T20') return 0.90;
-  if (format === 'T20I') return FULL_MEMBER_COUNTRIES.has(country) ? 0.96 : 0.74;
-  if (format === 'ODI') return FULL_MEMBER_COUNTRIES.has(country) ? 0.94 : 0.74;
-  return 0.85;
+  if (format === 'Domestic T20') return 0.88;
+  if (format === 'T20I') {
+    if (TOP_EIGHT_NATIONS.has(country)) return 0.86;
+    if (FULL_MEMBER_COUNTRIES.has(country)) return 0.68;
+    return 0.58;
+  }
+  if (format === 'Career') return TOP_EIGHT_NATIONS.has(country) ? 0.92 : 0.74;
+  if (format === 'ODI') return TOP_EIGHT_NATIONS.has(country) ? 0.88 : 0.68;
+  return 0.72;
 }
 
 function getRealFormatMatches(stat) {
@@ -279,18 +323,21 @@ function computeFormatBattingPillars(stat, careerEnd) {
   const isOdiOrCareer = stat.format === 'ODI' || stat.format === 'Career';
   const eraSrOffset = careerEnd && careerEnd <= 2014 ? -12 : 0;
 
-  const avgScore = normRange(stat.batting_average, isOdiOrCareer ? 20 : 15, isOdiOrCareer ? 54 : 44);
+  const avgScore = normRange(stat.batting_average, isOdiOrCareer ? 20 : 14, isOdiOrCareer ? 54 : 42);
+  const runsPerMatch = stat.matches > 0 ? stat.runs / stat.matches : 0;
+  const rpmScore = normRange(runsPerMatch, isOdiOrCareer ? 18 : 14, isOdiOrCareer ? 48 : 38);
   const volumeScore = clamp((Math.log10(Math.max(1, stat.runs) + 1) / Math.log10(isOdiOrCareer ? 13000 : 7500)) * 100, 0, 100);
+
   const srScore = normRange(
     stat.strike_rate,
     (isOdiOrCareer ? 68 : 108) + eraSrOffset,
-    (isOdiOrCareer ? 105 : 168) + eraSrOffset
+    (isOdiOrCareer ? 105 : 165) + eraSrOffset
   );
 
   let boundaryScore = null;
   if (stat.runs > 0 && stat.fours !== null && stat.sixes !== null) {
     const boundaryPct = ((stat.fours * 4 + stat.sixes * 6) / stat.runs) * 100;
-    boundaryScore = normRange(boundaryPct, 30, 72);
+    boundaryScore = normRange(boundaryPct, 32, 74);
   }
 
   let clutchConv = null;
@@ -299,29 +346,33 @@ function computeFormatBattingPillars(stat, careerEnd) {
     clutchConv = normRange(milestoneRate, 0.03, 0.34);
   }
 
-  const sampleTarget = isOdiOrCareer ? 100 : 75;
-  const sampleFactor = Math.min(1, 0.50 + Math.pow(Math.min(1, stat.innings / sampleTarget), 0.7) * 0.50);
+  const sampleTarget = isOdiOrCareer ? 110 : 115;
+  const sampleFactor = Math.min(1, 0.38 + Math.pow(Math.min(1, stat.innings / sampleTarget), 0.72) * 0.62);
 
+  // Pure objective T20 batting pillars (NO hardcoded fame!)
   const stats = clamp((weightedAverage([
-    { value: avgScore, weight: 0.54 },
-    { value: volumeScore, weight: 0.46 },
+    { value: avgScore, weight: 0.40 },
+    { value: volumeScore, weight: 0.35 },
+    { value: rpmScore, weight: 0.25 },
   ]) ?? 0) * sampleFactor, 0, 100);
 
   const impact = clamp((weightedAverage([
-    { value: srScore, weight: 0.62 },
-    { value: boundaryScore, weight: 0.38 },
-  ]) ?? 0) * (0.65 + 0.35 * sampleFactor), 0, 100);
+    { value: srScore, weight: 0.56 },
+    { value: boundaryScore, weight: 0.24 },
+    { value: rpmScore, weight: 0.20 },
+  ]) ?? 0) * (0.55 + 0.45 * sampleFactor), 0, 100);
 
   const clutch = clamp((weightedAverage([
-    { value: clutchConv, weight: 0.55 },
-    { value: volumeScore, weight: 0.45 },
+    { value: clutchConv, weight: 0.52 },
+    { value: avgScore, weight: 0.24 },
+    { value: volumeScore, weight: 0.24 },
   ]) ?? 0) * sampleFactor, 0, 100);
 
   return {
     stats,
     impact,
     clutch,
-    combined: clamp(stats * 0.50 + impact * 0.28 + clutch * 0.22, 0, 100),
+    combined: clamp(stats * 0.44 + impact * 0.34 + clutch * 0.22, 0, 100),
   };
 }
 
@@ -330,37 +381,44 @@ function computeFormatBowlingPillars(stat) {
   const isOdiOrCareer = stat.format === 'ODI' || stat.format === 'Career';
 
   const avgScore = normRange(stat.bowling_average, isOdiOrCareer ? 20 : 17, isOdiOrCareer ? 44 : 38, true);
-  const wktScore = clamp((Math.log10(Math.max(1, stat.wickets || 0) + 1) / Math.log10(isOdiOrCareer ? 380 : 190)) * 100, 0, 100);
-  const econScore = normRange(stat.economy, isOdiOrCareer ? 3.8 : 6.2, isOdiOrCareer ? 6.2 : 9.8, true);
+  const wktScore = clamp((Math.log10(Math.max(1, stat.wickets || 0) + 1) / Math.log10(isOdiOrCareer ? 380 : 185)) * 100, 0, 100);
+  const wpm = stat.matches > 0 ? (stat.wickets || 0) / stat.matches : 0;
+  const wpmScore = normRange(wpm, isOdiOrCareer ? 0.6 : 0.5, isOdiOrCareer ? 1.85 : 1.55);
+
+  const econScore = normRange(stat.economy, isOdiOrCareer ? 3.8 : 6.1, isOdiOrCareer ? 6.2 : 9.8, true);
   const srScore = normRange(stat.bowling_strike_rate, isOdiOrCareer ? 24 : 13, isOdiOrCareer ? 52 : 29, true);
   const dotScore = stat.dot_ball_pct !== null && stat.dot_ball_pct !== undefined
     ? normRange(stat.dot_ball_pct, isOdiOrCareer ? 38 : 26, isOdiOrCareer ? 62 : 48)
     : null;
 
   const overs = stat.balls_bowled / 6;
-  const sampleTarget = isOdiOrCareer ? 260 : 200;
-  const sampleFactor = Math.min(1, 0.50 + Math.pow(Math.min(1, overs / sampleTarget), 0.7) * 0.50);
+  const sampleTarget = isOdiOrCareer ? 280 : 240;
+  const sampleFactor = Math.min(1, 0.38 + Math.pow(Math.min(1, overs / sampleTarget), 0.72) * 0.62);
 
+  // Pure objective T20 bowling pillars
   const stats = clamp((weightedAverage([
-    { value: avgScore, weight: 0.50 },
-    { value: wktScore, weight: 0.50 },
+    { value: avgScore, weight: 0.38 },
+    { value: wktScore, weight: 0.38 },
+    { value: wpmScore, weight: 0.24 },
   ]) ?? 0) * sampleFactor, 0, 100);
 
   const impact = clamp((weightedAverage([
-    { value: econScore, weight: 0.58 },
-    { value: dotScore, weight: 0.42 },
-  ]) ?? 0) * (0.65 + 0.35 * sampleFactor), 0, 100);
+    { value: econScore, weight: 0.50 },
+    { value: dotScore, weight: 0.28 },
+    { value: wpmScore, weight: 0.22 },
+  ]) ?? 0) * (0.55 + 0.45 * sampleFactor), 0, 100);
 
   const clutch = clamp((weightedAverage([
-    { value: srScore, weight: 0.55 },
-    { value: wktScore, weight: 0.45 },
+    { value: srScore, weight: 0.54 },
+    { value: wktScore, weight: 0.26 },
+    { value: econScore, weight: 0.20 },
   ]) ?? 0) * sampleFactor, 0, 100);
 
   return {
     stats,
     impact,
     clutch,
-    combined: clamp(stats * 0.50 + impact * 0.28 + clutch * 0.22, 0, 100),
+    combined: clamp(stats * 0.44 + impact * 0.34 + clutch * 0.22, 0, 100),
   };
 }
 
@@ -401,10 +459,7 @@ function calculatePlayerRating(player, stats = []) {
     formatsUsed.push(s.format);
   }
 
-  // Exact tiered rating mode requested:
-  //   1-10 T20s ever -> overall career stats fallback
-  //   30+ IPL -> IPL-primary
-  //   11+ T20 & <30 IPL -> All T20s-primary
+  // Exact hierarchy requested: IPL primary (30+ IPL) -> Other T20 Leagues/T20I (11+ T20) -> Overall Career fallback (1-10 T20s)
   const ratingMode = t20Matches <= 10 ? 'career' : iplMatches >= 30 ? 'ipl' : 't20';
 
   const batCombinedItems = [];
@@ -423,6 +478,7 @@ function calculatePlayerRating(player, stats = []) {
     const m = getRealFormatMatches(s);
     if (m === 0) continue;
     const fmtWeight = getFormatWeightByMode(s.format, ratingMode);
+    if (fmtWeight <= 0) continue;
     const tierFactor = getCompetitionTierFactor(s.format, player.country);
     const matchWeight = Math.min(2.2, Math.sqrt(Math.max(1, m)) / 7);
     const w = fmtWeight * matchWeight;
@@ -478,48 +534,49 @@ function calculatePlayerRating(player, stats = []) {
   const isKeeper = role === 'Wicketkeeper';
   const isAR = role === 'All-Rounder';
 
-  // Pick role-appropriate Stats / Impact / Clutch pillars
   let statsScore = null;
   let impactScore = null;
-  let clutchBase = null;
+  let clutchScore = null;
 
   if (isPureBowler) {
     statsScore = bowlStats ?? (batStats !== null ? batStats * 0.55 : null);
     impactScore = bowlImpact ?? (batImpact !== null ? batImpact * 0.55 : null);
-    clutchBase = bowlClutch ?? (batClutch !== null ? batClutch * 0.55 : null);
+    clutchScore = bowlClutch ?? (batClutch !== null ? batClutch * 0.55 : null);
   } else if (isAR) {
-    const arStats = batStats !== null && bowlStats !== null ? Math.max(batStats * 0.48 + bowlStats * 0.48 + Math.min(batStats, bowlStats) * 0.16, batStats * 0.94, bowlStats * 0.94) : (batStats ?? bowlStats);
-    const arImpact = batImpact !== null && bowlImpact !== null ? Math.max(batImpact * 0.48 + bowlImpact * 0.48 + Math.min(batImpact, bowlImpact) * 0.14, batImpact * 0.94, bowlImpact * 0.94) : (batImpact ?? bowlImpact);
-    const arClutch = batClutch !== null && bowlClutch !== null ? Math.max(batClutch * 0.5 + bowlClutch * 0.5 + Math.min(batClutch, bowlClutch) * 0.12, batClutch * 0.92, bowlClutch * 0.92) : (batClutch ?? bowlClutch);
-    statsScore = arStats !== null ? clamp(arStats, 0, 100) : null;
-    impactScore = arImpact !== null ? clamp(arImpact, 0, 100) : null;
-    clutchBase = arClutch !== null ? clamp(arClutch, 0, 100) : null;
+    const combineDual = (a, b) => {
+      if (a !== null && b !== null) return clamp(Math.max(a * 0.48 + b * 0.48 + Math.min(a, b) * 0.16, a, b), 0, 100);
+      return a ?? b;
+    };
+    statsScore = combineDual(batStats, bowlStats);
+    impactScore = combineDual(batImpact, bowlImpact);
+    clutchScore = combineDual(batClutch, bowlClutch);
   } else if (isKeeper) {
-    statsScore = weightedAverage([{ value: batStats, weight: 0.78 }, { value: keepingDismissalScore, weight: 0.22 }]);
-    impactScore = weightedAverage([{ value: batImpact, weight: 0.85 }, { value: keepingDismissalScore, weight: 0.15 }]);
-    clutchBase = batClutch ?? batStats;
+    const keepBoost = keepingDismissalScore !== null ? Math.min(6, Math.max(0, keepingDismissalScore * 0.08)) : 0;
+    statsScore = batStats !== null ? clamp(batStats + keepBoost, 0, 100) : keepingDismissalScore;
+    impactScore = batImpact !== null ? clamp(batImpact + keepBoost * 0.5, 0, 100) : keepingDismissalScore;
+    clutchScore = batClutch ?? batStats;
   } else {
     statsScore = batStats;
     impactScore = batImpact;
-    clutchBase = batClutch;
+    clutchScore = batClutch;
   }
 
-  const clutchAwardBonus = VERIFIED_CLUTCH_AWARDS[player.name] || VERIFIED_CLUTCH_AWARDS[player.short_name] || 0;
-  const clutchScore = clutchBase !== null ? clamp(clutchBase + clutchAwardBonus * 1.45, 0, 100) : null;
+  const { playerTrophies, captainTrophies, playerScore: playerTrophyScore, captainScore: captainTrophyScore } = getTrophyScores(player.name);
 
-  const { trophies: trophiesWon, score: trophyScore } = getTrophyScore(player.name);
-
+  // Unbiased pure merit 5-pillar rating (NO social media or hardcoded name bonuses!)
   let overall = null;
   if (statsScore !== null || impactScore !== null || clutchScore !== null) {
     const core = weightedAverage([
-      { value: statsScore, weight: 0.45 },
-      { value: impactScore, weight: 0.25 },
-      { value: clutchScore, weight: 0.20 },
-      { value: trophyScore, weight: 0.10 },
+      { value: statsScore, weight: 0.38 },
+      { value: impactScore, weight: 0.28 },
+      { value: clutchScore, weight: 0.18 },
+      { value: playerTrophyScore, weight: 0.10 },
+      { value: captainTrophyScore, weight: 0.06 },
     ]);
-    // Gentle longevity nudge for high career/IPL appearances
-    const longevity = Math.min(1, (ratingMode === 'ipl' ? iplMatches / 180 : totalMatches / 220)) * 5.0;
-    overall = core !== null ? clamp(core + longevity, 0, 99) : null;
+    // Pure IPL/T20 career body-of-work factor (prevents 1-T20 specialists from topping IPL auction boards!)
+    const modeScale = ratingMode === 'ipl' ? 1.0 : ratingMode === 't20' ? 0.93 : 0.80;
+    const longevity = Math.min(1, (ratingMode === 'ipl' ? iplMatches / 160 : t20Matches / 180)) * 5.5;
+    overall = core !== null ? clamp(core * modeScale + longevity, 0, 99) : null;
   }
 
   // Confidence indicator (0-100)
@@ -534,6 +591,7 @@ function calculatePlayerRating(player, stats = []) {
   else if (confidence < 75) confidenceLabel = 'Medium';
 
   const round2 = (v) => (v === null || v === undefined ? null : Math.round(v * 100) / 100);
+  const nickname = getLegendNickname(player);
 
   return {
     overall: totalMatches < 3 ? null : round2(overall),
@@ -543,6 +601,7 @@ function calculatePlayerRating(player, stats = []) {
     bowlingScore: round2(bowlingScore),
     allrounderScore: round2(allrounderScore),
     keepingScore: round2(keepingScore),
+    nickname,
     breakdown: {
       formatsUsed,
       totalMatches,
@@ -552,9 +611,11 @@ function calculatePlayerRating(player, stats = []) {
       statsScore: round2(statsScore),
       impactScore: round2(impactScore),
       clutchScore: round2(clutchScore),
-      trophyScore: round2(trophyScore),
-      trophiesWon,
-      clutchAwards: clutchAwardBonus,
+      playerTrophyScore: round2(playerTrophyScore),
+      captainTrophyScore: round2(captainTrophyScore),
+      trophyScore: round2(playerTrophyScore * 0.625 + captainTrophyScore * 0.375),
+      trophiesWon: playerTrophies,
+      captainTrophiesWon: captainTrophies,
       prioritizedT20: t20Matches > 0,
       eraNormalized: Boolean(player.career_end && player.career_end <= 2014),
     },

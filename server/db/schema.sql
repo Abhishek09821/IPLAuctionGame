@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS players (
   image_url TEXT,
   base_price NUMERIC(6, 2) NOT NULL DEFAULT 0.50 CHECK (base_price >= 0.10),
   is_legend BOOLEAN NOT NULL DEFAULT FALSE,
+  nickname VARCHAR(80),
   calculated_rating NUMERIC(5, 2),
   rating_confidence NUMERIC(5, 2),
   rating_breakdown JSONB,
@@ -268,6 +269,7 @@ CREATE INDEX IF NOT EXISTS idx_room_messages_room ON room_messages (room_id, cre
 
 -- Idempotent column & constraint migrations for existing databases
 ALTER TABLE players ADD COLUMN IF NOT EXISTS is_legend BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE players ADD COLUMN IF NOT EXISTS nickname VARCHAR(80);
 ALTER TABLE auction_rooms ADD COLUMN IF NOT EXISTS is_auto_room BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE auction_rooms ADD COLUMN IF NOT EXISTS timer_phase VARCHAR(16) NOT NULL DEFAULT 'idle';
 ALTER TABLE auction_rooms DROP CONSTRAINT IF EXISTS auction_rooms_status_check;
