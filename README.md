@@ -279,14 +279,18 @@ This starts both servers concurrently:
 
 ---
 
-## Deployment (Vercel + Render + PostgreSQL)
+## Deployment (Vercel + Render + Supabase PostgreSQL)
 
-The repository ships with [`render.yaml`](render.yaml) (API + PostgreSQL Blueprint) and [`client/vercel.json`](client/vercel.json) (React SPA rewrites).
+The repository ships with [`render.yaml`](render.yaml) (API Blueprint) and [`client/vercel.json`](client/vercel.json) (React SPA rewrites).
 
 1. **Push your latest code to GitHub.**
-2. **Deploy Database + Backend on Render:**
+2. **Create Database on Supabase:**
+   - Create a free project on [supabase.com](https://supabase.com).
+   - Click **Connect → Connection string → Session pooler** (port `5432`) and copy the URI with your password.
+3. **Deploy Backend on Render:**
    - In Render, click **New → Blueprint** and select this repository.
-   - Render provisions `ipl-auction-db` (PostgreSQL) and `ipl-auction-api` (Node web service).
+   - Render creates `ipl-auction-api` (Node web service).
+   - Set `DATABASE_URL` to your Supabase Session Pooler URI (`DATABASE_SSL=true` is preconfigured).
    - `startCommand` runs `node server/db/bootstrap.js && npm start`, which applies migrations and seeds all 865 players once on first boot.
    - Note the backend URL (e.g. `https://ipl-auction-api.onrender.com`).
 3. **Deploy Frontend on Vercel:**

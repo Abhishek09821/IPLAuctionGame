@@ -10,19 +10,11 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: ipl-auction-db
-          property: connectionString
+        sync: false # Set to your Supabase Session Pooler URI (port 5432)
       - key: DATABASE_SSL
         value: "true"
       - key: JWT_SECRET
         generateValue: true
       - key: CLIENT_URL
         sync: false
-
-databases:
-  - name: ipl-auction-db
-    plan: free
-    databaseName: ipl_auction
-    user: ipl_auction_user
 
