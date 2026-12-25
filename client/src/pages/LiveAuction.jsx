@@ -22,16 +22,16 @@ import {
   Clock,
   Shield,
 } from 'lucide-react';
-import { apiFetch, formatCr, formatNum } from '../api';
-import { getSocket } from '../socket';
-import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
-import PlayerAvatar from '../components/PlayerAvatar';
-import RoomChat from '../components/RoomChat';
-import WicketLoader from '../components/WicketLoader';
-import { PageWicketSkeleton } from '../components/Skeleton';
-import { getCountryFlag, getRoleMeta, isLegendPlayer } from '../utils/playerMeta';
-import { playBidSound, playFinalCallBell, playHammerSold, playUnsoldTone } from '../utils/soundFx';
+import { apiFetch, formatCr, formatNum } from '@/services/api';
+import { getSocket } from '@/services/socket';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
+import PlayerAvatar from '@/components/common/PlayerAvatar';
+import RoomChat from '@/components/room/RoomChat';
+import WicketLoader from '@/components/common/WicketLoader';
+import { PageWicketSkeleton } from '@/components/common/Skeleton';
+import { getCountryFlag, getRoleMeta, isLegendPlayer } from '@/utils/playerMeta';
+import { playBidSound, playFinalCallBell, playHammerSold, playUnsoldTone } from '@/utils/soundFx';
 
 const WAIT_TOTAL_SEC = 10;
 const FINAL_CALL_TOTAL_SEC = 30;

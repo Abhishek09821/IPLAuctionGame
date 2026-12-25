@@ -2,8 +2,9 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
-import Navbar from './components/Navbar';
-import RouteWicketWindow from './components/RouteWicketWindow';
+import Navbar from '@/components/layout/Navbar';
+import RouteWicketWindow from '@/components/common/RouteWicketWindow';
+import ErrorBoundary from '@/components/common/ErrorBoundary';
 import LandingPage from './pages/LandingPage';
 import AuthPage from './pages/AuthPage';
 import HostDashboard from './pages/HostDashboard';
@@ -17,7 +18,8 @@ import ResultsLeaderboard from './pages/ResultsLeaderboard';
 
 export default function App() {
   return (
-    <AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
       <ToastProvider>
         <BrowserRouter>
           <div className="relative min-h-screen flex flex-col comic-pitch-bg text-[#111827]">
@@ -61,5 +63,6 @@ export default function App() {
         </BrowserRouter>
       </ToastProvider>
     </AuthProvider>
+    </ErrorBoundary>
   );
 }

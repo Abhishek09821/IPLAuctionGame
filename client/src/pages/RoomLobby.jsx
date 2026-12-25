@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Copy, CheckCircle2, Clock, Users, Play, Settings, Bot, LogOut } from 'lucide-react';
-import { apiFetch, formatCr } from '../api';
-import { getSocket } from '../socket';
-import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
-import RoomChat from '../components/RoomChat';
-import { PageWicketSkeleton } from '../components/Skeleton';
+import { apiFetch, formatCr } from '@/services/api';
+import { getSocket } from '@/services/socket';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
+import RoomChat from '@/components/room/RoomChat';
+import { PageWicketSkeleton } from '@/components/common/Skeleton';
 
 export default function RoomLobby() {
   const { roomId } = useParams();

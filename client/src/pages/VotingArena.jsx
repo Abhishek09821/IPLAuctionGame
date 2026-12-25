@@ -1,13 +1,13 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle2, Crown, ArrowRight, Vote, ShieldAlert, Trophy } from 'lucide-react';
-import { apiFetch } from '../api';
-import { getSocket } from '../socket';
-import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
-import { PageWicketSkeleton } from '../components/Skeleton';
-import RoomChat from '../components/RoomChat';
-import { getCountryFlag, isLegendPlayer } from '../utils/playerMeta';
+import { apiFetch } from '@/services/api';
+import { getSocket } from '@/services/socket';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
+import { PageWicketSkeleton } from '@/components/common/Skeleton';
+import RoomChat from '@/components/room/RoomChat';
+import { getCountryFlag, isLegendPlayer } from '@/utils/playerMeta';
 
 const CATEGORIES = [
   {

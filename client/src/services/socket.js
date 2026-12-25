@@ -1,5 +1,5 @@
 import { io } from 'socket.io-client';
-import { getToken } from './api';
+import { getToken } from '@/services/api';
 
 let socket = null;
 

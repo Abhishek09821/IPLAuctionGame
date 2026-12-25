@@ -106,10 +106,15 @@ Implemented in [`server/services/ratingEngine.js`](server/services/ratingEngine.
 ```text
 IPLAuctionGame/
 ├── client/
-│   ├── public/assets/           # Comic MCG, Lord's, and Championship Trophy (.webp)
+│   ├── public/assets/               # Comic MCG, Lord's, and Championship Trophy (.webp)
+│   ├── jsconfig.json                # Path alias config (@/* -> src/*)
+│   ├── vite.config.js               # Vite build, dev proxy & @ alias
 │   └── src/
-│       ├── components/          # Navbar, PlayerAvatar, RoomChat, WicketLoader, Skeleton, RouteWicketWindow
-│       ├── context/             # AuthContext, ToastContext
+│       ├── components/
+│       │   ├── common/              # ErrorBoundary, PlayerAvatar, WicketLoader, Skeleton, RouteWicketWindow
+│       │   ├── layout/              # Navbar
+│       │   └── room/                # RoomChat
+│       ├── context/                 # AuthContext, ToastContext
 │       ├── pages/
 │       │   ├── LandingPage.jsx          # Solo / Friends Quick Play, Join by Code, Hall of Fame
 │       │   ├── AuthPage.jsx             # Sign in / Register
@@ -121,31 +126,43 @@ IPLAuctionGame/
 │       │   ├── PlayingXIBuilder.jsx     # Playing XI selection & team strength
 │       │   ├── VotingArena.jsx          # 5-category peer voting
 │       │   └── ResultsLeaderboard.jsx   # Playoff bracket & Champion reveal
-│       ├── utils/               # Web Audio soundFx, cricket helpers
+│       ├── services/                # api.js, socket.js
+│       ├── utils/                   # Web Audio soundFx, cricket helpers
 │       ├── App.jsx
-│       ├── api.js
-│       └── socket.js
+│       └── main.jsx
+├── docs/
+│   └── PRD.md                       # Product Requirements Document
 ├── server/
-│   ├── config/                  # Database pool & configuration
+│   ├── config/
+│   │   ├── constants.js             # Upload limits, DB pool & path constants
+│   │   ├── db.js                    # PostgreSQL pool & transaction helpers
+│   │   └── env.js                   # Validated, frozen environment config
 │   ├── db/
-│   │   ├── schema.sql           # Relational schema & idempotent ALTER migrations
-│   │   ├── migrate.js           # Migration runner
-│   │   ├── seed.js              # Player & statistics seeder (computes 5-pillar ratings + nicknames)
+│   │   ├── schema.sql               # Relational schema & idempotent ALTER migrations
+│   │   ├── migrate.js               # Migration runner
+│   │   ├── seed.js                  # Player & statistics seeder (5-pillar ratings + nicknames)
 │   │   └── curateFamousDataset.js
-│   ├── middleware/auth.js       # JWT auth, optionalAuth, requireAdmin guards
+│   ├── middleware/
+│   │   ├── auth.js                  # JWT auth, optionalAuth, requireAdmin guards
+│   │   └── errorHandler.js          # AppError, asyncHandler, 404 & global error handler
 │   ├── routes/
-│   │   ├── auth.js              # Register, login, profile
-│   │   ├── players.js           # Player CRUD, filters, CSV import, image upload, rating weights
-│   │   └── rooms.js             # Rooms, quick-play, bidding, auto-mode, XI, voting, results
+│   │   ├── auth.js                  # Register, login, profile
+│   │   ├── players.js               # Player CRUD, filters, CSV import, hardened image upload
+│   │   └── rooms.js                 # Rooms, quick-play, bidding, auto-mode, XI, voting, results
 │   ├── services/
-│   │   ├── auctionEngine.js     # Real-time auction state machine & 3-phase timer scheduler
-│   │   ├── autoManagerEngine.js # Strategic franchise auto-bidder & XI/voting manager
-│   │   └── ratingEngine.js      # Unbiased 5-pillar T20 rating calculator & legend nicknames
-│   ├── socket/index.js          # Socket.IO room sync, presence, chat & bid handlers
-│   └── server.js                # Express + Socket.IO entrypoint
-├── data/                        # Seeded player dataset (JSON)
-├── scripts/                     # Dataset generation & media utilities
+│   │   ├── auctionEngine.js         # Real-time auction state machine & 3-phase timer scheduler
+│   │   ├── autoManagerEngine.js     # Strategic franchise auto-bidder & XI/voting manager
+│   │   └── ratingEngine.js          # Unbiased 5-pillar T20 rating calculator & legend nicknames
+│   ├── socket/index.js              # Socket.IO room sync, presence, chat & bid handlers
+│   ├── app.js                       # Express app factory (security headers, CORS, routes, errors)
+│   └── server.js                    # Thin HTTP/Socket.IO bootstrap & graceful shutdown
+├── data/                            # Seeded player dataset (JSON)
+├── scripts/
+│   ├── data/                        # Dataset build scripts
+│   └── media/                       # Arena/stadium media scripts
+├── .editorconfig
 ├── .env.example
+├── .gitignore
 └── package.json
 ```
 

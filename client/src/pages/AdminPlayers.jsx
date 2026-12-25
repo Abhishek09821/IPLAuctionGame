@@ -12,13 +12,13 @@ import {
   Image as ImageIcon,
   Crown,
 } from 'lucide-react';
-import { apiFetch, formatCr, formatNum } from '../api';
-import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
-import PlayerAvatar from '../components/PlayerAvatar';
-import WicketLoader from '../components/WicketLoader';
-import { SkeletonCard } from '../components/Skeleton';
-import { getCountryFlag, getRoleMeta, isLegendPlayer } from '../utils/playerMeta';
+import { apiFetch, formatCr, formatNum } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
+import PlayerAvatar from '@/components/common/PlayerAvatar';
+import WicketLoader from '@/components/common/WicketLoader';
+import { SkeletonCard } from '@/components/common/Skeleton';
+import { getCountryFlag, getRoleMeta, isLegendPlayer } from '@/utils/playerMeta';
 
 export default function AdminPlayers() {
   const { user } = useAuth();

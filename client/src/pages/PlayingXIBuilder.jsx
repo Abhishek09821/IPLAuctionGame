@@ -11,14 +11,14 @@ import {
   GripVertical,
   Wand2,
 } from 'lucide-react';
-import { apiFetch, formatCr } from '../api';
-import { getSocket } from '../socket';
-import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
-import PlayerAvatar from '../components/PlayerAvatar';
-import RoomChat from '../components/RoomChat';
-import { PageWicketSkeleton } from '../components/Skeleton';
-import { getCountryFlag, getRoleMeta } from '../utils/playerMeta';
+import { apiFetch, formatCr } from '@/services/api';
+import { getSocket } from '@/services/socket';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
+import PlayerAvatar from '@/components/common/PlayerAvatar';
+import RoomChat from '@/components/room/RoomChat';
+import { PageWicketSkeleton } from '@/components/common/Skeleton';
+import { getCountryFlag, getRoleMeta } from '@/utils/playerMeta';
 
 function isOverseasCountry(country) {
   return country && country.toLowerCase() !== 'india';

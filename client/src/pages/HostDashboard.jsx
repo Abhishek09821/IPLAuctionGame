@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Check, ArrowRight, Search, Zap, Trophy, SlidersHorizontal, Bot, Trash2 } from 'lucide-react';
-import { apiFetch, formatCr } from '../api';
-import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
-import { getCountryFlag } from '../utils/playerMeta';
-import WicketLoader from '../components/WicketLoader';
-import { SkeletonBlock } from '../components/Skeleton';
+import { apiFetch, formatCr } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
+import { getCountryFlag } from '@/utils/playerMeta';
+import WicketLoader from '@/components/common/WicketLoader';
+import { SkeletonBlock } from '@/components/common/Skeleton';
 
 const PRESETS = {
   quick: {

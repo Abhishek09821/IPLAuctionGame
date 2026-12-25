@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { getRoleMeta, isLegendPlayer } from '../utils/playerMeta';
+import { getRoleMeta, isLegendPlayer } from '@/utils/playerMeta';
 
 function getInitials(name = '') {
   const parts = String(name).trim().split(/\s+/);

@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, GitCompare, X } from 'lucide-react';
-import { apiFetch, formatCr, formatNum } from '../api';
-import PlayerAvatar from '../components/PlayerAvatar';
-import { PageWicketSkeleton } from '../components/Skeleton';
-import { getCountryFlag, getRoleMeta } from '../utils/playerMeta';
+import { apiFetch, formatCr, formatNum } from '@/services/api';
+import PlayerAvatar from '@/components/common/PlayerAvatar';
+import { PageWicketSkeleton } from '@/components/common/Skeleton';
+import { getCountryFlag, getRoleMeta } from '@/utils/playerMeta';
 
 export default function TeamDashboard() {
   const { roomId, teamId } = useParams();

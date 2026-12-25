@@ -1,7 +1,8 @@
 const jwt = require('jsonwebtoken');
 const { query } = require('../config/db');
+const { env } = require('../config/env');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'alltime-ipl-auction-dev-secret-change-in-prod';
+const JWT_SECRET = env.JWT_SECRET;
 
 function signToken(user) {
   return jwt.sign(

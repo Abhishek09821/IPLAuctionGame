@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { apiFetch, getToken, setToken } from '../api';
-import { reconnectSocketWithAuth } from '../socket';
+import { apiFetch, getToken, setToken } from '@/services/api';
+import { reconnectSocketWithAuth } from '@/services/socket';
 
 const AuthContext = createContext(null);
 

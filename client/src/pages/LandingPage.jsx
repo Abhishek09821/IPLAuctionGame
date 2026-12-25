@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Gavel, Users, Trophy, Database, ArrowRight, Zap, Globe, PlusCircle, Trash2 } from 'lucide-react';
-import { apiFetch, formatCr } from '../api';
-import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
-import WicketLoader from '../components/WicketLoader';
-import { SkeletonCard } from '../components/Skeleton';
+import { apiFetch, formatCr } from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
+import WicketLoader from '@/components/common/WicketLoader';
+import { SkeletonCard } from '@/components/common/Skeleton';
 
 export default function LandingPage() {
   const { user, login } = useAuth();

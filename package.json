@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "All-Time IPL Auction - Multiplayer Real-Time Cricket Auction & Fantasy Team Competition",
   "main": "server/server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
     "dev:server": "node --watch server/server.js",

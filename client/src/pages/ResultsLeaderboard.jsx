@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Trophy, Award, Crown, Shield } from 'lucide-react';
-import { apiFetch, formatCr } from '../api';
-import { PageWicketSkeleton } from '../components/Skeleton';
-import { getCountryFlag, isLegendPlayer } from '../utils/playerMeta';
+import { apiFetch, formatCr } from '@/services/api';
+import { PageWicketSkeleton } from '@/components/common/Skeleton';
+import { getCountryFlag, isLegendPlayer } from '@/utils/playerMeta';
 
 const CONFETTI_PIECES = Array.from({ length: 18 }, (_, i) => ({
   id: i,

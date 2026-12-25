@@ -4,24 +4,41 @@ const path = require('path');
 const multer = require('multer');
 const { parse } = require('csv-parse/sync');
 const { query, withTransaction } = require('../config/db');
+const { LIMITS, PATHS } = require('../config/constants');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 const { calculatePlayerRating, DEFAULT_WEIGHTS } = require('../services/ratingEngine');
 
 const router = express.Router();
 
-const uploadDir = path.join(__dirname, '..', '..', 'uploads', 'players');
+const uploadDir = PATHS.PLAYER_UPLOADS;
 fs.mkdirSync(uploadDir, { recursive: true });
 
-const uploadCsv = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024 } });
+const ALLOWED_IMAGE_EXT = new Map([
+  ['image/png', '.png'],
+  ['image/jpeg', '.jpg'],
+  ['image/webp', '.webp'],
+]);
+
+const uploadCsv = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: LIMITS.UPLOAD_CSV_BYTES },
+});
 const uploadImg = multer({
   storage: multer.diskStorage({
     destination: (_req, _file, cb) => cb(null, uploadDir),
     filename: (req, file, cb) => {
-      const ext = path.extname(file.originalname || '.png') || '.png';
-      cb(null, `player_${req.params.id}_${Date.now()}${ext}`);
+      const safeExt = ALLOWED_IMAGE_EXT.get(file.mimetype) || '.png';
+      const safeId = String(req.params.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+      cb(null, `player_${safeId}_${Date.now()}${safeExt}`);
     },
   }),
-  limits: { fileSize: 3 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (!ALLOWED_IMAGE_EXT.has(file.mimetype)) {
+      return cb(new Error('Only PNG, JPEG, and WebP images are allowed'));
+    }
+    cb(null, true);
+  },
+  limits: { fileSize: LIMITS.UPLOAD_IMAGE_BYTES },
 });
 
 function nullableNum(v) {

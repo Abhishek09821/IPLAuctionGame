@@ -1,14 +1,12 @@
 const { Pool } = require('pg');
-require('dotenv').config();
-
-const connectionString =
-  process.env.DATABASE_URL || 'postgresql://abhishektiwari@localhost:5432/ipl_auction';
+const { env } = require('./env');
+const { DB_POOL } = require('./constants');
 
 const pool = new Pool({
-  connectionString,
-  max: 25,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
+  connectionString: env.DATABASE_URL,
+  max: DB_POOL.MAX_CONNECTIONS,
+  idleTimeoutMillis: DB_POOL.IDLE_TIMEOUT_MS,
+  connectionTimeoutMillis: DB_POOL.CONNECTION_TIMEOUT_MS,
 });
 
 pool.on('error', (err) => {
@@ -39,4 +37,3 @@ module.exports = {
   query,
   withTransaction,
 };
-

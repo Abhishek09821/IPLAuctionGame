@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MessageSquare, Send, Users } from 'lucide-react';
-import { apiFetch } from '../api';
-import { getSocket } from '../socket';
-import { useAuth } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
+import { apiFetch } from '@/services/api';
+import { getSocket } from '@/services/socket';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/context/ToastContext';
 
 const QUICK_BANTER = [
   'Nice buy!',

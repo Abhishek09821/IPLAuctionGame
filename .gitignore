@@ -1,7 +1,27 @@
+# Dependencies
 node_modules/
 client/node_modules/
-client/dist/
-uploads/
-.env
-*.log
 
+# Build outputs
+client/dist/
+coverage/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Runtime uploads & logs
+uploads/
+*.log
+npm-debug.log*
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Python cache (scripts)
+__pycache__/
+*.py[cod]
