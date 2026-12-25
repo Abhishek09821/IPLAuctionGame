@@ -1,11 +1,11 @@
 import { io } from 'socket.io-client';
-import { getToken } from '@/services/api';
+import { API_BASE, getToken } from '@/services/api';
 
 let socket = null;
 
 export function getSocket() {
   if (!socket) {
-    socket = io({
+    socket = io(API_BASE || undefined, {
       autoConnect: true,
       transports: ['websocket', 'polling'],
       reconnection: true,
@@ -26,4 +26,3 @@ export function reconnectSocketWithAuth() {
     socket.connect();
   }
 }
-

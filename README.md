@@ -279,6 +279,27 @@ This starts both servers concurrently:
 
 ---
 
+## Deployment (Vercel + Render + PostgreSQL)
+
+The repository ships with [`render.yaml`](render.yaml) (API + PostgreSQL Blueprint) and [`client/vercel.json`](client/vercel.json) (React SPA rewrites).
+
+1. **Push your latest code to GitHub.**
+2. **Deploy Database + Backend on Render:**
+   - In Render, click **New → Blueprint** and select this repository.
+   - Render provisions `ipl-auction-db` (PostgreSQL) and `ipl-auction-api` (Node web service).
+   - `startCommand` runs `node server/db/bootstrap.js && npm start`, which applies migrations and seeds all 865 players once on first boot.
+   - Note the backend URL (e.g. `https://ipl-auction-api.onrender.com`).
+3. **Deploy Frontend on Vercel:**
+   - Import the repo in Vercel and set **Root Directory** to `client`.
+   - Framework Preset: **Vite** · Output Directory: `dist`.
+   - Add environment variable: `VITE_API_URL=https://ipl-auction-api.onrender.com` (no trailing slash).
+   - Deploy and copy the live Vercel URL (e.g. `https://ipl-auction-game.vercel.app`).
+4. **Connect CORS on Render:**
+   - On `ipl-auction-api` → **Environment**, set `CLIENT_URL` to your exact Vercel URL (comma-separated if using multiple domains) and redeploy.
+5. **Security Note:** Change the seeded default admin password (`admin@iplauction.local` / `Admin@123`) after your first login.
+
+---
+
 ## Disclaimer & License
 
 - Player statistics are sourced from public T20/IPL/international cricket records for educational and gaming purposes only.

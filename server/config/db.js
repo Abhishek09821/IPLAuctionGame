@@ -4,6 +4,7 @@ const { DB_POOL } = require('./constants');
 
 const pool = new Pool({
   connectionString: env.DATABASE_URL,
+  ssl: env.DATABASE_SSL ? { rejectUnauthorized: false } : false,
   max: DB_POOL.MAX_CONNECTIONS,
   idleTimeoutMillis: DB_POOL.IDLE_TIMEOUT_MS,
   connectionTimeoutMillis: DB_POOL.CONNECTION_TIMEOUT_MS,

@@ -1,5 +1,14 @@
 const TOKEN_KEY = 'ipl_auction_token';
 
+export const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+
+export function apiUrl(path) {
+  if (!path) return API_BASE;
+  if (/^https?:\/\//i.test(path)) return path;
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE}${normalized}`;
+}
+
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY);
 }
@@ -19,7 +28,7 @@ export async function apiFetch(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(apiUrl(path), { ...options, headers });
   const text = await res.text();
   let data = {};
   try {
@@ -44,4 +53,3 @@ export function formatNum(val, decimals = 0) {
   if (Number.isNaN(n)) return 'N/A';
   return decimals > 0 ? n.toFixed(decimals) : n.toLocaleString();
 }
-

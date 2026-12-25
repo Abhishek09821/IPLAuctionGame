@@ -23,14 +23,24 @@ const devJwtFallback = crypto.randomBytes(32).toString('hex');
 const rawOrigins = process.env.CLIENT_URL || 'http://localhost:5173';
 const allowedOrigins = rawOrigins
   .split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+
+const databaseUrl = requireInProduction('DATABASE_URL', 'postgresql://localhost:5432/ipl_auction');
+const isLocalDb = /(localhost|127\.0\.0\.1)/i.test(databaseUrl);
+const databaseSsl =
+  process.env.DATABASE_SSL === 'true'
+    ? true
+    : process.env.DATABASE_SSL === 'false'
+      ? false
+      : /sslmode=require/i.test(databaseUrl) || (isProduction && !isLocalDb);
 
 const env = Object.freeze({
   NODE_ENV,
   isProduction,
   PORT: Number.parseInt(process.env.PORT || '3001', 10),
-  DATABASE_URL: requireInProduction('DATABASE_URL', 'postgresql://localhost:5432/ipl_auction'),
+  DATABASE_URL: databaseUrl,
+  DATABASE_SSL: databaseSsl,
   JWT_SECRET: requireInProduction('JWT_SECRET', devJwtFallback),
   ALLOWED_ORIGINS: allowedOrigins,
   ROOT_DIR: rootDir,

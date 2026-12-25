@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { apiUrl } from '@/services/api';
 import { getRoleMeta, isLegendPlayer } from '@/utils/playerMeta';
 
 function getInitials(name = '') {
@@ -29,7 +30,7 @@ export default function PlayerAvatar({ player, size = 'md', eager = false, class
     return (
       <div className={`${sizeClasses} relative overflow-hidden ${borderCls} shrink-0 ${className}`}>
         <img
-          src={player.image_url}
+          src={apiUrl(player.image_url)}
           alt={player.name || 'Cricketer'}
           loading={eager ? 'eager' : 'lazy'}
           onError={() => setImgFailed(true)}
