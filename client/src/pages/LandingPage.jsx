@@ -147,7 +147,7 @@ export default function LandingPage() {
                 <Gavel className="w-3.5 h-3.5" /> COMIC CRICKET AUCTION
               </span>
               <span className="comic-burst bg-white text-[#111827] text-xs">
-                ~900 FAMOUS CRICKETERS &amp; LEGENDS
+                865 T20 PLAYERS &amp; LEGENDS
               </span>
             </div>
 
@@ -275,42 +275,16 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Open Multiplayer Room Browser */}
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Globe className="w-5 h-5 text-[#166534]" />
-            <h2 className="font-comic text-3xl text-[#111827]">LIVE MULTIPLAYER ROOMS</h2>
+      {/* Public Joinable Admin Lobbies Only — Never shows private/solo or "Watch Live" rooms */}
+      {!loadingRooms && (data.openRooms || []).length > 0 && (
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Globe className="w-5 h-5 text-[#166534]" />
+              <h2 className="font-comic text-3xl text-[#111827]">OPEN PUBLIC LOBBIES</h2>
+            </div>
           </div>
-          <button
-            onClick={() => (user?.role === 'admin' ? navigate('/host') : handleQuickPlay('friends'))}
-            className="text-xs font-display font-bold text-[#B91C1C] hover:underline cursor-pointer uppercase"
-          >
-            {user?.role === 'admin' ? '+ Open Host Room' : '+ Play With Friends'}
-          </button>
-        </div>
 
-        {loadingRooms ? (
-          <div className="space-y-4">
-            <div className="comic-card p-3">
-              <WicketLoader label="Scouting live pitches..." compact />
-            </div>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <SkeletonCard />
-              <SkeletonCard />
-              <SkeletonCard />
-            </div>
-          </div>
-        ) : (data.openRooms || []).length === 0 ? (
-          <div className="comic-card p-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="text-sm font-medium text-[#374151]">
-              No open lobbies right now. Start a <strong>Quick Play vs AI</strong> match or create a room for friends!
-            </div>
-            <button onClick={() => handleQuickPlay('solo')} className="comic-btn-wickets px-4 py-2 text-xs cursor-pointer">
-              Play Solo vs AI
-            </button>
-          </div>
-        ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {data.openRooms.map((r) => (
               <div
@@ -326,11 +300,7 @@ export default function LandingPage() {
                       <span className="font-mono font-bold text-[#166534]">#{r.room_code}</span>
                     </div>
                   </div>
-                  <span
-                    className={`px-2 py-0.5 rounded-md border-2 border-[#111827] text-[10px] font-display font-bold uppercase ${
-                      r.status === 'live' ? 'bg-[#B91C1C] text-white' : 'bg-[#FACC15] text-[#111827]'
-                    }`}
-                  >
+                  <span className="px-2 py-0.5 rounded-md border-2 border-[#111827] text-[10px] font-display font-bold uppercase bg-[#FACC15] text-[#111827]">
                     {r.status}
                   </span>
                 </div>
@@ -339,14 +309,14 @@ export default function LandingPage() {
                     {r.joined_teams}/8 Franchises · {r.squad_size} Players
                   </span>
                   <span className="font-display font-bold text-[#166534] uppercase">
-                    {r.status === 'lobby' ? 'Join Lobby →' : 'Watch Live →'}
+                    Join Lobby →
                   </span>
                 </div>
               </div>
             ))}
           </div>
-        )}
-      </section>
+        </section>
+      )}
 
       {/* User's Ongoing / Past Rooms */}
       {user && !loadingRooms && data.myRooms?.length > 0 && (

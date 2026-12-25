@@ -298,7 +298,7 @@ export default function LiveAuction() {
       setBanner(payload);
       if (payload?.outcome === 'sold') playHammerSold(soundOnRef.current);
       else playUnsoldTone(soundOnRef.current);
-      setTimeout(() => setBanner(null), 4200);
+      setTimeout(() => setBanner(null), 2650);
     };
     const onPresence = (p) => {
       if (p?.roomId === roomId) setPresence(p);
@@ -656,38 +656,123 @@ export default function LiveAuction() {
           aria-hidden="true"
         />
 
-        {/* SOLD / UNSOLD Dramatic Comic Gavel Overlay Banner */}
+        {/* SOLD / UNSOLD Centered Pop-Up Collectible Card Modal */}
         {banner && (
           <div
             key={`banner-${banner.lotId}-${banner.outcome}`}
-            className={`relative z-30 mb-4 comic-animate-stamp p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 ${
-              banner.outcome === 'sold' ? 'comic-card-gold ring-4 ring-[#B91C1C]' : 'comic-card'
-            }`}
+            onClick={() => setBanner(null)}
+            className="fixed inset-0 z-50 bg-[#111827]/72 backdrop-blur-[2px] flex items-center justify-center p-4"
           >
-            <div className="flex items-center gap-3">
-              <span
-                className={`px-3.5 py-1 rounded-lg border-2 border-[#111827] font-comic text-2xl tracking-wider ${
-                  banner.outcome === 'sold' ? 'bg-[#B91C1C] text-[#FACC15]' : 'bg-[#E5E7EB] text-[#111827]'
-                }`}
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className={`comic-animate-stamp relative w-full max-w-md overflow-hidden rounded-3xl border-[4px] border-[#111827] shadow-[10px_10px_0_#111827] ${
+                banner.outcome === 'sold' ? 'bg-[#FFFBEB]' : 'bg-white'
+              }`}
+            >
+              {/* Top Stadium Banner Strip */}
+              <div
+                className="relative px-5 py-3.5 border-b-[3px] border-[#111827] flex items-center justify-between text-white"
+                style={{
+                  backgroundColor:
+                    banner.outcome === 'sold' ? (banner.winningTeamColor || '#166534') : '#374151',
+                }}
               >
-                {banner.outcome === 'sold' ? 'SOLD!' : 'UNSOLD'}
-              </span>
-              <div>
-                <div className="font-display font-extrabold text-base sm:text-xl text-[#111827]">
-                  {banner.outcome === 'sold'
-                    ? `${banner.playerName} → ${banner.winningTeamName}`
-                    : `${banner.playerName} went unsold`}
+                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#111827]/80 font-comic text-sm tracking-wider uppercase text-[#FACC15] border border-white/30">
+                  <Gavel className="w-3.5 h-3.5" />
+                  {banner.outcome === 'sold' ? 'HAMMER FALLS!' : 'PASSED UNSOLD'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setBanner(null)}
+                  className="p-1 rounded-lg bg-[#111827]/60 hover:bg-[#111827] text-white cursor-pointer"
+                  aria-label="Close popup"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              {/* Player Card + Stamp + Winning Team */}
+              <div className="p-6 text-center space-y-4">
+                <div className="relative inline-block">
+                  <div
+                    className={`p-1.5 rounded-2xl border-[3px] border-[#111827] shadow-[4px_4px_0_#111827] ${
+                      banner.isLegend ? 'bg-[#FACC15]' : 'bg-[#DCFCE7]'
+                    }`}
+                  >
+                    <PlayerAvatar
+                      player={{
+                        name: banner.playerName,
+                        image_url: banner.playerImage,
+                        primary_role: banner.primaryRole,
+                        is_legend: banner.isLegend,
+                        calculated_rating: banner.calculatedRating,
+                      }}
+                      size="xl"
+                      eager
+                    />
+                  </div>
+                  <span
+                    className={`absolute -bottom-2 -right-5 -rotate-6 px-4 py-1 rounded-xl border-[3px] border-[#111827] shadow-[3px_3px_0_#111827] font-comic text-2xl tracking-widest uppercase ${
+                      banner.outcome === 'sold'
+                        ? 'bg-[#B91C1C] text-[#FACC15]'
+                        : 'bg-[#E5E7EB] text-[#111827]'
+                    }`}
+                  >
+                    {banner.outcome === 'sold' ? 'SOLD!' : 'UNSOLD'}
+                  </span>
                 </div>
-                {banner.outcome === 'sold' && (
-                  <div className="text-xs font-mono font-bold text-[#166534]">
-                    Final Hammer Price: {formatCr(banner.soldPrice)}
+
+                <div className="space-y-1.5 pt-2">
+                  <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs">
+                    {banner.country && (
+                      <span className="px-2 py-0.5 rounded-md bg-white border border-[#111827] font-bold">
+                        {getCountryFlag(banner.country)} {banner.country}
+                      </span>
+                    )}
+                    {banner.primaryRole && (
+                      <span className="px-2 py-0.5 rounded-md bg-[#DCFCE7] border border-[#111827] font-bold text-[#166534]">
+                        {banner.primaryRole}
+                      </span>
+                    )}
+                    {banner.isLegend && (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#B91C1C] text-[#FACC15] border border-[#111827] font-extrabold uppercase">
+                        <Crown className="w-3 h-3" /> Legend
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="font-comic text-4xl sm:text-5xl text-[#111827] leading-none pt-1">
+                    {banner.playerName}
+                  </h2>
+                  {banner.calculatedRating !== null && banner.calculatedRating !== undefined && (
+                    <div className="text-xs font-mono font-bold text-[#4B5563]">
+                      OVR <span className="text-[#166534] font-extrabold">{banner.calculatedRating}</span>
+                    </div>
+                  )}
+                </div>
+
+                {banner.outcome === 'sold' ? (
+                  <div className="rounded-2xl border-2 border-[#111827] bg-[#14532D] p-4 space-y-2 text-white">
+                    <div className="text-[11px] font-display font-bold uppercase tracking-wider text-emerald-200">
+                      Sold To Franchise
+                    </div>
+                    <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-xl bg-white text-[#111827] border-2 border-[#111827]">
+                      <span
+                        className="w-4 h-4 rounded-sm border border-[#111827] shrink-0"
+                        style={{ backgroundColor: banner.winningTeamColor || '#166534' }}
+                      />
+                      <span className="font-display font-extrabold text-base">{banner.winningTeamName}</span>
+                    </div>
+                    <div className="font-mono text-4xl font-extrabold text-[#FACC15] pt-1">
+                      {formatCr(banner.soldPrice)}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border-2 border-[#111827] bg-[#F3F4F6] p-3 text-xs font-semibold text-[#4B5563]">
+                    No franchise placed a bid. Player moves to the unsold pool.
                   </div>
                 )}
               </div>
             </div>
-            <button onClick={() => setBanner(null)} className="text-xs font-bold underline cursor-pointer">
-              Close
-            </button>
           </div>
         )}
 

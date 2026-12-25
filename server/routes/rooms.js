@@ -361,16 +361,20 @@ router.get('/', optionalAuth, async (req, res) => {
        LIMIT 10`
     );
 
-    const { rows: openRooms } = await query(
-      `SELECT r.id, r.room_code, r.name, r.status, r.purse, r.squad_size, r.auction_player_limit,
-              r.bid_timer_seconds, r.ai_fill, r.created_at, u.username AS host_username,
-              (SELECT COUNT(*)::int FROM teams t WHERE t.room_id = r.id AND (t.owner_id IS NOT NULL OR t.is_auto = TRUE)) AS joined_teams
-       FROM auction_rooms r
-       JOIN users u ON u.id = r.host_id
-       WHERE r.status IN ('lobby', 'live')
-       ORDER BY r.created_at DESC
-       LIMIT 12`
-    );
+    // Only show public admin-hosted unstarted lobbies open to join — NEVER expose private/solo/live rooms as "Watch Live"
+    const { rows: openRooms } = req.user
+      ? await query(
+          `SELECT r.id, r.room_code, r.name, r.status, r.purse, r.squad_size, r.auction_player_limit,
+                  r.bid_timer_seconds, r.ai_fill, r.created_at, u.username AS host_username,
+                  (SELECT COUNT(*)::int FROM teams t WHERE t.room_id = r.id AND (t.owner_id IS NOT NULL OR t.is_auto = TRUE)) AS joined_teams
+           FROM auction_rooms r
+           JOIN users u ON u.id = r.host_id
+           WHERE r.status = 'lobby' AND r.is_auto_room = FALSE AND r.host_id <> $1
+           ORDER BY r.created_at DESC
+           LIMIT 12`,
+          [req.user.id]
+        )
+      : { rows: [] };
 
     let myRooms = [];
     if (req.user) {

@@ -458,10 +458,12 @@ async function placeBid({ roomId, teamId, userId, requestedAmount = null, isAuto
     }
 
     const { rows: lRows } = await client.query(
-      `SELECT l.*, p.name AS player_name
+      `SELECT l.*,
+              p.name AS player_name, p.country, p.primary_role, p.is_legend,
+              p.calculated_rating, p.image_url, p.career_start, p.career_end
        FROM auction_lots l
        JOIN players p ON p.id = l.player_id
-       WHERE l.id = $1 FOR UPDATE`,
+       WHERE l.id = $1 FOR UPDATE OF l`,
       [room.current_lot_id]
     );
     const lot = lRows[0];
@@ -596,10 +598,12 @@ async function resolveCurrentLot(roomId, expectedLotId = null, hostOverrideUserI
     }
 
     const { rows: lRows } = await client.query(
-      `SELECT l.*, p.name AS player_name
+      `SELECT l.*,
+              p.name AS player_name, p.country, p.primary_role, p.is_legend,
+              p.calculated_rating, p.image_url, p.career_start, p.career_end
        FROM auction_lots l
        JOIN players p ON p.id = l.player_id
-       WHERE l.id = $1 FOR UPDATE`,
+       WHERE l.id = $1 FOR UPDATE OF l`,
       [room.current_lot_id]
     );
     const lot = lRows[0];
@@ -641,9 +645,17 @@ async function resolveCurrentLot(roomId, expectedLotId = null, hostOverrideUserI
         lotId: lot.id,
         playerId: lot.player_id,
         playerName: lot.player_name,
+        playerImage: lot.image_url,
+        country: lot.country,
+        primaryRole: lot.primary_role,
+        isLegend: Boolean(lot.is_legend),
+        calculatedRating: lot.calculated_rating !== null ? Number(lot.calculated_rating) : null,
+        careerStart: lot.career_start,
+        careerEnd: lot.career_end,
         winningTeamId: winner.id,
         winningTeamName: winner.team_name,
         winningTeamShort: winner.short_name,
+        winningTeamColor: winner.color,
         soldPrice,
       };
       await client.query(
@@ -657,6 +669,13 @@ async function resolveCurrentLot(roomId, expectedLotId = null, hostOverrideUserI
         lotId: lot.id,
         playerId: lot.player_id,
         playerName: lot.player_name,
+        playerImage: lot.image_url,
+        country: lot.country,
+        primaryRole: lot.primary_role,
+        isLegend: Boolean(lot.is_legend),
+        calculatedRating: lot.calculated_rating !== null ? Number(lot.calculated_rating) : null,
+        careerStart: lot.career_start,
+        careerEnd: lot.career_end,
       };
       await client.query(
         `INSERT INTO auction_events (room_id, event_type, event_payload) VALUES ($1, 'LOT_UNSOLD', $2::jsonb)`,

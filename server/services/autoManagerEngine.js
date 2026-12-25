@@ -613,7 +613,7 @@ function onLotResolved(roomId) {
     } catch (err) {
       console.error(`Auto-advance error for room ${roomId}:`, err);
     }
-  }, 1900);
+  }, 2900);
 }
 
 /**
