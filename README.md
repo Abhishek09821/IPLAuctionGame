@@ -2,9 +2,9 @@
 
 <img src="client/public/assets/trophy-comic.webp" alt="IPL Auction Game Championship Trophy" width="110" />
 
-# IPL Auction Game
+# IPL Auction Game for Cricket Lovers....
 
-**Real-Time Multiplayer All-Time T20 Player's Cricket Auction & Fantasy Franchise Competition**
+**Real-Time Multiplayer All-Time from 2000-present T20 Player's Cricket Auction & Fantasy Franchise Competition**
 
 Draft from **865 verified T20 & IPL cricketers** (including **82 iconic Legends** with famous nicknames), outbid friends or strategic auto-managers around a live 8-franchise stadium auction table, build your Playing XI, vote across 5 team units, and crown the champion.
 
